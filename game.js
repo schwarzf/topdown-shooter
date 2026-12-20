@@ -1503,12 +1503,12 @@ function aim3(u, kind, ang, m) {
 function draw(dt) {
   const v = player ? viewUnit() : null;
   let tx = W * TS / 2 + Math.cos(now * .1) * 260, ty = H * TS * .55 + Math.sin(now * .06) * 1000;
-  if (v) { tx = v.x; ty = v.y + (touchMode ? 70 : 10); }
+  if (v) { tx = v.x; ty = v.y - (touchMode ? 75 : 95); }   // Blick nach vorn (oben): die Figur steht unter der Bildmitte
   const k = phase === 'menu' ? .02 : .12;
   cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sx = reduce ? 0 : (Math.random() - .5) * shake, sy = reduce ? 0 : (Math.random() - .5) * shake;
-  const hh = ch / 2 / scale, D = Math.max(520, hh * 1.75, 230 / (Math.tan(camera.fov * Math.PI / 360) * camera.aspect)) * camZoom;
+  const hh = ch / 2 / scale, D = Math.max(520, hh * 1.75, 230 / (Math.tan(camera.fov * Math.PI / 360) * camera.aspect)) * camZoom * 1.15;
   camera.position.set(cam.x + sx, Math.sin(TILT) * D, cam.y + Math.cos(TILT) * D + sy);
   camera.lookAt(cam.x + sx, 0, cam.y + sy);
   scene.fog.near = D * .9; scene.fog.far = D * 2.3;
