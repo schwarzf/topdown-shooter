@@ -134,7 +134,7 @@ Im Menü gibt es drei Stufen: **Schnell** (ohne Leuchteffekte und Schatten, für
 
 ## Musik
 
-Hardstyle-Tracks, erzeugt mit Lyria, laufen in Schleife über WebAudio. Jeder Einsatz kann einen eigenen Track haben (`track` in `LEVELS`, `music_lv2.mp3` bis `music_lv5.mp3`); fehlt die Datei, läuft „Relentless Drive“.
+Hardstyle-Tracks, erzeugt mit Lyria, laufen in Schleife über WebAudio. Alle Einsätze spielen „Relentless Drive“. Ein eigener Track pro Einsatz lässt sich über `track` in `LEVELS` eintragen; fehlt die Datei, läuft „Relentless Drive“.
 - „Relentless Drive“ (`music.mp3`, 150 BPM) in den normalen Sektoren
 - „Doom Protocol“ (`music_boss.mp3`, 155 BPM, Rawstyle) im Bosskampf. Beim Betreten der Boss-Arena blendet die Musik über.
 
