@@ -1,6 +1,6 @@
 # topdown-shooter: Grenzposten
 
-Koop-Cyberpunk-Shooter für den Browser, in schräger Draufsicht. Du spielst einen Cyborg, halb Mensch, halb Maschine, und kämpfst dich mit zwei verbündeten Bot-Cyborgs durch ein Level aus drei Sektoren bis zum Endboss. Läuft auf Handy, Tablet und Computer, ohne Installation.
+Koop-Cyberpunk-Shooter in 3D für den Browser, mit schräger Kamera von oben. Du spielst einen Cyborg, halb Mensch, halb Maschine, und kämpfst dich mit zwei verbündeten Bot-Cyborgs durch ein Level aus drei Sektoren bis zum Endboss. Läuft auf Handy, Tablet und Computer, ohne Installation.
 
 **Spielen:** https://schwarzf.github.io/topdown-shooter/
 
@@ -61,7 +61,8 @@ Die Schwierigkeit verändert Leben, Schaden und Anzahl der Gegner sowie deren Zi
 ## Aufbau
 
 - `index.html`: Oberfläche, Menü, HUD, Stile
-- `game.js`: das ganze Spiel. Die Karte ist das Array `MAP` am Anfang, Wellen stehen in `WAVES`, Werte in `CLASSES`, `ENEMIES` und `DIFF`.
+- `vendor/three.min.js`: [three.js](https://threejs.org) 0.187 (MIT-Lizenz, siehe `vendor/three-LICENSE.txt`) samt GLTFLoader, für die 3D-Darstellung
+- `game.js`: das ganze Spiel. Die Figuren sind vorläufige Low-Poly-Modelle aus Grundformen (`buildHero`, `buildEnemy`) und lassen sich später durch glTF-Modelle ersetzen, etwa von Quaternius (CC0). Die Karte ist das Array `MAP` am Anfang, Wellen stehen in `WAVES`, Werte in `CLASSES`, `ENEMIES` und `DIFF`.
 - `music.mp3`: Musik
 
 Nach jeder Änderung an `game.js` die Zahl in `<script src="game.js?v=…">` in `index.html` erhöhen, sonst laden Browser womöglich eine alte Version aus dem Zwischenspeicher.
