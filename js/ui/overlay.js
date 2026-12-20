@@ -18,6 +18,13 @@ function drawOverlay() {
   const us = Math.max(.8, Math.min(1.2, Math.min(cw, ch) / 480));
   if (phase !== 'menu') {
     for (const u of units) {
+      if (u.downed && mode === 'ctf') {
+        if (!u.isPlayer) continue;
+        const p = toScreen(u.x, 30, u.y); if (!p.ok) continue;
+        ctx.font = `700 ${Math.round(14 * us)}px "Chakra Petch",sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(5,6,14,.9)'; ctx.fillStyle = '#7defff';
+        const t = `Neu in ${Math.max(0, Math.ceil(u.respawnT - now))} s`; ctx.strokeText(t, p.x, p.y); ctx.fillText(t, p.x, p.y);
+        continue;
+      }
       if (u.downed) {
         const p = toScreen(u.x, 12, u.y); if (!p.ok) continue;
         const r = 22 * us;
@@ -30,7 +37,7 @@ function drawOverlay() {
       }
       if (!u.alive || u.kind === 'boss' || !u.vis || (u.cloak > 0 && !u.isPlayer)) continue;
       const p = toScreen(u.x, u.vis.h + (u.vis.hover || 0), u.y); if (!p.ok) continue;
-      if (u.kind === 'hero') bar(ctx, p, u, u.isPlayer ? '#b6ff3b' : '#00e5ff', u.isPlayer ? null : u.name, us);
+      if (u.kind === 'hero') bar(ctx, p, u, u.isPlayer ? '#b6ff3b' : u.team === 'A' ? '#00e5ff' : '#ff3b4b', u.isPlayer ? null : u.name + (u.flag ? ' ⚑' : ''), us);
       else if (u.kind === 'sentry') bar(ctx, p, u, '#ff7a1a', null, us);
       else bar(ctx, p, u, '#ff2b6b', null, us);
       if (u.isPlayer) {
@@ -61,12 +68,18 @@ function drawOverlay() {
     }
     ctx.globalAlpha = 1;
     // Wegweiser zum offenen Tor
-    if (phase === 'live' && !sectorActive && sector < 2 && player && player.alive) {
-      const gx = 15 * TS, gy = GATES[sector] * TS + TS / 2;
+    // Flaggenjagd: Pfeil zum nächsten Ziel (rote Flagge, mit Flagge zur Basis, eigene gestohlene Flagge)
+    let goal = null;
+    if (mode === 'ctf' && ctf && phase === 'live' && player && player.alive) {
+      const my = ctf.flags.A, th = ctf.flags.B;
+      goal = player.flag ? { x: my.hx, y: my.hy, c: '#00e5ff' } : !my.home ? { x: my.x, y: my.y, c: '#ffd24a' } : { x: th.x, y: th.y, c: '#ff3b4b' };
+    } else if (mode === 'koop' && phase === 'live' && !sectorActive && sector < 2 && player && player.alive) goal = { x: 15 * TS, y: GATES[sector] * TS + TS / 2, c: '#00e5ff' };
+    if (goal) {
+      const gx = goal.x, gy = goal.y;
       if (Math.hypot(gx - player.x, gy - player.y) > 200) {
         const a0 = toScreen(player.x, 20, player.y), a1 = toScreen(gx, 20, gy), a = Math.atan2(a1.y - a0.y, a1.x - a0.x);
         ctx.save(); ctx.translate(a0.x + Math.cos(a) * 70 * us, a0.y + Math.sin(a) * 70 * us); ctx.rotate(a); ctx.globalAlpha = .6 + .3 * Math.sin(now * 6);
-        ctx.fillStyle = '#00e5ff'; ctx.beginPath(); ctx.moveTo(14 * us, 0); ctx.lineTo(-7 * us, -9 * us); ctx.lineTo(-2 * us, 0); ctx.lineTo(-7 * us, 9 * us); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = goal.c; ctx.beginPath(); ctx.moveTo(14 * us, 0); ctx.lineTo(-7 * us, -9 * us); ctx.lineTo(-2 * us, 0); ctx.lineTo(-7 * us, 9 * us); ctx.closePath(); ctx.fill();
         ctx.restore();
       }
     }
@@ -117,6 +130,8 @@ function drawOverlay() {
       ctx.globalAlpha = rdy ? .9 : .45; ctx.fillStyle = '#0b0f20'; ctx.beginPath(); ctx.arc(dg.x, dg.y, 28, 0, 7); ctx.fill();
       ctx.strokeStyle = '#7defff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(dg.x, dg.y, 28, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (rdy ? 1 : 1 - player.rollCd / ROLL.cd)); ctx.stroke();
       ctx.globalAlpha = 1; ctx.fillStyle = '#e6f1ff'; ctx.font = '700 22px "Chakra Petch",sans-serif'; ctx.fillText('»', dg.x, dg.y + 7);
+      roundBtn(jpPos(), 24, '⤒', '#b6ff3b', player.jumpCd <= 0 ? 1 : 1 - player.jumpCd / JUMP.cd, null);
+      roundBtn(bdPos(), 22, '▣', '#ff9a3a', Math.min(1, scrap.A / BUILD.cost), `${scrap.A}/${BUILD.cost}`);
     } else {
       const bx = cw / 2, by = ch - 26;
       ctx.fillStyle = 'rgba(8,10,22,.85)'; ctx.fillRect(bx - 110, by - 12, 220, 22);
@@ -128,6 +143,8 @@ function drawOverlay() {
       ctx.fillText(k1 ? `${k0.name}   ⇄ ${k1.name} (Q / Mausrad)` : k0.name, bx, by - 22);
       ctx.font = '600 12px "Chakra Petch",sans-serif'; ctx.fillStyle = player.rollCd <= 0 ? '#7defff' : 'rgba(125,239,255,.4)';
       ctx.fillText('Ausweichen: Umschalt', bx + 200, by + 4);
+      ctx.fillStyle = player.jumpCd <= 0 ? '#b6ff3b' : 'rgba(182,255,59,.4)'; ctx.fillText('Springen: C', bx - 200, by + 4);
+      ctx.fillStyle = scrap.A >= BUILD.cost ? '#ff9a3a' : 'rgba(255,154,58,.5)'; ctx.fillText(`Bauen: B (Schrott ${scrap.A}/${BUILD.cost})`, bx - 200, by - 16);
     }
   }
 }
@@ -145,6 +162,14 @@ function drawUpgrades() {
     ctx.fillStyle = U.col; ctx.fillText(U.icon, x + 1, y + 4);
     if (player.up[k] > 1) { ctx.font = '700 10px "Chakra Petch",sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(player.up[k], x + 11, y + 12); ctx.font = '700 15px "Chakra Petch",sans-serif'; }
   });
+}
+// Runder Touch-Knopf mit Ladering; frac 1 = bereit
+function roundBtn(p, r, icon, col, frac, sub) {
+  const rdy = frac >= 1;
+  ctx.globalAlpha = rdy ? .9 : .45; ctx.fillStyle = '#0b0f20'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, frac))); ctx.stroke();
+  ctx.globalAlpha = 1; ctx.fillStyle = '#e6f1ff'; ctx.font = '700 19px "Chakra Petch",sans-serif'; ctx.textAlign = 'center'; ctx.fillText(icon, p.x, p.y + 7);
+  if (sub) { ctx.font = '700 10px "Chakra Petch",sans-serif'; ctx.fillStyle = col; ctx.fillText(sub, p.x, p.y + r + 12); }
 }
 function ringS(x, y, r, a, col) { ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
 function knob(x, y, r, a, col) { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }

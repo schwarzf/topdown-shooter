@@ -146,6 +146,47 @@ function dodge(u, dx, dy) {
   gunSound('dodge', u);
   return true;
 }
+// Sprung: über Schächte und Container, hoch in der Luft fliegen Kugeln drunter durch
+function jump(u) {
+  if (!u.alive || u.jump || u.dash || u.roll || u.jumpCd > 0 || (phase !== 'live' && phase !== 'won')) return false;
+  u.jump = { t: 0, sx: u.x, sy: u.y }; u.jumpCd = JUMP.cd;
+  burst(u.x, u.y, 8, '#c9d6ea', 120, 3, .35);
+  gunSound('dodge', u);
+  if (u.isPlayer) stat('jumps');
+  return true;
+}
+function land(u) {
+  const from = u.jump || { sx: u.x, sy: u.y }; u.jump = null; u.z = 0;
+  // Auf einem Schacht oder Container gelandet: zum nächsten freien Platz (sonst zurück zum Absprung)
+  if (hitsWall(u.x, u.y, u.r)) { const p = freeSpot(u.x, u.y); if (p && Math.hypot(p.x - u.x, p.y - u.y) < 90) { u.x = p.x; u.y = p.y; } else { u.x = from.sx; u.y = from.sy; } }
+  burst(u.x, u.y, 10, '#c9d6ea', 160, 3, .4);
+  fx.push({ x: u.x, y: u.y, r: 34, t: .3, T: .3, col: '200,220,255', ring: true });
+}
+// Geschütz aufstellen (Super von Bastion oder gebaut mit Schrott)
+function placeSentry(u, ang, life, hp, built) {
+  const dx = Math.cos(ang), dy = Math.sin(ang), p = freeSpot(u.x + dx * 60, u.y + dy * 60) || { x: u.x, y: u.y };
+  const col = u.team === 'A' ? '#ff7a1a' : '#ff2b55';
+  const t = { team: u.team, kind: 'sentry', e: ENEMIES.sentry, owner: u, built: !!built, name: 'Geschütz', r: 16, x: p.x, y: p.y, a: ang, hp, max: hp, alive: true, vx: 0, vy: 0,
+    cd: .3, life, flashT: 0, prot: .3, buffs: { dmg: 0, speed: 0, rapid: 0 }, shield: 0, shieldT: 0, lastCombat: -9, faceT: 0, up: u.up };
+  units.push(t);
+  fx.push({ x: p.x, y: p.y, r: 60, t: .5, T: .5, col: u.team === 'A' ? '255,122,26' : '255,43,85', ring: true });
+  burst(p.x, p.y - 10, 16, col, 220, 4, .6);
+  return t;
+}
+const builtBy = u => units.filter(o => o.kind === 'sentry' && o.alive && o.built && o.owner === u).length;
+// Bauen: kostet Schrott des Teams, höchstens BUILD.max gebaute Geschütze pro Figur
+function build(u) {
+  if (!u.alive || u.dash || u.roll || (phase !== 'live' && phase !== 'won')) return false;
+  const need = BUILD.cost;
+  if (scrap[u.team] < need) { if (u.isPlayer) { nums.push({ x: u.x, y: u.y, h: 92, txt: `Schrott ${scrap[u.team]}/${need}`, t: .9, col: '#ff8a2a' }); cue('ui'); } return false; }
+  if (builtBy(u) >= BUILD.max) { if (u.isPlayer) { nums.push({ x: u.x, y: u.y, h: 92, txt: `Höchstens ${BUILD.max} Geschütze`, t: .9, col: '#ff8a2a' }); cue('ui'); } return false; }
+  scrap[u.team] -= need;
+  const life = BUILD.life * (u.pm ? u.pm.build : 1), hp = Math.round(BUILD.hp * (1 + .15 * Math.max(0, level)));
+  placeSentry(u, u.a, life, hp, true);
+  gunSound('switch', u); sound(6, u);
+  if (u.isPlayer) { stat('builds'); nums.push({ x: u.x, y: u.y, h: 92, txt: 'Geschütz gebaut', t: 1, col: '#ff9a3a' }); }
+  return true;
+}
 function useSuper(u, ang, d) {
   if ((phase !== 'live' && phase !== 'won') || !u.alive || u.sup < 1 || u.dash || u.roll) return false;
   const s = u.c.sup;
@@ -156,7 +197,7 @@ function useSuper(u, ang, d) {
     lobs.push({ x0: u.x, y0: u.y, x1: u.x + dx * L, y1: u.y + dy * L, t: 0, T: s.flight, team: u.team, owner: u, kind: s.type });
   } else if (s.type === 'dash') u.dash = { dx, dy, left: s.range, hit: new Set() };
   else if (s.type === 'pierce') spawnShot(u, ang, s, true);
-  else if (s.type === 'cloak') { u.cloak = s.dur; burst(u.x, u.y - 10, 22, '#a66bff', 200, 5, .7); for (const e of foes()) if (e.ai) e.ai.path = []; }
+  else if (s.type === 'cloak') { u.cloak = s.dur; burst(u.x, u.y - 10, 22, '#a66bff', 200, 5, .7); for (const e of opps(u)) if (e.ai) e.ai.path = []; }
   else if (s.type === 'nova') {
     fx.push({ x: u.x, y: u.y, r: s.radius, t: .5, T: .5, col: '143,168,255' });
     fx.push({ x: u.x, y: u.y, r: s.radius * 1.1, t: .55, T: .55, col: '220,230,255', ring: true });
@@ -167,14 +208,7 @@ function useSuper(u, ang, d) {
     }
     burst(u.x, u.y - 10, 30, '#cfe0ff', 320, 4, .6);
     addShake(10, u.x, u.y); gunSound('tesla', u);
-  } else if (s.type === 'sentry') {
-    const p = freeSpot(u.x + dx * 60, u.y + dy * 60) || { x: u.x, y: u.y };
-    const t = { team: 'A', kind: 'sentry', e: ENEMIES.sentry, owner: u, name: 'Geschütz', r: 16, x: p.x, y: p.y, a: ang, hp: 2500 + 400 * level, max: 2500 + 400 * level, alive: true, vx: 0, vy: 0,
-      cd: .3, life: s.dur, flashT: 0, prot: .3, buffs: { dmg: 0, speed: 0, rapid: 0 }, shield: 0, shieldT: 0, lastCombat: -9, faceT: 0, up: u.up };
-    units.push(t);
-    fx.push({ x: p.x, y: p.y, r: 60, t: .5, T: .5, col: '255,122,26', ring: true });
-    burst(p.x, p.y - 10, 16, '#ff7a1a', 220, 4, .6);
-  }
+  } else if (s.type === 'sentry') placeSentry(u, ang, s.dur, 2500 + 400 * Math.max(0, level));
   fx.push({ x: u.x, y: u.y, r: 70, t: .35, T: .35, col: '255,225,77', ring: true });
   if (u.isPlayer) { slowT = .28; addShake(6); }
   sound(6, u);
@@ -187,14 +221,15 @@ function damage(o, dmg, by, dx, dy, quiet) {
   if (by && by.buffs && by.buffs.dmg > 0) dmg *= 1.35;
   if (by && by.elite) dmg *= 1.3;
   if (src && src.up) dmg *= 1 + .2 * src.up.dmg;
+  if (src && src.pm) dmg *= src.pm.dmg;
   if (src && src.cloak > 0) dmg *= 1.6;
-  if (src && hasElev && elevAt(src.x, src.y) > elevAt(o.x, o.y) + 8) dmg *= 1.15;   // Anhöhe
-  if (by && by.elite) dmg *= 1.3;
+  if (o.flag) dmg *= CTF.carryArmor;   // Flaggenträger halten mehr aus, damit Eroberungen gelingen
+  if (src && hasElev) dmg *= highBonus(src, o);   // Anhöhe: je Stufe darüber +10 %
   dmg = Math.round(dmg);
   let taken = dmg;
   if (o.shield > 0) { const a = Math.min(o.shield, taken); o.shield -= a; taken -= a; }
   o.hp -= taken; o.lastCombat = now; o.flashT = .12;
-  if (src && src.kind === 'hero') { src.sup = Math.min(1, src.sup + dmg / src.c.fill * (1 + .3 * src.up.super)); src.lastCombat = now; src.dealt += dmg; }
+  if (src && src.kind === 'hero') { src.sup = Math.min(1, src.sup + dmg / src.c.fill * (1 + .3 * src.up.super) * (src.pm ? src.pm.sup : 1)); src.lastCombat = now; src.dealt += dmg; }
   const heavy = o.kind === 'boss' || o.kind === 'turret' || o.kind === 'cannon' || o.kind === 'sentry' || o.kind === 'brute' || o.kind === 'schuetze';
   if (dx != null && !heavy) { const kx = o.x + dx * 7, ky = o.y + dy * 7; if (!hitsWall(kx, ky, o.r)) { o.x = kx; o.y = ky; } }
   const big = dmg >= 1000;
@@ -215,8 +250,12 @@ function kill(o, by) {
   if (by && by !== o && o.kind !== 'sentry') { if (by.kills != null) by.kills++; feed.push({ t: now, by: by.name, bt: by.team, o: o.name, ot: o.team }); }
   if (o.team === 'B' && o.kind !== 'sentry') scoreKill(o, by);
   if (o.kind === 'sentry') return;
-  if (o.team === 'A') {
-    o.downed = true; o.reviveP = 0; o.downs++; if (o.isPlayer) { lvStats.downs++; streak = 0; }
+  // Schrott fürs Bauen: Abschüsse füllen den Vorrat des Teams
+  if (by && by.team) { scrap[by.team] = Math.min(99, scrap[by.team] + (o.kind === 'hero' ? 2 : o.elite ? 3 : o.kind === 'boss' ? 0 : 1)); }
+  if (by && (by.isPlayer || by.owner === player) && o.team !== 'A') stat('kills');
+  if (o.kind === 'hero') {
+    o.downed = true; o.reviveP = 0; o.downs++; o.jump = null; o.z = 0; if (o.isPlayer) { lvStats.downs++; streak = 0; }
+    if (mode === 'ctf') { ctfDown(o); return; }
     if (o.isPlayer) { showMsg('Du bist ausgeschaltet! Dein Team kann dich wiederbeleben.', 2.4, 'B'); cue('down'); }
   } else {
     decals.push({ x: o.x, y: o.y, r: o.r, t: now });
@@ -229,8 +268,9 @@ function kill(o, by) {
       for (const e of foes()) kill(e, null);
       for (const h of heroes()) if (h.downed) revive(h, .6);
       phase = 'won'; phaseT = 1e9;
-      try { const done = JSON.parse(localStorage.getItem('grenzposten-done') || '[]'); if (!done.includes(level)) { done.push(level); localStorage.setItem('grenzposten-done', JSON.stringify(done)); } } catch {}
+      try { const done = JSON.parse(localStorage.getItem('grenzposten-done') || '[]'); if (!done.includes(level)) { done.push(level); localStorage.setItem('grenzposten-done', JSON.stringify(done)); } prof.stats.levels = done.length; } catch {}
       const stars = levelStars(), bonus = stars * 1000 * (1 + diff);
+      stat('bosses'); stat('levels', 0); if (stars === 3) stat('stars3'); if (diff === 2) stat('hard');
       addScore(bonus);
       try { const best = JSON.parse(localStorage.getItem('grenzposten-best') || '{}'), b = best[level] || { s: 0, st: 0 }; best[level] = { s: Math.max(b.s, score - lvStats.score0), st: Math.max(b.st, stars) }; localStorage.setItem('grenzposten-best', JSON.stringify(best)); } catch {}   // s = Punkte nur dieses Einsatzes
       showMsg(`${o.name} zerstört! ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} +${bonus}`, 3.4, 'A');
@@ -269,6 +309,7 @@ function scoreKill(o, by) {
     player.sup = Math.min(1, player.sup + .12);   // Serien laden den Super auf
     if (streak >= 3) { player.buffs.dmg = Math.max(player.buffs.dmg, 3); }
     later(.09, () => cue('streak', streak));
+    if (streak === 5) stat('streak5');
   }
 }
 function levelStars() {
@@ -316,12 +357,14 @@ function blast(u) {
   burst(u.x, u.y, 20, '#ff2b55', 300, 5, .6);
 }
 
-const spd = u => (u.c ? u.c.speed * (1 + .12 * u.up.speed) * (u.cloak > 0 ? 1.25 : 1) : u.e.speed) * (u.buffs.speed > 0 ? 1.3 : 1);
+const spd = u => (u.c ? u.c.speed * (1 + .12 * u.up.speed) * (u.cloak > 0 ? 1.25 : 1) * (u.pm ? u.pm.speed : 1) * (u.flag ? CTF.carrySlow : 1) : u.e.speed) * (u.buffs.speed > 0 ? 1.3 : 1);
+// Schaden von oben: je volle Höhenstufe (18) darüber +10 %, höchstens +30 %
+const highBonus = (a, b) => { const dh = elevAt(a.x, a.y) - elevAt(b.x, b.y); return dh > 8 ? 1 + Math.min(.3, Math.round(dh / RISE) * .1) : 1; };
 function moveUnit(u, vx, vy, dt) {
   u.vx = vx; u.vy = vy;
-  const dx = vx * dt, dy = vy * dt;
-  if (!hitsWall(u.x + dx, u.y, u.r)) u.x += dx;
-  if (!hitsWall(u.x, u.y + dy, u.r)) u.y += dy;
+  const dx = vx * dt, dy = vy * dt, air = u.z > 20;
+  if (!hitsWall(u.x + dx, u.y, u.r, air)) u.x += dx;
+  if (!hitsWall(u.x, u.y + dy, u.r, air)) u.y += dy;
 }
 function turnTo(u, target, rate, dt) {
   const d = angDiff(u.a, target), m = rate * dt;

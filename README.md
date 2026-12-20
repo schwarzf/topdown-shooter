@@ -1,6 +1,6 @@
 # topdown-shooter: Grenzposten
 
-Koop-Cyberpunk-Shooter in 3D für den Browser, mit schräger Kamera von oben. Du spielst einen Cyborg, halb Mensch, halb Maschine, und kämpfst dich mit zwei verbündeten Bot-Cyborgs durch fünf Einsätze mit je drei Sektoren und einem Endboss. Nach jedem Sektor wählst du ein Upgrade. Läuft auf Handy, Tablet und Computer, ohne Installation.
+Koop-Cyberpunk-Shooter in 3D für den Browser, mit schräger Kamera von oben. Du spielst einen Cyborg, halb Mensch, halb Maschine, und kämpfst dich mit zwei verbündeten Bot-Cyborgs durch fünf Einsätze mit je drei Sektoren und einem Endboss. Nach jedem Sektor wählst du ein Upgrade. Dazu gibt es die **Flaggenjagd**: 3 gegen 3 in einer eigenen Arena. Läuft auf Handy, Tablet und Computer, ohne Installation. Mit ⛶ geht das Spiel in den Vollbildmodus; auf dem iPhone über „Zum Home-Bildschirm“, dann startet es ohne Browserleiste.
 
 **Spielen:** https://schwarzf.github.io/topdown-shooter/
 
@@ -12,6 +12,8 @@ Koop-Cyberpunk-Shooter in 3D für den Browser, mit schräger Kamera von oben. Du
 - Gelber Super-Stick: füllt sich durch Treffer und funktioniert genauso.
 - ⇄-Knopf: zwischen deinen zwei Waffen wechseln
 - »-Knopf: Ausweichrolle in Laufrichtung (kurz unverwundbar)
+- ⤒-Knopf: Sprung über Schächte und Container. Hoch in der Luft fliegen Kugeln unter dir durch.
+- ▣-Knopf: Geschütz bauen (kostet 5 Schrott, die Zahl darunter zeigt deinen Vorrat)
 - Dauerfeuerwaffen schießen, solange der Feuerstick gezogen ist. Antippen feuert eine kurze Salve mit automatischem Zielen.
 
 **Computer**
@@ -20,6 +22,7 @@ Koop-Cyberpunk-Shooter in 3D für den Browser, mit schräger Kamera von oben. Du
 - Umschalt oder F: Ausweichrolle
 - Rechtsklick oder E halten: Super-Zielhilfe, loslassen löst aus
 - Q, Tab, Mausrad oder 1/2: Waffe wechseln
+- C: springen, B: Geschütz bauen
 - M: Musik an oder aus
 
 ## Ablauf
@@ -36,9 +39,29 @@ Fünf Einsätze, jeder mit eigener Karte, eigener Kulisse rund um das Spielfeld,
 
 **Kulissen:** Hafenbecken mit Containern und Kränen, Serverhallen mit Förderbändern, ein Reaktor über einem glühenden Abgrund, regennasse Straßenschluchten und Wolken unter dem Himmelsturm.
 
-**Höhenebenen:** Erhöhte Plattformen mit Rampen. Wer oben steht, macht 15 % mehr Schaden („Anhöhe +15 %“ in der Anzeige).
+**Höhenebenen:** Erhöhte Plattformen auf bis zu drei Stufen mit Rampen dazwischen. Wer höher steht als sein Ziel, macht je Stufe Unterschied 10 % mehr Schaden, höchstens 30 % (die Anzeige oben zeigt die Stufe).
+
+**Schrott und Geschütze:** Jeder Abschuss bringt dem Team Schrott (Elite-Gegner 3, Rivalen in der Flaggenjagd 2). Für 5 Schrott baust du ein Geschütz, das 30 Sekunden lang auf Gegner in Sicht feuert. Höchstens zwei gleichzeitig.
 
 Jeder Einsatz hat drei Sektoren: zwei mit je drei Gegnerwellen (der zweite mit fest eingebauten Geschützen) und die Boss-Arena. Ist ein Sektor gesäubert, öffnet sich das Energietor zum nächsten. Ein Pfeil zeigt den Weg.
+
+## Flaggenjagd
+
+Du und zwei Bot-Cyborgs (Blau) gegen drei rote Bot-Cyborgs in der Arena „Neonbecken“. Jede Seite hat eine Flagge auf einer erhöhten Basis.
+- Lauf über die rote Flagge, um sie aufzunehmen. Bring sie zu deiner blauen Flagge, um einen Punkt zu holen. Das klappt nur, wenn deine eigene Flagge an der Basis steht.
+- Wer die Flagge trägt, ist etwas langsamer, nimmt aber 40 % weniger Schaden. Wird der Träger ausgeschaltet, fällt die Flagge. Lauf über deine eigene gefallene Flagge, um sie zurückzubringen; nach 15 Sekunden kehrt sie von selbst zurück.
+- Ausgeschaltete steigen nach 4 Sekunden an der eigenen Basis wieder ein.
+- Wer zuerst 3 Flaggen erobert, gewinnt. Nach 5 Minuten gewinnt, wer vorn liegt; bei Gleichstand entscheidet die nächste Flagge.
+- Die Bots haben Rollen: Angreifer holen die Flagge und begleiten den Träger, Verteidiger bleiben an der Basis, jagen Flaggendiebe und bauen Geschütze. Ein Pfeil zeigt dir dein nächstes Ziel.
+- Power-ups erscheinen regelmäßig an festen Punkten in der Arena.
+
+## Fortschritt
+
+Alles wird im Browser gespeichert und gilt für beide Modi.
+- **Rang:** Abschüsse, Sektoren, Endbosse, Flaggen und Siege bringen Erfahrung (EP). Jeder Rang gibt 100 Credits.
+- **Werkstatt** (Menü, „◈ Werkstatt und Erfolge“): dauerhafte Verbesserungen für deinen Cyborg, egal welche Klasse: Panzerung (+6 % Leben je Stufe), Kaliber (+5 % Schaden), Servos (+3 % Tempo), Kondensator (+8 % schnellerer Super), Baukit (Geschütze halten länger, Start-Schrott).
+- **Erfolge:** 16 Ziele mit Credit-Belohnung, zum Beispiel 1000 Abschüsse, alle Einsätze, drei Sterne, 10 Flaggen, 100 Sprünge.
+- **Tagesauftrag:** Jeden Tag ein neues Ziel (etwa 60 Abschüsse oder 2 Flaggen) für 250 Credits.
 
 ## Upgrades
 
@@ -180,15 +203,16 @@ Alle fremden Dateien mit Lizenz und Herkunft stehen in [`LIZENZEN.md`](LIZENZEN.
 - `vendor/three.min.js`: [three.js](https://threejs.org) 0.187 (MIT-Lizenz, siehe `vendor/three-LICENSE.txt`) samt GLTFLoader, SkeletonUtils, Bloom-Nachbearbeitung und MeshoptDecoder (meshoptimizer, MIT), für die 3D-Darstellung
 - `js/`: das Spiel, aufgeteilt in klassische Skripte ohne Build-Schritt. Sie teilen sich einen gemeinsamen Gültigkeitsbereich und werden vom kleinen Lader am Ende von `index.html` in fester Reihenfolge geladen:
   - `daten/level.js`: Karten, Wellen, Farben und Bosse der Einsätze (`LEVELS`; `#` Mauer, `x` Container, `~` Abgrund, `=` Tor, `t`/`c` Geschütz/Kanone, `e` Gegner-Startpunkt, `P` Spielerstart, `X` Boss)
+  - `daten/arena.js`: Karte der Flaggenjagd (`ARENA`) und Regeln für Flaggenjagd, Bauen und Springen (`CTF`, `BUILD`, `JUMP`)
   - `daten/werte.js`: alle Spielwerte (`CLASSES`, `WEAPONS`, `UPGRADES`, `ENEMIES`, `POWERS`, `DIFF`, `SCORE`), dort auch die Modelldatei jeder Figur
-  - `spiel/`: Zustand und Ablauf, Kampf, KI, Eingabe, Spielschleife
+  - `spiel/`: Zustand und Ablauf, Fortschritt (Rang, Werkstatt, Erfolge), Kampf, KI, Eingabe, Spielschleife, Flaggenjagd (`flagge.js`, wird nach der Grafik geladen)
   - `grafik/`: Boden, Szene, Kulisse, Figuren, Kamera und Zeichnen
   - `ui/`: 2D-Ebene über dem Bild, HUD und Menüs
   - `audio/`: Soundeffekte und Musik (die Musik wird gestreamt statt komplett dekodiert, das spart Speicher)
   - `start.js`: Hauptschleife und Test-Schnittstelle `window.__grenzposten`
 
   Bis die Modelle geladen sind (oder falls das Laden scheitert), zeigt das Spiel einfache Ersatzfiguren aus Grundformen (`buildHero`, `buildEnemy`).
-- `tools/test/`: Tests (`smoke.js`, `lauf.js`) und Prüfung des Codes (`lint.js`), siehe `CLAUDE.md`
+- `tools/test/`: Tests (`smoke.js`, `lauf.js`, `flagge.js`) und Prüfung des Codes (`lint.js`), siehe `CLAUDE.md`
 - `tools/musik/`: Komponist für die selbst erzeugten Tracks
 - `models/`: 3D-Modelle im glTF-Format (siehe unten)
 - `sfx/`: aufgenommene Soundeffekte (siehe Klänge)

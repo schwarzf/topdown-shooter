@@ -11,6 +11,9 @@ const atkPos = () => ({ x: cw - 105, y: ch - 100 });
 const supPos = () => cw < 560 ? { x: cw - 105, y: ch - 215 } : { x: cw - 225, y: ch - 62 };
 const swPos = () => cw < 560 ? { x: cw / 2, y: ch - 205 } : { x: cw - 215, y: ch - 168 };
 const dgPos = () => cw < 560 ? { x: cw - 42, y: ch - 290 } : { x: cw - 85, y: ch - 215 };
+// Sprung und Bauen: hochkant über den Sticks, auf flachen Bildschirmen (Handy quer) tiefer, damit oben nichts überlappt
+const jpPos = () => cw < 560 ? { x: cw - 118, y: ch - 312 } : ch < 520 ? { x: cw - 172, y: ch - 236 } : { x: cw - 150, y: ch - 285 };
+const bdPos = () => cw < 560 ? { x: cw / 2, y: ch - 278 } : ch < 520 ? { x: cw - 305, y: ch - 120 } : { x: cw - 290, y: ch - 245 };
 function moveInput() {
   let mx = 0, my = 0;
   if (keys.w || keys.arrowup) my -= 1;
@@ -33,6 +36,8 @@ addEventListener('keydown', e => {
   if (paused) return;
   if (k === ' ') { e.preventDefault(); playerAuto(); }
   if (k === 'shift' || k === 'f') { e.preventDefault(); const mi = moveInput(); dodge(player, mi.mx, mi.my); }
+  if (k === 'c') { e.preventDefault(); jump(player); }
+  if (k === 'b') { e.preventDefault(); build(player); }
   if (k === 'q' || k === 'tab' || k === '1' || k === '2') { e.preventDefault(); if (k === '1' ? player.wi !== 0 : k === '2' ? player.wi !== 1 : true) switchWeapon(player); }
 });
 addEventListener('wheel', () => { if (player && phase !== 'menu' && phase !== 'over') switchWeapon(player); }, { passive: true });
@@ -51,6 +56,9 @@ cv.addEventListener('pointerdown', e => {
     if (player && Math.hypot(x - sw.x, y - sw.y) < 34) { switchWeapon(player); return; }
     const dg = dgPos();
     if (player && Math.hypot(x - dg.x, y - dg.y) < 36) { const mi = moveInput(); dodge(player, mi.mx, mi.my); return; }
+    const jp = jpPos(), bd = bdPos();
+    if (player && Math.hypot(x - jp.x, y - jp.y) < 32) { jump(player); return; }
+    if (player && Math.hypot(x - bd.x, y - bd.y) < 30) { build(player); return; }
     if (!sticks.sup && Math.hypot(x - sp.x, y - sp.y) < 52) sticks.sup = st;
     else if (!sticks.atk && x > cw * .5) sticks.atk = st;
     else if (!sticks.move && x <= cw * .5) sticks.move = st;

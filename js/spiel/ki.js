@@ -16,19 +16,26 @@ function findCover(u, t) {
   return best;
 }
 function allyUpdate(u, dt) {
-  const b = u.bot, p = ALLY, c = u.c, speed = spd(u);
+  const b = u.bot, p = u.team === 'A' ? ALLY : rivalParams(), c = u.c, speed = spd(u);
   b.repath -= dt;
   let target = null, sc0 = 1e9, best = 0;
-  for (const o of foes()) {
-    const d = dist(u, o); if (d > 800) continue;
+  const reach = mode === 'ctf' ? (u.flag ? 380 : 620) : 800;
+  for (const o of opps(u)) {
+    if (o.cloak > 0 && dist(u, o) > 70) continue;
+    const d = dist(u, o); if (d > reach) continue;
     const sc = d - (1 - o.hp / o.max) * 200 + (los(u, o) ? 0 : 300) - (o.kind === 'boss' ? 100 : 0);
     if (sc < sc0) { sc0 = sc; target = o; best = d; }
   }
-  const down = nearest(heroes().filter(h => h.downed), u, 1200);
+  const down = mode === 'ctf' ? null : nearest(mates(u).filter(h => h.downed), u, 1200);
   botDodge(u, dt);
   const danger = target && best < 240;
-  const leader = player.alive ? player : heroes().find(h => h.alive && h !== u) || player;
   let moved = false;
+  // Flaggenjagd: Ziel aus der Rolle (Flagge holen, zurückbringen, verteidigen, begleiten)
+  const obj = mode === 'ctf' ? ctfGoal(u) : null;
+  if (obj && !(down && !danger) && (obj.force || !target || best > 420)) {
+    if (dist(u, obj) > (obj.near || 30)) { pathTo(b, u, obj.x, obj.y, .45); if (!followPath(u, speed, dt, b.path)) moveUnit(u, 0, 0, dt); } else moveUnit(u, 0, 0, dt);
+    moved = true;
+  }
   if (down && !danger) {
     // Wiederbeleben hat Vorrang
     if (dist(u, down) > 34) { pathTo(b, u, down.x, down.y, .5); followPath(u, speed, dt, b.path); }
@@ -68,7 +75,8 @@ function allyUpdate(u, dt) {
     if (u.sup >= 1 && b.react <= 0 && Math.random() < p.super * dt * 3) allySuper(u, target, best, clear);
   } else {
     b.see = null; b.cover = null;
-    if (!moved) {
+    const leader = player && player.alive ? player : heroes().find(h => h.alive && h !== u) || player;
+    if (!moved && leader) {
       const pw = nearest(powerups, u, 420) || (!u.ws[1] && nearest(drops.filter(d => !d.taken), u, 380));
       const gx = leader.x + b.slot * 60, gy = leader.y + 50;
       if (pw) { pathTo(b, u, pw.x, pw.y, .5); followPath(u, speed, dt, b.path); }
@@ -77,7 +85,7 @@ function allyUpdate(u, dt) {
       else moveUnit(u, 0, 0, dt);
     }
   }
-  if (u.sup >= 1 && c.sup.type === 'heal' && heroes().some(h => h !== u && (h.downed || (h.alive && h.hp < h.max * .5)) && dist(h, u) < c.sup.range)) allySuper(u, null, 0, false);
+  if (u.sup >= 1 && c.sup.type === 'heal' && mates(u).some(h => h !== u && (h.downed || (h.alive && h.hp < h.max * .5)) && dist(h, u) < c.sup.range)) allySuper(u, null, 0, false);
   if (u.faceT <= 0) {
     const m = Math.hypot(u.vx, u.vy);
     if (target) turnTo(u, Math.atan2(target.y - u.y, target.x - u.x), 9, dt);
@@ -94,10 +102,10 @@ function botDodge(u, dt) {
     const rx = u.x - s.x, ry = u.y - s.y, along = rx * s.dx + ry * s.dy;
     if (along < 0 || along > 150) continue;
     if (Math.abs(rx * s.dy - ry * s.dx) > u.r + s.r + 6) continue;
-    if (Math.random() < (s.big || s.splash ? .7 : .35)) { const side = Math.random() < .5 ? 1 : -1; dodge(u, -s.dy * side, s.dx * side); }
+    if (Math.random() < (s.big || s.splash ? .7 : .35)) { const side = Math.random() < .5 ? 1 : -1; if (s.splash || Math.random() > .35 || !jump(u)) dodge(u, -s.dy * side, s.dx * side); }
     return;
   }
-  for (const e of foes()) if (e.ai && e.ai.windup > 0 && dist(e, u) < 300 && Math.random() < .6) { const a = e.ai.ang; dodge(u, -Math.sin(a), Math.cos(a)); return; }
+  for (const e of opps(u)) if (e.ai && e.ai.windup > 0 && dist(e, u) < 300 && Math.random() < .6) { const a = e.ai.ang; dodge(u, -Math.sin(a), Math.cos(a)); return; }
 }
 // Bots nehmen die Waffe, die auf diese Entfernung am meisten Schaden macht
 function botWeapon(u, d) {
@@ -110,7 +118,7 @@ function allySuper(u, target, d, clear) {
   const s = u.c.sup;
   if (s.type === 'heal') {
     let best = null, bs = 1e9;
-    for (const h of heroes()) {
+    for (const h of mates(u)) {
       if (dist(u, h) > s.range) continue;
       const sc = h.downed ? -1 : h.alive && h.hp < h.max * .6 ? h.hp / h.max : 1e9;
       if (sc < bs) { bs = sc; best = h; }
@@ -119,7 +127,7 @@ function allySuper(u, target, d, clear) {
     return;
   }
   if (s.type === 'cloak') { if (target && (u.hp < u.max * .5 || d < 300)) useSuper(u, u.a, 0); return; }
-  if (s.type === 'nova') { if (foes().filter(o => dist(o, u) < s.radius).length >= (d < 140 ? 1 : 2)) useSuper(u, u.a, 0); return; }
+  if (s.type === 'nova') { if (opps(u).filter(o => dist(o, u) < s.radius).length >= (d < 140 ? 1 : 2)) useSuper(u, u.a, 0); return; }
   if (s.type === 'sentry') { if (target && clear) useSuper(u, Math.atan2(target.y - u.y, target.x - u.x), 60); return; }
   if (!target || d > s.range) return;
   if (s.type === 'dash' && !clear) return;
@@ -144,7 +152,7 @@ function sentryUpdate(u, dt) {
   if (u.life <= 0) { u.alive = false; burst(u.x, u.y - 10, 14, '#ff7a1a', 200, 4, .6); fx.push({ x: u.x, y: u.y, r: 40, t: .4, T: .4, col: '255,122,26', ring: true }); return; }
   const k = u.e.atk;
   let t = null, bd = k.range;
-  for (const o of foes()) { const d = dist(u, o); if (d < bd && los(u, o)) { bd = d; t = o; } }
+  for (const o of opps(u)) { if (o.downed) continue; const d = dist(u, o); if (d < bd && los(u, o)) { bd = d; t = o; } }
   if (!t) return;
   const lead = bd / k.speed * .6, ang = Math.atan2(t.y + t.vy * lead - u.y, t.x + t.vx * lead - u.x);
   turnTo(u, ang, u.e.turn, dt);

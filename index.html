@@ -2,6 +2,11 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#070812">
+<link rel="manifest" href="manifest.json">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Grenzposten</title>
 <meta name="claude:search" content="Grenzposten ist ein Koop-Cyberpunk-Shooter im Browser in schräger Draufsicht: Du spielst einen Cyborg, halb Mensch, halb Maschine, und kämpfst mit zwei Bot-Verbündeten durch fünf Einsätze voller Drohnen, Androiden und Geschütze bis zum jeweiligen Endboss. Gesteuert wird am Handy oder Tablet mit virtuellen Joysticks und Auto-Zielen per Tipp, am Computer mit Tastatur und Maus. Dunkle Metallkarte mit Neonkanten, leuchtenden Projektilen und Energietoren, ähnlich mobilen Arena-Shootern.">
@@ -27,6 +32,23 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 @media(max-width:720px){#feed{top:calc(54px + env(safe-area-inset-top))}#boss{top:calc(96px + env(safe-area-inset-top))}}
 #bMusic{position:fixed;z-index:5;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:40px;padding:6px 12px;font-size:14px;background:var(--panel)}
 #bMusic[aria-pressed=false]{opacity:.6}
+#bFull{position:fixed;z-index:5;top:calc(8px + env(safe-area-inset-top));right:calc(126px + env(safe-area-inset-right));min-height:40px;padding:6px 12px;font-size:14px;background:var(--panel)}
+#bFull[hidden]{display:none}
+@media(max-width:720px){#bFull{top:calc(54px + env(safe-area-inset-top));right:calc(126px + env(safe-area-inset-right))}}
+#prof{background:rgba(5,7,16,.7);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0 6px;font-size:14px}
+#prof .pr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#prof .pr i{flex:1 1 80px;height:6px;background:#1a2140;border-radius:3px;overflow:hidden}
+#prof .pr u{display:block;height:100%;background:linear-gradient(90deg,#00e5ff,#ff2bd6)}
+#prof .pr span{opacity:.7;font-size:12px}#prof .pr em{font-style:normal;color:#ffd24a;font-weight:700}
+#prof .pd{margin-top:4px;opacity:.85;font-size:13px}#prof .pd span{color:#ffd24a}
+#shop{z-index:7}
+#shopList .gi{display:grid;grid-template-columns:28px 1fr auto;column-gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+#shopList .gi i{grid-row:1/3;font-style:normal;font-size:20px;text-align:center}
+#shopList .gi span{font-size:13px;opacity:.75;grid-column:2}
+#shopList .gi button{grid-row:1/3;grid-column:3;min-height:38px;padding:4px 12px}
+#shopList button[disabled]{opacity:.4;cursor:default}
+#modes button small{display:block;font-size:12px;opacity:.75}
+body.ctf #levelsH,body.ctf #levels{display:none}
 #bGear{position:fixed;z-index:5;top:calc(56px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:40px;padding:6px 12px;font-size:14px;background:var(--panel)}
 @media(max-width:720px){#bGear{top:calc(100px + env(safe-area-inset-top))}}
 #score{color:#ffd24a;min-width:52px;text-align:right}
@@ -111,25 +133,33 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
 <div class="hud" id="msg"></div>
 <div id="intro" aria-live="polite"><img id="introImg" alt=""><div><small id="introK"></small><b id="introN"></b><span id="introB"></span></div></div>
 <button id="bMusic" aria-pressed="true">♪ Musik an</button>
+<button id="bFull" aria-label="Vollbild">⛶ Vollbild</button>
 <button id="bGear" aria-label="Ausrüstung und Pause">⚙ Ausrüstung</button>
 
 <div class="ov on" id="menu"><div class="card">
   <h1>Grenz<span>posten</span></h1>
-  <p class="intro">Koop-Einsatz: Du und zwei Cyborg-Bots kämpft euch durch fünf Einsätze mit je drei Sektoren und einem Endboss. Nach jedem Sektor wählst du ein Upgrade. Ausgeschaltete Teammitglieder belebt ihr wieder, indem ihr euch neben sie stellt.</p>
+  <div id="prof"></div>
+  <p class="intro">Koop-Einsatz: Du und zwei Cyborg-Bots kämpft euch durch fünf Einsätze mit je drei Sektoren und einem Endboss. Oder ihr tretet in der Flaggenjagd 3 gegen 3 an. Nach jedem Sektor wählst du ein Upgrade. Ausgeschaltete Teammitglieder belebt ihr wieder, indem ihr euch neben sie stellt.</p>
+  <h3>Modus</h3>
+  <div class="row" id="modes"><button data-m="koop">Koop-Einsätze<small>Mit 2 Bots gegen Maschinen und Bosse</small></button><button data-m="ctf">Flaggenjagd<small>3 gegen 3: Hol die gegnerische Flagge</small></button></div>
   <h3>Dein Cyborg</h3>
   <div id="classes"></div>
   <p id="cdesc"></p>
-  <h3>Einsatz</h3>
+  <h3 id="levelsH">Einsatz</h3>
   <div class="row" id="levels"></div>
   <h3>Schwierigkeit</h3>
   <div class="row" id="diffs"><button data-d="0">Leicht</button><button data-d="1">Normal</button><button data-d="2">Schwer</button></div>
   <h3>Grafik</h3>
   <div class="row" id="gfxs"><button data-g="0">Schnell</button><button data-g="1">Mittel</button><button data-g="2">Hoch</button></div>
+  <button id="bShop" style="width:100%;margin-top:10px">◈ Werkstatt und Erfolge</button>
   <button class="prim" id="bStart">Einsatz starten</button>
   <p id="err" hidden></p>
   <details><summary>Steuerung und Tipps</summary><div class="help">
     <span><b>Handy und Tablet:</b> Links laufen. Rechts den roten Feuerstick antippen, um automatisch zu zielen, oder ziehen und loslassen, um gezielt zu schießen. Waffen mit Dauerfeuer schießen, solange du den Stick gezogen hältst. Der gelbe Stick löst den Super aus, der »-Knopf lässt dich ausweichen, der ⇄-Knopf wechselt die Waffe.</span>
-    <span><b>Computer:</b> WASD laufen, Linksklick (gedrückt halten bei Dauerfeuer) schießt zum Mauszeiger, Leertaste zielt automatisch. Umschalt oder F weicht aus. Rechtsklick oder E halten zeigt die Super-Zielhilfe, loslassen löst sie aus. Q oder Mausrad wechselt die Waffe. M schaltet die Musik.</span>
+    <span><b>Computer:</b> WASD laufen, Linksklick (gedrückt halten bei Dauerfeuer) schießt zum Mauszeiger, Leertaste zielt automatisch. Umschalt oder F weicht aus. Rechtsklick oder E halten zeigt die Super-Zielhilfe, loslassen löst sie aus. Q oder Mausrad wechselt die Waffe. C springt, B baut ein Geschütz. M schaltet die Musik.</span>
+    <span><b>Springen und Bauen:</b> Mit dem ⤒-Knopf (C) springst du über Schächte und Container, in der Luft fliegen Kugeln unter dir durch. Abschüsse geben Schrott. Für 5 Schrott baust du mit dem ▣-Knopf (B) ein Geschütz, höchstens zwei gleichzeitig.</span>
+    <span><b>Flaggenjagd:</b> Lauf über die rote Flagge, um sie aufzunehmen, und bring sie zu deiner blauen Flagge. Die eigene Flagge muss dabei an der Basis stehen. Liegt sie irgendwo, lauf drüber, um sie zurückzubringen. Wer zuerst 3 Flaggen erobert, gewinnt. Ausgeschaltete steigen nach 4 Sekunden an der Basis wieder ein.</span>
+    <span><b>Fortschritt:</b> Erfahrung bringt Ränge und Credits. In der Werkstatt kaufst du dauerhafte Verbesserungen. Dazu gibt es Erfolge und jeden Tag einen neuen Tagesauftrag.</span>
     <span><b>Waffen:</b> Jeder trägt bis zu zwei. Freien Platz einfach drüberlaufen, sonst kurz draufstehen zum Tauschen. Dauerfeuer-Waffen überhitzen, wenn du zu lange schießt.</span>
     <span><b>Upgrades:</b> Nach jedem Sektor wählst du eins von drei. Sie bleiben für den ganzen Einsatz und sind an Figur und Waffe zu sehen: Schulterpanzer, Leuchtringe am Lauf, Begleitdrohnen, Schildring.</span>
     <span>Wer ausgeschaltet ist, wird wiederbelebt, wenn ein Teammitglied 2,5 Sekunden daneben steht. Das Nanofeld belebt sofort. Fällt das ganze Team, startet ihr den Sektor neu.</span>
@@ -149,6 +179,12 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
   <button class="prim" id="bGearX">Weiter kämpfen</button>
 </div></div>
 
+<div class="ov" id="shop"><div class="card">
+  <h2>Werkstatt und Erfolge</h2>
+  <div id="shopList"></div>
+  <button class="prim" id="bShopX">Zurück</button>
+</div></div>
+
 <div class="ov" id="over"><div class="card">
   <h2 id="overT">Einsatz erfolgreich</h2>
   <p id="overP"></p>
@@ -160,8 +196,8 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
 // Spielskripte in fester Reihenfolge laden. Nach jeder Änderung an js/ die Zahl V erhöhen,
 // sonst laden Browser womöglich eine alte Version aus dem Zwischenspeicher.
 (() => {
-  const V = 23, F = ['daten/level', 'daten/werte', 'spiel/zustand', 'spiel/kampf', 'spiel/ki', 'spiel/eingabe', 'spiel/schleife',
-    'grafik/boden', 'grafik/szene', 'grafik/kulisse', 'grafik/figuren', 'grafik/bild', 'ui/overlay', 'ui/hud', 'audio/klang', 'audio/musik', 'start'];
+  const V = 26, F = ['daten/level', 'daten/werte', 'daten/arena', 'spiel/zustand', 'spiel/fortschritt', 'spiel/kampf', 'spiel/ki', 'spiel/eingabe', 'spiel/schleife',
+    'grafik/boden', 'grafik/szene', 'grafik/kulisse', 'grafik/figuren', 'grafik/bild', 'spiel/flagge', 'ui/overlay', 'ui/hud', 'audio/klang', 'audio/musik', 'start'];
   for (const f of F) { const s = document.createElement('script'); s.src = `js/${f}.js?v=${V}`; s.async = false; document.body.appendChild(s); }
 })();
 </script>

@@ -151,7 +151,7 @@ let crates = null;
 const gateMeshes = [];
 const gateMat = () => new T3.MeshBasicMaterial({ color: 0xff2b55, transparent: true, opacity: .35, side: T3.DoubleSide, depthWrite: false, blending: T3.AdditiveBlending, toneMapped: false });
 const pitMat = new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .2, depthWrite: false, blending: T3.AdditiveBlending, toneMapped: false });
-let levelObjs = [], builtLevel = -1, propsBuilt = -1;
+let levelObjs = [], builtLevel = null, propsBuilt = null;   // gemerkt wird das Level-Objekt (LV), nicht die Nummer: die Arena teilt sich Nummer 0
 const PROP_FILES = ['AC', 'Antenna_1', 'Antenna_2', 'Sign_1', 'Sign_2', 'Computer', 'TV_1', 'Pipe_1', 'Light_Street_1'];
 // Grafikspeicher freigeben. Gemeinsam genutzte Geometrie/Materialien lädt three.js bei Bedarf einfach neu hoch,
 // deshalb darf hier alles freigegeben werden; geo = false lässt Geometrie stehen (Figuren teilen sie mit dem Modell).
@@ -165,8 +165,8 @@ function disposeTree(o, geo = true) {
 }
 function addLevel(o) { scene.add(o); levelObjs.push(o); return o; }
 function buildLevel3D() {
-  if (builtLevel === level) return;
-  builtLevel = level; propsBuilt = -1;
+  if (builtLevel === LV) return;
+  builtLevel = LV; propsBuilt = null;
   for (const o of levelObjs) { scene.remove(o); disposeTree(o); }
   levelObjs = []; gateMeshes.length = 0;
   const T = LV.theme;

@@ -275,8 +275,8 @@ function buildScenery() {
 }
 // Deko aus dem Cyberpunk-Paket auf den Mauerkronen
 function buildProps() {
-  if (propsBuilt === level || !PROP_FILES.every(f => models[f])) return;
-  propsBuilt = level;
+  if (propsBuilt === LV || !PROP_FILES.every(f => models[f])) return;
+  propsBuilt = LV;
   const T = LV.theme, tops = [];
   for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) if (baseGrid[y][x] === 1 && hash2(x * 3 + level, y * 5) > .8) tops.push([x, y]);
   for (const [x, y] of tops) {

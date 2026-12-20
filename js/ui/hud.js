@@ -17,7 +17,9 @@ function buffHud() {
   for (const k of ['dmg', 'speed', 'rapid']) if (player.buffs[k] > 0) items.push({ k, n: POWERS[k].name, c: POWERS[k].col, f: player.buffs[k] / POWERS[k].dur });
   if (player.shield > 0) items.push({ k: 'shield', n: `Schild ${Math.round(player.shield)}`, c: POWERS.shield.col, f: player.shieldT / POWERS.shield.dur });
   if (player.cloak > 0) items.push({ k: 'cloak', n: 'Getarnt', c: '#b6a4ff', f: Math.min(1, player.cloak / 4) });
-  if (player.alive && hasElev && elevAt(player.x, player.y) > 8) items.push({ k: 'high', n: 'Anhöhe +15 %', c: '#9fe8ff', f: 1 });
+  const hb = player.alive && hasElev ? Math.min(3, Math.round(elevAt(player.x, player.y) / RISE)) : 0;
+  if (hb) items.push({ k: 'high' + hb, n: `Anhöhe ${hb}: bis +${hb * 10} %`, c: '#9fe8ff', f: hb / 3 });
+  if (scrap.A >= BUILD.cost && !touchMode) items.push({ k: 'scrap', n: `Bauen bereit (B)`, c: '#ff9a3a', f: 1 });
   if (now - streakT < 3 && streak >= 2) items.push({ k: 'streak', n: `Serie ×${streak}`, c: '#ffd24a', f: 1 - (now - streakT) / 3 });
   const key = items.map(i => i.k).join();
   if (key !== buffKey) {
@@ -62,6 +64,16 @@ function hud(dt) {
   }
   const gb = $('bGear'); if (gb) gb.hidden = !player || phase === 'menu' || phase === 'over';
   if (!player) return;
+  if (mode === 'ctf' && ctf) {
+    $('sec').textContent = 'Flaggenjagd';
+    const fA = ctf.flags.A, fB = ctf.flags.B, st = f => f.carrier ? '⚑ unterwegs' : f.home ? '⚑ Basis' : '⚑ liegt';
+    $('foes').innerHTML = `<span style="color:#7defff">Blau ${ctf.score.A}</span> : <span style="color:#ff6b7a">${ctf.score.B} Rot</span>`;
+    $('foes').title = `Blaue Flagge: ${st(fA)} · Rote Flagge: ${st(fB)}`;
+    $('timer').textContent = phase === 'start' ? fmt(CTF.time) : ctf.sudden ? 'Verlängerung' : fmt(Math.max(0, ctf.end - now));
+    $('score').textContent = score.toLocaleString('de-DE');
+    buffHud(); $('boss').classList.remove('on');
+    return;
+  }
   $('sec').textContent = `${LV.name} ${sector + 1}/3`;
   const left = foes().length;
   $('foes').textContent = phase === 'start' ? 'Bereit machen' : sectorActive ? (sector === 2 ? 'Endboss' : `Welle ${Math.max(1, waveIdx)}/${LV.waves[sector].length} · ${left} Gegner`) : sector < 2 ? 'Tor offen ↑' : 'Geschafft';
@@ -74,13 +86,15 @@ function hud(dt) {
 }
 
 // Menü: Cyborg und Schwierigkeit
-$('bStart').addEventListener('click', () => { initAudio(); playMusic(); $('menu').classList.remove('on'); newMission(startLevel, 0); });
+const startGame = () => { initAudio(); playMusic(); $('menu').classList.remove('on'); if (mode === 'ctf') startCTF(); else newMission(startLevel, 0); };
+$('bStart').addEventListener('click', startGame);
 {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('grenzposten-koop') || '{}'); } catch {}
   if (CLASSES[saved.cls]) myClass = saved.cls;
   if (DIFF[saved.diff]) diff = saved.diff;
   if (LEVELS[saved.level]) startLevel = saved.level;
+  if (saved.mode === 'ctf') mode = 'ctf';
   const cl = $('classes');
   if (cl) cl.innerHTML = CLASS_IDS.map(id => {
     const c = CLASSES[id];
@@ -96,33 +110,52 @@ $('bStart').addEventListener('click', () => { initAudio(); playMusic(); $('menu'
     document.querySelectorAll('#diffs [data-d]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === diff));
     document.querySelectorAll('#levels [data-l]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.l === startLevel));
     document.querySelectorAll('#gfxs [data-g]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === gfx));
+    document.querySelectorAll('#modes [data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+    document.body.classList.toggle('ctf', mode === 'ctf');
+    $('bStart').textContent = mode === 'ctf' ? 'Flaggenjagd starten' : 'Einsatz starten';
     const cd = $('cdesc'); if (cd) cd.textContent = CLASSES[myClass].desc + (startLevel ? ' Wer später einsteigt, bekommt die Upgrades der früheren Sektoren zufällig dazu.' : '');
-    try { localStorage.setItem('grenzposten-koop', JSON.stringify({ cls: myClass, diff, level: startLevel })); localStorage.setItem('grenzposten-grafik', gfx); } catch {}
+    try { localStorage.setItem('grenzposten-koop', JSON.stringify({ cls: myClass, diff, level: startLevel, mode })); localStorage.setItem('grenzposten-grafik', gfx); } catch {}
   };
   document.addEventListener('click', e => {
-    const c = e.target.closest('#classes [data-c]'), d = e.target.closest('#diffs [data-d]'), l = e.target.closest('#levels [data-l]'), gg = e.target.closest('#gfxs [data-g]');
+    const c = e.target.closest('#classes [data-c]'), d = e.target.closest('#diffs [data-d]'), l = e.target.closest('#levels [data-l]'), gg = e.target.closest('#gfxs [data-g]'), mo = e.target.closest('#modes [data-m]');
+    if (mo && mo.dataset.m !== mode) { mode = mo.dataset.m; if (phase === 'menu') { if (mode === 'ctf') loadLevel(0, ARENA); else loadLevel(startLevel); } }
     if (c) myClass = c.dataset.c;
     if (d) diff = +d.dataset.d;
     if (l) { startLevel = +l.dataset.l; if (phase === 'menu') { loadLevel(startLevel); } }
     if (gg) { gfx = +gg.dataset.g; applyGfx(); }
-    if (c || d || l || gg) mark();
+    if (c || d || l || gg || mo) mark();
   });
-  mark();
+  mark(); profBar();
 }
 function missionOver(won) {
   phase = 'over';
   $('overT').textContent = won ? 'Einsatz erfolgreich' : 'Einsatz gescheitert';
-  const team = heroes(), score = h => h.kills * 800 + h.dealt + h.revives * 1500;
-  const mvp = team.slice().sort((a, b) => score(b) - score(a))[0];
+  gainXP(Math.round(score / 20));
+  const team = heroes(), rate = h => h.kills * 800 + h.dealt + h.revives * 1500;   // nicht 'score' nennen: das ist der Punktestand
+  const mvp = team.slice().sort((a, b) => rate(b) - rate(a))[0];
   $('overP').textContent = (won ? `Alle Einsätze geschafft, ${LV.boss.name} ist zerstört. Zeit ${fmt(now - missionStart)} auf ${DIFF[diff].name}, ${score.toLocaleString('de-DE')} Punkte. ` : `Euer Team ist in ${LV.name}, Sektor ${sector + 1} gefallen. ${score.toLocaleString('de-DE')} Punkte. `)
-    + `Du: ${player.kills} Abschüsse, ${player.dealt} Schaden, ${player.revives}× wiederbelebt, ${player.downs}× ausgeschaltet. Bester im Team: ${mvp.name}.`;
+    + `Du: ${player.kills} Abschüsse, ${player.dealt} Schaden, ${player.revives}× wiederbelebt, ${player.downs}× ausgeschaltet. Bester im Team: ${mvp.name}. ${rewardText()}`;
+  saveProfile();
   $('bRetry').hidden = won;
   $('bRetry').textContent = `Ab Sektor ${checkpoint + 1} wiederholen`;
   $('over').classList.add('on');
 }
 $('bRetry').addEventListener('click', () => { initAudio(); playMusic(); $('over').classList.remove('on'); for (const h of heroes()) h.sup = 0; startSector(checkpoint); });
-$('bAgain').addEventListener('click', () => { initAudio(); playMusic(); $('over').classList.remove('on'); newMission(startLevel, 0); });
-$('bMenu').addEventListener('click', () => { $('over').classList.remove('on'); phase = 'menu'; player = null; units = []; boss = null; $('boss').classList.remove('on'); $('menu').classList.add('on'); });
+$('bAgain').addEventListener('click', () => { $('over').classList.remove('on'); startGame(); });
+$('bMenu').addEventListener('click', () => { $('over').classList.remove('on'); phase = 'menu'; player = null; units = []; boss = null; $('boss').classList.remove('on'); $('menu').classList.add('on'); profBar(); if (mode === 'ctf') loadLevel(0, ARENA); else loadLevel(startLevel); });
+$('bShop').addEventListener('click', () => { shopList(); $('shop').classList.add('on'); });
+$('bShopX').addEventListener('click', () => { $('shop').classList.remove('on'); profBar(); });
+// Vollbild: wo der Browser es kann (iPad-Safari ab iPadOS 16.4, Android, Computer). Auf dem iPhone: zum Home-Bildschirm hinzufügen.
+{
+  const de = document.documentElement, fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const req = de.requestFullscreen || de.webkitRequestFullscreen, exit = document.exitFullscreen || document.webkitExitFullscreen;
+  const b = $('bFull');
+  if (!req || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone) b.hidden = true;
+  const label = () => { b.textContent = innerWidth < 900 ? '⛶' : fsOn() ? '⛶ Fenster' : '⛶ Vollbild'; };   // schmal: nur das Symbol, sonst verdeckt er die Statusleiste
+  label(); addEventListener('resize', label);
+  b.addEventListener('click', () => { try { const r = fsOn() ? exit.call(document) : req.call(de, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch {} b.blur(); });
+  document.addEventListener('fullscreenchange', label); document.addEventListener('webkitfullscreenchange', label);
+}
 $('bGear').addEventListener('click', e => { toggleGear(); e.currentTarget.blur(); });
 $('bGearX').addEventListener('click', () => toggleGear(false));
 $('buffs').addEventListener('click', () => toggleGear(true));

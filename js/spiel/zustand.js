@@ -3,6 +3,8 @@
 
 // ---------- Zustand ----------
 let units = [], player = null, diff = 1, myClass = 'vektor', startLevel = 0;
+let mode = 'koop';                 // 'koop' (Einsätze) oder 'ctf' (Flaggenjagd)
+let scrap = { A: 0, B: 0 };        // Schrott je Team: Abschüsse geben Schrott, Geschütze kosten welchen
 let phase = 'menu', phaseT = 0, now = 0, missionStart = 0;
 // Zeitgesteuerte Aufgaben in Spielzeit: pausieren mit dem Spiel, laufen in Zeitlupe langsamer, verfallen mit einem neuen Einsatz
 let timers = [];
@@ -18,14 +20,18 @@ let cam = { x: W * TS / 2, y: H * TS - 300 };
 let shake = 0, slowT = 0, hurtT = 0;
 const ROLL = { dist: 175, T: .3, cd: 2.2 };
 
-function makeHero(cls, name, isPlayer) {
-  const c = CLASSES[cls];
-  return { team: 'A', kind: 'hero', name, cls, c, isPlayer, r: R, x: 0, y: 0, a: -Math.PI / 2, hp: c.hp, max: c.hp, alive: true, downed: false, reviveP: 0,
+function makeHero(cls, name, isPlayer, team = 'A') {
+  // Rivalen (Rot) tragen rote Akzente, damit man die Teams sofort unterscheidet
+  const c = team === 'A' ? CLASSES[cls] : Object.assign({}, CLASSES[cls], { accent: '#ff3b4b' });
+  const h = { team, kind: 'hero', name, cls, c, isPlayer, r: R, x: 0, y: 0, a: -Math.PI / 2, hp: c.hp, max: c.hp, alive: true, downed: false, reviveP: 0,
     ammo: MAX_AMMO, ammoP: 0, heat: 0, over: false, cd: 0, sup: 0, lastCombat: -9, faceT: 0, burst: null, dash: null, roll: null, rollCd: 0, cloak: 0, autoT: 0,
     vx: 0, vy: 0, ws: [c.weapon, null], wi: 0, kick: 0, pickP: 0,
     kills: 0, downs: 0, dealt: 0, revives: 0, flashT: 0, prot: 0, buffs: { dmg: 0, speed: 0, rapid: 0 }, shield: 0, shieldT: 0, sgT: 0, droneT: 0,
     up: Object.fromEntries(UPGRADE_IDS.map(k => [k, 0])),
-    bot: isPlayer ? null : { path: [], repath: 0, see: null, react: 0, strafe: 1, strafeT: 0, cover: null, slot: 0, dodgeT: 0 } };
+    z: 0, jump: null, jumpCd: 0, flag: null, respawnT: 0,
+    bot: isPlayer ? null : { path: [], repath: 0, see: null, react: 0, strafe: 1, strafeT: 0, cover: null, slot: 0, dodgeT: 0, role: 'att' } };
+  if (isPlayer) applyPerm(h);   // dauerhafte Werkstatt-Upgrades
+  return h;
 }
 function makeEnemy(kind, x, y, elite) {
   const e = kind === 'boss' ? Object.assign({ hp: 30000 }, LV.boss) : ENEMIES[kind], hp = Math.round(e.hp * DIFF[diff].hp * (kind === 'boss' ? 1 : 1 + level * .12) * (elite ? 2.2 : 1));
@@ -34,12 +40,16 @@ function makeEnemy(kind, x, y, elite) {
     ai: { path: [], repath: rnd(0, .5), strafe: Math.random() < .5 ? 1 : -1, strafeT: 0, burst: 0, burstT: 0, ang: 0, fuse: 0,
       charge: null, windup: 0, chargeCd: rnd(2, 4), stun: 0, ringT: 2, aimT: 1, spinT: 6, spin: 0, spinA: 0, summonT: 9, shellT: 3, phase: 1 } };
 }
-const heroes = () => units.filter(u => u.kind === 'hero');
+// heroes(): das eigene Team (Blau). In der Flaggenjagd gibt es zusätzlich Rivalen (kind 'hero', team 'B').
+const heroes = () => units.filter(u => u.kind === 'hero' && u.team === 'A');
+const allHeroes = () => units.filter(u => u.kind === 'hero');
 const foes = () => units.filter(u => u.team === 'B' && u.alive);
 const friends = () => units.filter(u => u.team === 'A' && u.alive);
+const opps = u => units.filter(o => o.alive && o.team !== u.team);
+const mates = u => units.filter(o => o.kind === 'hero' && o.team === u.team);
 
 function newMission(lv = 0, from = 0) {
-  feed = []; timers = [];
+  mode = 'koop'; feed = []; timers = []; scrap = { A: 0, B: 0 }; ctf = null;
   const others = CLASS_IDS.filter(c => c !== myClass).sort(() => Math.random() - .5);
   player = makeHero(myClass, 'Du', true);
   units = [player, makeHero(others[0], ALLY_NAMES[0]), makeHero(others[1], ALLY_NAMES[1])];
@@ -48,7 +58,7 @@ function newMission(lv = 0, from = 0) {
   const skipped = lv * 3 + from;
   const got = [];
   for (const h of units) for (let i = 0; i < skipped; i++) { const id = randomUpgrades(h, 1)[0]; if (id) { applyUpgrade(h, id); if (h.isPlayer) got.push(UPGRADES[id].name); } }
-  missionStart = now; score = 0; streak = 0;
+  missionStart = now; score = 0; streak = 0; resetSession();
   loadLevel(lv);
   startSector(from);
   if (got.length) later(2, () => showMsg('Startausrüstung: ' + got.join(', '), 3, 'A'));
@@ -63,8 +73,8 @@ function showIntro() {
   el.style.display = 'block'; document.body.classList.add('intro'); requestAnimationFrame(() => el.classList.add('on'));
   clearTimeout(introT); introT = setTimeout(() => { el.classList.remove('on'); introT = setTimeout(() => { el.style.display = 'none'; document.body.classList.remove('intro'); }, 600); }, 3200);
 }
-function loadLevel(i) {
-  parseLevel(i);
+function loadLevel(i, L) {
+  parseLevel(i, L);
   grid = baseGrid.map(r => r.slice()); gridVer++;
   buildLevel3D();
   preloadModels();
@@ -80,7 +90,7 @@ function startSector(s) {
   const st = SECTOR_START[s];
   units.forEach((u, i) => {
     Object.assign(u, { x: st.x + (i - 1) * 44, y: st.y + (i === 1 ? 0 : 20) - (i === 0 ? 20 : 0), a: -Math.PI / 2, hp: u.max, alive: true, downed: false, reviveP: 0,
-      ammo: maxAmmo(u), ammoP: 0, heat: 0, over: false, cd: 0, burst: null, dash: null, roll: null, cloak: 0, vx: 0, vy: 0, flashT: 0, prot: 0, buffs: { dmg: 0, speed: 0, rapid: 0 }, shield: 0, shieldT: 0, lastCombat: -9 });
+      ammo: maxAmmo(u), ammoP: 0, heat: 0, over: false, cd: 0, burst: null, dash: null, roll: null, cloak: 0, vx: 0, vy: 0, z: 0, jump: null, flashT: 0, prot: 0, buffs: { dmg: 0, speed: 0, rapid: 0 }, shield: 0, shieldT: 0, lastCombat: -9 });
     if (u.bot) Object.assign(u.bot, { path: [], repath: 0, see: null, cover: null });
   });
   // zwei Waffen liegen am Sektoranfang bereit
@@ -143,6 +153,7 @@ function sectorCleared() {
   openGate(sector);
   for (const h of heroes()) if (h.downed) revive(h, .5);
   showMsg('Sektor gesichert! Wähle ein Upgrade.', 2.4, 'A');
+  gainXP(50 + 25 * diff);
   queueUpgrade(null);
 }
 // ---------- Upgrades wählen ----------

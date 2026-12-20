@@ -4,7 +4,7 @@ const { serve, launch, FAST, watchErrors } = require('./server');
 (async () => {
   const s = await serve(), b = await launch(); let bad = 0;
   for (let lv = 0; lv < 5; lv++) {
-    const p = await b.newPage({ viewport: { width: 1000, height: 600 } }), errs = watchErrors(p);
+    const p = await b.newPage({ viewport: { width: 480, height: 300 } }), errs = watchErrors(p);
     await p.addInitScript(FAST);
     await p.addInitScript(l => { localStorage.setItem('grenzposten-grafik', '0'); localStorage.setItem('grenzposten-koop', JSON.stringify({ level: l, cls: ['vektor', 'bollwerk', 'optik', 'nano', 'phantom'][l], diff: 1 })); }, lv);
     await p.goto(s.url); await p.waitForTimeout(400); await p.click('#bStart');

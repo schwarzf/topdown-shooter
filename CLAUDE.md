@@ -17,9 +17,11 @@ top-level `const`/`let`/`function` einer Datei sind in allen späteren Dateien s
 | Datei | Inhalt |
 |---|---|
 | `js/daten/level.js` | `LEVELS`: Karten (ASCII), Wellen, Stil, Farben, Boss, Track je Einsatz |
+| `js/daten/arena.js` | `ARENA` (Flaggenjagd-Karte, `F`/`G` Flaggen, `R` rote Starts), `CTF`, `BUILD`, `JUMP` |
 | `js/daten/werte.js` | `CLASSES`, `WEAPONS`, `UPGRADES`, `ENEMIES`, `POWERS`, `DIFF`, `SCORE` – Balancing nur hier |
 | `js/spiel/zustand.js` | Spielzustand (`units`, `phase`, `level`, `sector`, `now` …), Karte parsen, Sektoren, Wellen, Upgrade-Menü, Effekte, `later(sec, fn)` (Spielzeit-Timer, pausiert mit) |
-| `js/spiel/kampf.js` | Schießen, Treffer, `kill`, Punkte, Serien, Sterne, Kisten/Drops |
+| `js/spiel/fortschritt.js` | Profil in localStorage: Rang/EP, Credits, Werkstatt (`PERM`, `applyPerm`), Erfolge (`ACH`), Tagesauftrag; `stat(k)`, `gainXP(n)` |
+| `js/spiel/kampf.js` | Schießen, Treffer, `kill`, Punkte, Serien, Sterne, Kisten/Drops, `jump`, `build`, `placeSentry` |
 | `js/spiel/ki.js` | Bots (Helden) und Gegner-KI |
 | `js/spiel/eingabe.js` | Touch-Sticks, Maus, Tastatur |
 | `js/spiel/schleife.js` | `update(dt)`: ein Simulationsschritt |
@@ -28,11 +30,14 @@ top-level `const`/`let`/`function` einer Datei sind in allen späteren Dateien s
 | `js/grafik/kulisse.js` | Höhenebenen, Rampen, Kulisse je Stil |
 | `js/grafik/figuren.js` | Modelle laden, Rigs, Animationen, Waffenmodelle, Upgrade-Optik |
 | `js/grafik/bild.js` | Kamera, `draw()`, Partikel, Projektile |
+| `js/spiel/flagge.js` | Flaggenjagd: `startCTF`, `ctfUpdate`, Bot-Ziele `ctfGoal`, Flaggen-3D (`drawFlags`). Lädt nach der Grafik |
 | `js/ui/overlay.js` | 2D-Canvas über dem Bild (Lebensbalken, Zahlen, Sticks) |
 | `js/ui/hud.js` | HUD, Menü, Ausrüstung, Buff-Anzeige |
 | `js/audio/klang.js` | Soundeffekte (Samples + Synth), `sfx()`, `cue()`, Hall, Ducking |
 | `js/audio/musik.js` | Musik-Streaming über zwei `<audio>`-Decks mit Überblendung |
 | `js/start.js` | Hauptschleife, Test-API `window.__grenzposten` |
+
+Teams: `team` 'A' = Blau (Spieler), 'B' = Gegner bzw. Rot. `heroes()` = nur blaue Helden, `allHeroes()` = alle, `opps(u)`/`mates(u)` teamneutral. `mode` = 'koop' | 'ctf'.
 
 Typische Aufgaben:
 - Neue Waffe/Klasse/Gegner/Upgrade → Eintrag in `werte.js` (+ ggf. Modell in `models/`, Sound in `klang.js`).
@@ -45,6 +50,7 @@ Einmalig im Repo: `npm i --no-save eslint@9 globals` (Playwright + Chromium sind
 - `node tools/test/lint.js` – alle Skripte gemeinsam: undefinierte Namen, ungenutzte Variablen. Muss 0 Fehler, 0 Hinweise ergeben.
 - `node tools/test/smoke.js` – jeden Einsatz starten, kurz spielen, Boss-Arena (~1 min).
 - `node tools/test/lauf.js <einsatz 0–4>` – Bots spielen einen ganzen Einsatz samt Boss (mehrere Minuten).
+- `node tools/test/flagge.js` – Bots spielen eine ganze Flaggenjagd (lange, im Hintergrund starten).
 Die Tests starten selbst einen lokalen Server und beschleunigen die Spielzeit. Auf echten Geräten ist nichts getestet – das dem Nutzer so sagen.
 
 ## Musik

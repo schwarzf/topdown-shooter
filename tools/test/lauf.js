@@ -3,7 +3,7 @@
 const { serve, launch, FAST, watchErrors } = require('./server');
 const LV = +(process.argv[2] || 0), MAX = +(process.argv[3] || 900);
 (async () => {
-  const s = await serve(), b = await launch(), p = await b.newPage({ viewport: { width: 1000, height: 600 } }), errs = watchErrors(p);
+  const s = await serve(), b = await launch(), p = await b.newPage({ viewport: { width: 480, height: 300 } }), errs = watchErrors(p);
   await p.addInitScript(FAST);
   await p.addInitScript(l => { localStorage.setItem('grenzposten-grafik', '0'); localStorage.setItem('grenzposten-koop', JSON.stringify({ level: l, cls: 'vektor', diff: 1 })); }, LV);
   await p.goto(s.url); await p.waitForTimeout(400); await p.click('#bStart');

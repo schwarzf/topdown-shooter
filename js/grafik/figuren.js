@@ -23,7 +23,7 @@ function buildHero(u) {
   part(sph(7.6, Math.PI, Math.PI), chrome, 0, 0, 0, head);
   const eye = glowSprite(acc, 24); eye.position.set(7.5, 1, -3); head.add(eye);
   part(box(28, 7, 7), dark, 18, 30, 6, pose);
-  const ring = flat('ring', u.isPlayer ? 0xb6ff3b : 0x00e5ff, u.isPlayer ? .9 : .55, true); ring.scale.setScalar(20); ring.position.y = 1; root.add(ring);
+  const ring = flat('ring', heroRing(u), u.isPlayer ? .9 : .55, true); ring.scale.setScalar(20); ring.position.y = 1; root.add(ring);
   return finish({ root, body, roll, pose, legs, eye, ring, mats: [armor, chrome, skin, dark], h: 62 });
 }
 const FALLBACK = { sprengling: 'drone', schuetze: 'brute', cannon: 'turret', sentry: 'turret' };
@@ -106,8 +106,9 @@ function loadModel(f) {
     models[f] = g; res(g);
   }, () => res(null))));
 }
+const heroRing = u => u.isPlayer ? 0xb6ff3b : u.team === 'A' ? 0x00e5ff : 0xff3b4b;
 function preloadModels() {
-  const team = heroes().map(h => h.c.model);
+  const team = allHeroes().map(h => h.c.model);
   const files = [...new Set([...team, ...WEAPON_IDS.map(id => WEAPONS[id].model), ...Object.values(ENEMIES).map(e => e.file), LV.boss.file, ...PROP_FILES])];
   Promise.all(files.map(loadModel)).then(() => { modelsReady = true; buildProps(); });
 }
@@ -197,7 +198,7 @@ function buildModel(u) {
   }
   if (hero) {
     buildRig(u, v, obj);
-    v.ring = flat('ring', u.isPlayer ? 0xb6ff3b : 0x00e5ff, u.isPlayer ? .9 : .55, true); v.ring.scale.setScalar(20); v.ring.position.y = 1; root.add(v.ring);
+    v.ring = flat('ring', heroRing(u), u.isPlayer ? .9 : .55, true); v.ring.scale.setScalar(20); v.ring.position.y = 1; root.add(v.ring);
   } else {
     if (u.kind === 'drone') v.hover = 22;
     if (u.kind === 'sprengling') v.hover = 18;
@@ -373,7 +374,7 @@ function syncUnit(u, dt) {
   let v = u.vis;
   if (v && !v.model && models[fileOf(u)]) { dropUnit(u); v = null; }   // echtes Modell ist inzwischen geladen
   if (!v) { v = u.vis = buildModel(u) || (u.kind === 'hero' ? buildHero(u) : buildEnemy(u)); scene.add(v.root); visUnits.add(u); }
-  v.root.position.set(u.x, elevAt(u.x, u.y), u.y);
+  v.root.position.set(u.x, elevAt(u.x, u.y) + (u.z || 0), u.y);
   v.body.rotation.y = -u.a;
   const cloaked = u.cloak > 0;
   v.root.visible = u.downed || !(u.prot > 0 && !u.roll && Math.sin(now * 30) > 0);

@@ -8,7 +8,7 @@
 const LEVELS = [
   { name: 'Neon-Hafen', sectors: ['Kai', 'Lagerhallen', 'Verladeplatz'],
     theme: { hue: 252, sat: 30, wall: [0xff2bd6, 0x8a5bff], top: 0x00e5ff, trace: ['0,229,255', '255,43,214'], pit: [8, 40, 70], pitGlow: '0,229,255', bg: 0x07050f, style: 'harbor' },
-    track: 'music.mp3', rise: [[2, 59, 6, 4, 1], [22, 59, 6, 4, 1], [11, 29, 8, 3, 1], [13, 30, 4, 1, 2], [1, 1, 6, 3, 1], [23, 1, 6, 3, 1]],
+    track: 'music.mp3', rise: [[2, 59, 6, 4, 1], [22, 59, 6, 4, 1], [3, 60, 3, 2, 2], [24, 60, 3, 2, 2], [11, 49, 8, 2, 1], [13, 49, 4, 1, 2], [2, 39, 6, 3, 1], [22, 39, 6, 3, 1], [11, 29, 8, 3, 1], [13, 30, 4, 1, 2], [14, 30, 2, 1, 3], [1, 1, 6, 3, 1], [23, 1, 6, 3, 1], [2, 1, 3, 2, 2], [25, 1, 3, 2, 2], [1, 18, 5, 3, 1], [24, 18, 5, 3, 1]],
     boss: { name: 'Schlachter', file: 'Enemy_Large_Gun', h: 150, hp: 30000, speed: 105, r: 34, fan: 5, ring: [0, 12, 14, 18], spiral: false, shell: false, charge: true, summon: ['sprengling', 'drone'], tint: 0xff7a1a },
     waves: [[['drone', 'drone', 'drone'], ['drone', 'guard', 'sprengling', 'drone'], ['guard', 'guard', 'sprengling', 'drone']],
             [['guard', 'drone', 'drone', 'sprengling'], ['brute', 'guard', 'drone', 'drone'], ['schuetze', 'guard', 'sprengling', 'sprengling']]],
@@ -82,7 +82,7 @@ const LEVELS = [
     ] },
   { name: 'Datenfabrik', sectors: ['Serverhalle', 'Kühlschächte', 'Fertigungskern'],
     theme: { hue: 150, sat: 28, wall: [0x3cff7a, 0xffb020], top: 0x3cff7a, trace: ['60,255,122', '255,176,32'], pit: [6, 46, 20], pitGlow: '60,255,122', bg: 0x040a07, style: 'factory' },
-    track: 'music_lv2.mp3?v=1', rise: [[11, 57, 8, 3, 1], [13, 58, 4, 1, 2], [3, 40, 8, 3, 1], [19, 40, 8, 3, 1], [12, 1, 6, 3, 1], [13, 1, 4, 2, 2]],
+    track: 'music_lv2.mp3?v=1', rise: [[11, 57, 8, 3, 1], [13, 58, 4, 1, 2], [14, 58, 2, 1, 3], [1, 59, 6, 4, 1], [2, 60, 3, 2, 2], [23, 59, 6, 4, 1], [25, 60, 3, 2, 2], [3, 40, 8, 3, 1], [4, 41, 4, 1, 2], [19, 40, 8, 3, 1], [22, 41, 4, 1, 2], [12, 25, 6, 3, 1], [12, 1, 6, 3, 1], [13, 1, 4, 2, 2], [1, 6, 4, 2, 1], [25, 6, 4, 2, 1]],
     boss: { name: 'Belagerungspanzer', file: 'Tank', h: 70, hp: 42000, speed: 85, r: 40, fan: 3, ring: [0, 14, 16, 20], spiral: true, shell: true, charge: true, summon: ['sprengling', 'sprengling', 'drone'], tint: 0x3cff7a },
     waves: [[['drone', 'guard', 'sprengling', 'drone'], ['guard', 'guard', 'sprengling', 'sprengling'], ['brute', 'guard', 'drone', 'sprengling']],
             [['schuetze', 'guard', 'drone', 'drone'], ['brute', 'sprengling', 'sprengling', 'guard', 'drone'], ['schuetze', 'brute', 'guard', 'sprengling']]],
@@ -156,7 +156,7 @@ const LEVELS = [
     ] },
   { name: 'Der Kern', sectors: ['Zugang', 'Anlage', 'Der Kern'],
     theme: { hue: 350, sat: 34, wall: [0xff2b4d, 0xff2bd6], top: 0xff3b6b, trace: ['255,59,90', '255,43,214'], pit: [70, 6, 14], pitGlow: '255,59,90', bg: 0x0a0306, style: 'core' },
-    track: 'music_lv3.mp3?v=1', rise: [[6, 59, 6, 3, 1], [18, 59, 6, 3, 1], [12, 25, 6, 3, 1], [10, 4, 10, 3, 1], [12, 4, 6, 2, 2]],
+    track: 'music_lv3.mp3?v=1', rise: [[6, 59, 6, 3, 1], [7, 60, 4, 1, 2], [18, 59, 6, 3, 1], [19, 60, 4, 1, 2], [10, 46, 10, 3, 1], [12, 47, 6, 1, 2], [12, 25, 6, 3, 1], [13, 26, 4, 1, 2], [14, 26, 2, 1, 3], [1, 39, 5, 4, 1], [24, 39, 5, 4, 1], [10, 4, 10, 3, 1], [12, 4, 6, 2, 2], [14, 4, 2, 1, 3], [1, 17, 6, 4, 1], [23, 17, 6, 4, 1]],
     boss: { name: 'KERN-Koloss', file: 'Stan', h: 175, hp: 55000, speed: 95, r: 38, fan: 3, ring: [0, 14, 18, 22], spiral: true, shell: false, charge: true, summon: ['guard', 'drone', 'sprengling'], tint: 0 },
     waves: [[['drone', 'drone', 'sprengling', 'guard'], ['guard', 'guard', 'drone', 'sprengling'], ['brute', 'schuetze', 'guard', 'drone']],
             [['guard', 'guard', 'drone', 'sprengling', 'sprengling'], ['brute', 'schuetze', 'guard', 'drone', 'drone'], ['brute', 'brute', 'schuetze', 'guard', 'sprengling']]],
@@ -230,7 +230,7 @@ const LEVELS = [
     ] },
   { name: 'Regenviertel', sectors: ['Gasse', 'Marktplatz', 'Dachgarten'],
     theme: { hue: 268, sat: 30, wall: [0xa66bff, 0xffd24a], top: 0xff2bd6, trace: ['166,107,255', '255,210,74'], pit: [20, 10, 60], pitGlow: '166,107,255', bg: 0x07040f, style: 'rain' },
-    track: 'music_lv4.mp3?v=1', rise: [[11, 57, 8, 3, 1], [12, 30, 6, 3, 1], [13, 31, 4, 1, 2], [1, 17, 6, 3, 1], [23, 17, 6, 3, 1]],
+    track: 'music_lv4.mp3?v=1', rise: [[11, 57, 8, 3, 1], [13, 58, 4, 1, 2], [1, 57, 8, 3, 1], [2, 58, 3, 1, 2], [21, 57, 8, 3, 1], [25, 58, 3, 1, 2], [12, 30, 6, 3, 1], [13, 31, 4, 1, 2], [14, 31, 2, 1, 3], [1, 40, 7, 3, 1], [22, 40, 7, 3, 1], [1, 17, 6, 3, 1], [2, 18, 3, 1, 2], [23, 17, 6, 3, 1], [25, 18, 3, 1, 2]],
     boss: { name: 'Schwarmkönigin', file: 'Enemy_Flying_Gun', h: 120, hp: 48000, speed: 120, r: 36, fan: 7, ring: [0, 16, 18, 24], spiral: true, shell: false, charge: false, summon: ['drone', 'drone', 'sprengling', 'sprengling'], tint: 0xa66bff },
     waves: [[['drone', 'sprengling', 'drone', 'guard'], ['guard', 'guard', 'sprengling', 'sprengling'], ['schuetze', 'drone', 'drone', 'sprengling', 'guard']],
             [['guard', 'schuetze', 'sprengling', 'drone'], ['brute', 'guard', 'sprengling', 'sprengling', 'drone'], ['schuetze', 'schuetze', 'brute', 'sprengling']]],
@@ -304,7 +304,7 @@ const LEVELS = [
     ] },
   { name: 'Himmelsturm', sectors: ['Andockring', 'Aufzugschacht', 'Gipfel'],
     theme: { hue: 205, sat: 34, wall: [0x00e5ff, 0xffd24a], top: 0xffffff, trace: ['0,229,255', '255,210,74'], pit: [4, 10, 30], pitGlow: '120,200,255', bg: 0x03060f, style: 'sky' },
-    track: 'music_lv5.mp3?v=1', rise: [[11, 52, 8, 3, 1], [13, 53, 4, 1, 2], [11, 29, 8, 3, 1], [12, 1, 6, 3, 1]],
+    track: 'music_lv5.mp3?v=1', rise: [[11, 52, 8, 3, 1], [13, 53, 4, 1, 2], [14, 53, 2, 1, 3], [8, 59, 14, 3, 1], [11, 29, 8, 3, 1], [13, 30, 4, 1, 2], [3, 30, 5, 3, 1], [22, 30, 5, 3, 1], [12, 1, 6, 3, 1], [13, 1, 4, 2, 2], [14, 1, 2, 1, 3], [8, 8, 4, 3, 1], [18, 8, 4, 3, 1]],
     boss: { name: 'OMEGA', file: 'Stan', h: 190, hp: 70000, speed: 100, r: 40, fan: 5, ring: [0, 16, 20, 26], spiral: true, shell: true, charge: true, summon: ['schuetze', 'sprengling', 'guard', 'drone'], tint: 0xffd24a },
     waves: [[['guard', 'guard', 'drone', 'sprengling', 'sprengling'], ['brute', 'schuetze', 'drone', 'drone'], ['schuetze', 'guard', 'guard', 'sprengling', 'sprengling']],
             [['brute', 'guard', 'drone', 'sprengling', 'sprengling'], ['schuetze', 'schuetze', 'guard', 'drone', 'drone'], ['brute', 'brute', 'schuetze', 'sprengling', 'sprengling']]],
@@ -379,9 +379,10 @@ const LEVELS = [
 ];
 const W = 30, TS = 40, R = 15;
 let H = 66, level = 0, LV = LEVELS[0];
-let elev = [], hasElev = false;   // Höhenebenen: begehbare Plattformen (18 bzw. 36 hoch) mit Rampen
+let elev = [], hasElev = false;   // Höhenebenen: begehbare Plattformen (18, 36 oder 54 hoch) mit Rampen
 const RISE = 18, RAMP = 16;
 let GATES = [], baseGrid = [], enemyPts = [], turretPts = [], startPts = [], bossPt = { x: 0, y: 0 };
+let redPts = [], flagPts = {};   // Flaggenjagd: Startpunkte Rot ('R'), Flaggen ('F' Blau, 'G' Rot)
 let SECTOR_START = [];
 const sectorOfRow = ty => GATES.filter(g => g > ty).length;
 // Raster: 0 frei, 1 Wand, 2 Container, 4 Tor, 5 offenes Tor, 6 Schacht
@@ -394,13 +395,13 @@ function elevAt(x, y) {
   chk(tx - 1, ty, fx); chk(tx + 1, ty, TS - fx); chk(tx, ty - 1, fy); chk(tx, ty + 1, TS - fy);
   return h;
 }
-function parseLevel(i) {
-  level = i; LV = LEVELS[i];
+function parseLevel(i, L) {
+  level = i; LV = L || LEVELS[i];
   const rows = LV.map.map(r => (r + '.'.repeat(W)).slice(0, W));
   H = rows.length;
   GATES = []; rows.forEach((r, y) => { if (r.includes('=')) GATES.push(y); });
   GATES.sort((a, b) => b - a);   // unteres Tor zuerst
-  baseGrid = []; enemyPts = [[], [], []]; turretPts = [[], [], []]; startPts = [];
+  baseGrid = []; enemyPts = [[], [], []]; turretPts = [[], [], []]; startPts = []; redPts = []; flagPts = {};
   for (let y = 0; y < H; y++) {
     baseGrid.push([]);
     for (let x = 0; x < W; x++) {
@@ -412,11 +413,15 @@ function parseLevel(i) {
       if (c === 't' || c === 'c') turretPts[sectorOfRow(y)].push(Object.assign(p, { kind: c === 'c' ? 'cannon' : 'turret' }));
       if (c === 'X') bossPt = p;
       if (c === 'P') startPts.push(p);
+      if (c === 'R') redPts.push(p);
+      if (c === 'F') flagPts.A = p;
+      if (c === 'G') flagPts.B = p;
     }
   }
   const sx = startPts.reduce((a, p) => a + p.x, 0) / startPts.length, sy = startPts.reduce((a, p) => a + p.y, 0) / startPts.length;
   SECTOR_START = [{ x: sx, y: sy }, ...GATES.map(g => ({ x: 15 * TS, y: (g - 1.5) * TS }))];
   elev = baseGrid.map(r => r.map(() => 0));
+  // rise: [x, y, breite, höhe, stufe 1–3]; höhere Stufen sollten in niedrigeren liegen, damit Rampen entstehen
   for (const [x0, y0, w, h, l] of LV.rise || []) for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++)
     if (baseGrid[y] && (baseGrid[y][x] === 0 || baseGrid[y][x] === 2)) elev[y][x] = Math.max(elev[y][x], l * RISE);
   hasElev = elev.some(r => r.some(v => v > 0));
@@ -426,14 +431,17 @@ let grid = baseGrid.map(r => r.slice()), gridVer = 0;
 // Bewegung: Wände, Container, Tore und Schächte blockieren. Schüsse und Sicht: Schächte nicht.
 const blocks = v => v === 1 || v === 2 || v === 4 || v === 6;
 const solid = (tx, ty) => { if (tx < 0 || ty < 0 || tx >= W || ty >= H) return true; return blocks(grid[ty][tx]); };
+// Im Sprung: Schächte und Container überspringbar, nur Wände und Tore halten auf
+const solidAir = (tx, ty) => { if (tx < 0 || ty < 0 || tx >= W || ty >= H) return true; const v = grid[ty][tx]; return v === 1 || v === 4; };
 const shotSolid = (tx, ty) => { if (tx < 0 || ty < 0 || tx >= W || ty >= H) return true; const v = grid[ty][tx]; return v === 1 || v === 2 || v === 4; };
 const solidAt = (x, y) => shotSolid(Math.floor(x / TS), Math.floor(y / TS));
 
-function hitsWall(x, y, r) {
+function hitsWall(x, y, r, air) {
+  const sol = air ? solidAir : solid;
   const x0 = Math.floor((x - r) / TS), x1 = Math.floor((x + r) / TS);
   const y0 = Math.floor((y - r) / TS), y1 = Math.floor((y + r) / TS);
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-    if (!solid(tx, ty)) continue;
+    if (!sol(tx, ty)) continue;
     const cx = Math.max(tx * TS, Math.min(x, tx * TS + TS)), cy = Math.max(ty * TS, Math.min(y, ty * TS + TS));
     const dx = x - cx, dy = y - cy;
     if (dx * dx + dy * dy < r * r) return true;

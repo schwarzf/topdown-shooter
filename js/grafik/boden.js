@@ -11,7 +11,7 @@ floorImg.src = 'img/floor.jpg?v=1';
 function paintGround() {
   const T = LV.theme;
   const GS = gfx === 2 ? 1.5 : 1;
-  if (ground.width && ground.width !== W * TS * GS && typeof floorTex !== 'undefined') floorTex.dispose();   // Größe ändert sich: Textur neu anlegen
+  if (ground.width && (ground.width !== W * TS * GS || ground.height !== H * TS * GS) && typeof floorTex !== 'undefined') floorTex.dispose();   // Größe ändert sich: Textur neu anlegen
   ground.width = W * TS * GS; ground.height = H * TS * GS;
   const g = ground.getContext('2d');
   g.setTransform(GS, 0, 0, GS, 0, 0);

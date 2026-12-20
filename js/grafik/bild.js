@@ -51,7 +51,7 @@ scene.add(partPts);
 
 function viewUnit() {
   if (!player) return null;
-  if (player.alive) return player;
+  if (player.alive || mode === 'ctf') return player;   // Flaggenjagd: Kamera bleibt bis zum Wiedereinstieg beim Spieler
   return heroes().find(u => u.alive) || player;
 }
 function aim3(u, kind, ang, m) {
@@ -72,6 +72,7 @@ function aim3(u, kind, ang, m) {
 }
 
 function draw(dt) {
+  drawFlags();
   const v = player ? viewUnit() : null;
   let tx = W * TS / 2 + Math.cos(now * .1) * 260, ty = H * TS * .55 + Math.sin(now * .06) * 1000;
   if (v) { tx = v.x; ty = v.y - (camLead != null ? camLead : touchMode ? 75 : 95); }   // Blick nach vorn (oben): die Figur steht unter der Bildmitte

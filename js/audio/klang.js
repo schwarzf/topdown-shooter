@@ -5,35 +5,68 @@
 let ac = null, noise = null, master = null, rev = null;
 // mainLP: Gesamtfilter (dämpft beim Ausgeschaltetsein), musicBus: Musik-Lautstärke (weicht bei Explosionen)
 let mainLP = null, musicBus = null, sndSrc = null, lastSnd = {}, muffled = false, hbT = 0;
+// Handy/Tablet: größerer Audiopuffer, weniger gleichzeitige Stimmen, kürzerer Hall (spart Rechenzeit, verhindert Aussetzer)
+const LITE = matchMedia('(pointer: coarse)').matches;
+const VOICES = LITE ? 14 : 28;
+let voices = [], irBuf = null, outChain = [], probe = null, probeBuf = null;
 function initAudio() {
   try {
     if (!ac) {
-      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      try { ac = new AC({ latencyHint: LITE ? 'playback' : 'interactive' }); } catch { ac = new AC(); }
       noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      // Kompressor gegen Übersteuern, kurzer Hall für Raumklang
-      master = ac.createDynamicsCompressor(); master.threshold.value = -14; master.knee.value = 10; master.ratio.value = 5;
-      master.attack.value = .002; master.release.value = .15;
-      // Gesamtfilter: dämpft alles, wenn du ausgeschaltet bist; Musik hat einen eigenen Bus, der bei großen Explosionen kurz nachgibt
-      mainLP = ac.createBiquadFilter(); mainLP.type = 'lowpass'; mainLP.frequency.value = 20000; mainLP.Q.value = .5;
-      const out = ac.createDynamicsCompressor(); out.threshold.value = -3; out.knee.value = 2; out.ratio.value = 12; out.attack.value = .001; out.release.value = .08;
-      master.connect(mainLP); mainLP.connect(out).connect(ac.destination);
-      musicBus = ac.createGain(); musicBus.connect(mainLP);
       // Hall: frühe Reflexionen plus dichter, links/rechts verschiedener Ausklang (Halle aus Metall)
-      const L = Math.floor(ac.sampleRate * 1.4), ir = ac.createBuffer(2, L, ac.sampleRate);
+      const L = Math.floor(ac.sampleRate * (LITE ? .7 : 1.4)); irBuf = ac.createBuffer(2, L, ac.sampleRate);
       for (let c = 0; c < 2; c++) {
-        const x = ir.getChannelData(c);
+        const x = irBuf.getChannelData(c);
         for (let i = 0; i < L; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2) * .55;
         for (const [ms, a] of [[11, .7], [19, .5], [27, .45], [41, .35], [53, .3], [71, .22]]) { const k = Math.floor(ac.sampleRate * (ms + c * 4) / 1000); x[k] += a * (Math.random() < .5 ? -1 : 1); }
       }
-      rev = ac.createConvolver(); rev.buffer = ir; const rlp = ac.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = 6500;
-      const rg = ac.createGain(); rg.gain.value = .55; rev.connect(rlp).connect(rg).connect(master);
+      buildChain();
+      ac.addEventListener('statechange', () => { if (ac.state !== 'running' && ac.state !== 'closed' && !document.hidden) ac.resume().catch(() => {}); });
+      setInterval(audioWatch, 1500);
     }
-    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    if (ac.state !== 'running') ac.resume().catch(() => {});
     loadSfx();
     unlockMusic();
   } catch { ac = null; }
+}
+// Ausgangskette (Kompressor, Gesamtfilter, Begrenzer, Hall). Lässt sich neu aufbauen, falls sie verstummt.
+function buildChain() {
+  for (const n of outChain) try { n.disconnect(); } catch {}
+  // Kompressor gegen Übersteuern
+  master = ac.createDynamicsCompressor(); master.threshold.value = -14; master.knee.value = 10; master.ratio.value = 5;
+  master.attack.value = .002; master.release.value = .15;
+  // Gesamtfilter: dämpft alles, wenn du ausgeschaltet bist; Musik hat einen eigenen Bus, der bei großen Explosionen kurz nachgibt
+  mainLP = ac.createBiquadFilter(); mainLP.type = 'lowpass'; mainLP.frequency.value = muffled ? 650 : 20000; mainLP.Q.value = .5;
+  const out = ac.createDynamicsCompressor(); out.threshold.value = -3; out.knee.value = 2; out.ratio.value = 12; out.attack.value = .001; out.release.value = .08;
+  master.connect(mainLP); mainLP.connect(out).connect(ac.destination);
+  musicBus = ac.createGain(); musicBus.connect(mainLP);
+  rev = ac.createConvolver(); rev.buffer = irBuf; const rlp = ac.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = 6500;
+  const rg = ac.createGain(); rg.gain.value = .55; rev.connect(rlp).connect(rg).connect(master);
+  probe = ac.createAnalyser(); probe.fftSize = 256; probeBuf = new Float32Array(probe.fftSize); out.connect(probe);
+  outChain = [master, mainLP, out, musicBus, rev, rlp, rg, probe];
+  if (typeof decks !== 'undefined') for (const d of decks) { try { d.g.disconnect(); } catch {} d.g.connect(musicBus); }
+}
+// Wächter: Ton wieder einschalten, wenn das System ihn angehalten hat (iOS: „interrupted“),
+// und die Kette neu aufbauen, wenn ein Filter durch einen ungültigen Wert dauerhaft verstummt ist
+function audioWatch() {
+  if (!ac || document.hidden) return;
+  if (ac.state !== 'running') { ac.resume().catch(() => {}); return; }
+  probe.getFloatTimeDomainData(probeBuf);
+  for (let i = 0; i < probeBuf.length; i += 8) if (!Number.isFinite(probeBuf[i])) { buildChain(); voices = []; return; }
+}
+// Nach Unterbrechungen (Anruf, Siri, anderer Tab) braucht iOS eine Berührung zum Fortsetzen
+for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, () => { if (ac && ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {}); }, { passive: true });
+// Stimmenlimit: bei viel Action werden leise, fremde Klänge weggelassen statt das Gerät zu überlasten
+function voice(prio, len = .45) {
+  const t = ac.currentTime;
+  if (voices.length > 6) voices = voices.filter(e => e > t);
+  if (voices.length >= VOICES && !prio) return false;
+  if (voices.length >= VOICES * 1.5) return false;
+  voices.push(t + len); return true;
 }
 // Aufgenommene Klänge (CC0, SFX Kit by Wyzowl), liegen in sfx/
 // Dazu Kenneys Sci-Fi-Sounds (CC0): Laserschüsse, Explosionen, Metalltreffer, Kraftfelder, Zaps
@@ -49,6 +82,7 @@ function loadSfx() {
 }
 function smp(name, t, vol, dest, rate = 1, len = 0) {
   const b = sfxBuf[name]; if (!b) return false;
+  if (!(vol > 0) || !(rate > 0)) return true;
   const n = ac.createBufferSource(), g = ac.createGain();
   n.buffer = b; n.playbackRate.value = rate; g.gain.value = vol;
   if (len) { g.gain.setValueAtTime(vol, t + len * .7); g.gain.linearRampToValueAtTime(0, t + len); }
@@ -56,15 +90,18 @@ function smp(name, t, vol, dest, rate = 1, len = 0) {
   return true;
 }
 // Ausgang mit Lautstärke und Hallanteil
-function bus(vol, wet, src = sndSrc) {
-  const g = ac.createGain(); g.gain.value = vol;
+function bus(vol, wet, src = sndSrc, lp = 0) {
+  const g = ac.createGain(); g.gain.value = Number.isFinite(vol) ? vol : 0;
   const v = viewUnit(); let pan = 0, d = 0;
   if (src && v && src.x != null && src !== v) { pan = Math.max(-.8, Math.min(.8, (src.x - v.x) / 620)); d = Math.hypot(src.x - v.x, src.y - v.y); }
+  if (!Number.isFinite(pan) || !Number.isFinite(d)) { pan = 0; d = 0; }
   let out = g;
   if (pan) { const p = ac.createStereoPanner(); p.pan.value = pan; out = out.connect(p); }
-  if (d > 260) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.max(1800, 16000 - d * 13); out = out.connect(f); }
+  // Handy: kein Entfernungsfilter (spart Knoten), nur der feste Tiefpass gegen Quietschen
+  const cut = Math.min(lp || 2e4, d > 260 && !LITE ? Math.max(1800, 16000 - d * 13) : 2e4);   // Entfernung dämpft, lp begrenzt zusätzlich (z. B. für Gegnerschüsse)
+  if (cut < 2e4) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; out = out.connect(f); }
   out.connect(master);
-  const wv = (wet || 0) * (1 + Math.min(1.2, d / 900));
+  const wv = LITE && src && !src.isPlayer ? 0 : (wet || 0) * (1 + Math.min(1.2, d / 900));   // Handy: Hall nur für eigene und Ereignisklänge
   if (wv) { const w = ac.createGain(); w.gain.value = wv; out.connect(w).connect(rev); }
   return g;
 }
@@ -79,6 +116,7 @@ function setMuffle(on) {
   const t = ac.currentTime; mainLP.frequency.cancelScheduledValues(t); mainLP.frequency.setTargetAtTime(on ? 650 : 20000, t, on ? .15 : .4);
 }
 function nz(t, len, type, f0, f1, q, vol, dest) {
+  if (!(vol > 0) || !(f0 > 0) || !(f1 > 0)) return null;
   const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
   n.buffer = noise; f.type = type; f.Q.value = q;
   f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len);
@@ -87,6 +125,7 @@ function nz(t, len, type, f0, f1, q, vol, dest) {
   return g;
 }
 function osc(t, type, f0, f1, len, vol, dest, att = .002, lp = 0) {
+  if (!(vol > 0) || !(f0 > 0) || !(f1 > 0)) return null;
   const o = ac.createOscillator(), g = ac.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.001, t + len);
@@ -101,11 +140,14 @@ function vol3(src, base) {
   return Math.max(0, 1 - d / 1300) * base;
 }
 // Waffenklänge aus Aufnahmen; fehlt eine (noch nicht geladen), springt der Synthesizer ein
-function gunSound(kind, src) {
-  if (!ac || ac.state !== 'running') return;
-  const own = src && src.isPlayer, v = vol3(src, own ? .5 : .32);
+function gunSound0(kind, src) {
+  const own = src && src.isPlayer, mate = !own && src && src.team === 'A';
+  // Mitspieler-Bots: deutlich leiser, seltener und ohne Nebengeräusche (Wechseln, Ausweichen, Nachladen, Drohne)
+  if (mate && (kind === 'switch' || kind === 'dodge' || kind === 'drone' || kind === 'overheat')) return;
+  const v = vol3(src, own ? .5 : mate ? .17 : .3);
   if (v < .01) return;
-  if (!own) { const k = 'g' + kind, tt = ac.currentTime; if (tt - (lastSnd[k] || 0) < .035) return; lastSnd[k] = tt; }
+  if (!own) { const k = mate ? 'mate' : 'g' + kind, tt = ac.currentTime; if (tt - (lastSnd[k] || 0) < (mate ? .11 : .05)) return; lastSnd[k] = tt; }
+  if (!voice(own || kind === 'boom')) return;
   sndSrc = src;
   if (kind === 'boom') duckMusic(.55, .5);
   const t = ac.currentTime + .005, r = rnd(.95, 1.05);
@@ -119,7 +161,7 @@ function gunSound(kind, src) {
   } else if (kind === 'shotgun') { // Plasma-Schrot: Explosion kurz und hoch, dazu Schlag und Nachladen
     const o = bus(v * 1.1, .35);
     ok = smp(any('ex', 5), t, 1, o, 1.5 * r, .35); smp('thump', t, 1.2, o, .85 * r, .3); smp(any('ll', 5), t, .35, o, .7, .3);
-    smp('ratchet', t + .3, .6, o, 1.1);
+    if (own) smp('ratchet', t + .3, .6, o, 1.1);
   } else if (kind === 'rail') {    // Railgun: großer Laser, Metallknall, Bass
     const o = bus(v, .45);
     ok = smp(any('ll', 5), t, 1.1, o, .85 * r); smp(any('im', 5), t, .5, o, 1.2); smp('punch', t, 1, o, .8);
@@ -236,14 +278,14 @@ function synthGun(kind, src) {
     else { nz(t, .02, 'highpass', 3500, 2500, 2, .6, o); nz(t + .07, .03, 'bandpass', 1800, 1400, 4, .7, o); osc(t + .07, 'sine', 900, 1500, .06, .15, o); }
   }
 }
-function sound(type, src) {
-  if (!ac || ac.state !== 'running') return;
+function sound0(type, src) {
   const vol = vol3(src, .3);
   if (vol < .01) return;
   const t = ac.currentTime;
   sndSrc = src;
   const thr = (k, gap) => { if (t - (lastSnd[k] || 0) < gap) return true; lastSnd[k] = t; return false; };
-  if (type === 0) { if (smp('powerup', t, vol * 1.4, bus(1, .15), 1.15, .6)) return; tone('sine', 660, 1320, .25, vol * .5); return; }   // Heilen, Power-up, Tor
+  if (!voice(type === 9 || type === 8 || (src && (src.isPlayer || src.kind === 'boss')))) return;
+  if (type === 0) { const k = src && src.team === 'A' && !src.isPlayer ? .45 : 1.4; if (thr('p0', .25)) return; if (smp('powerup', t, vol * k, bus(1, .15), 1.15, .6)) return; tone('sine', 660, 1320, .25, vol * .5); return; }   // Heilen, Power-up, Tor
   if (type === 6) { tone('square', 220, 880, .3, vol * .45); return; }         // Super
   if (type === 8) { if (smp(any('im', 5), t, .16, bus(1, 0), rnd(1.6, 1.9), .12)) return; tone('square', 1500, 900, .06, .07); return; }   // eigener Treffer: Metallklang
   if (type === 9) {                                                            // selbst getroffen: dumpfer Schlag, Rüstung klirrt
@@ -254,12 +296,13 @@ function sound(type, src) {
     return;
   }
   if (type === 11) {                                                           // Gegnerschuss: tiefer Laser
-    if (thr('e' + (src.kind || ''), .03)) return;
-    const pr = { drone: 1.55, sprengling: 1.4, guard: 1.2, schuetze: 1.05, turret: .95, brute: .8, cannon: .7, boss: .62 }[src.kind] || 1.15;
-    const big = pr < .9, ob = bus(1, big ? .35 : .2);
-    if (smp(any('pd', 3), t, vol * (big ? 1.9 : 1.5), ob, pr * rnd(.95, 1.05), big ? .45 : .28)) { if (big) smp('thump', t, vol * 1.6, ob, .7); return; }
-    const o = bus(vol * .8, .2);
-    osc(t, 'square', 760, 170, .12, .3, o, .001, 2600); osc(t, 'sawtooth', 380, 90, .12, .2, o, .001, 1500);
+    if (thr('e', .055) || thr('e' + (src.kind || ''), .1)) return;
+    // Tonhöhe höchstens 1: höher abgespielte Phaser quietschen. Tiefpass nimmt die Schärfe.
+    const pr = { drone: .95, sprengling: .9, guard: .85, schuetze: .8, turret: .75, brute: .66, cannon: .6, boss: .55 }[src.kind] || .85;
+    const big = pr < .7, ob = bus(1, big ? .35 : .2, src, big ? 2600 : 3400);
+    if (smp(any('pd', 3), t, vol * (big ? 1.5 : 1.1), ob, pr * rnd(.97, 1.03), big ? .4 : .24)) { if (big) smp('thump', t, vol * 1.4, ob, .7); else smp('punch', t, vol * .5, ob, .9, .08); return; }
+    const o = bus(vol * .7, .2, src, 2400);
+    osc(t, 'square', 420, 120, .12, .3, o, .001, 1800); osc(t, 'sawtooth', 210, 70, .12, .2, o, .001, 1200);
     return;
   }
   if (type === 12) { tone('sawtooth', 90, 420, .6, vol * .6); return; }        // Sturmangriff kündigt sich an
@@ -274,8 +317,8 @@ function sound(type, src) {
 
 // Ereignisklänge: Rückmeldung für Abschüsse, Serien, Wellen, Tore, Wiederbeleben
 const NOTE = m => 440 * Math.pow(2, (m - 69) / 12);
-function cue(name, arg) {
-  if (!ac || ac.state !== 'running') return;
+function cue0(name, arg) {
+  if (!voice(true)) return;
   const t = ac.currentTime + .005; sndSrc = null;
   const o = bus(.3, .2, null), note = (m, at, len, v = .35, type = 'triangle') => osc(t + at, type, NOTE(m), NOTE(m) * 1.002, len, v, o, .004);
   if (name === 'kill') { note(84, 0, .07, .18, 'square'); note(91, .05, .12, .16, 'square'); smp('tick', t, .5, o, 1.6); }
@@ -291,3 +334,8 @@ function cue(name, arg) {
   else if (name === 'ui') { note(88, 0, .04, .12, 'square'); }
   else if (name === 'heart') { const b = bus(.5, 0, null); osc(t, 'sine', 62, 38, .16, .9, b, .005); osc(t + .2, 'sine', 55, 36, .14, .6, b, .005); }
 }
+
+// Öffentliche Einstiege: ein Fehler im Klang darf nie das Spiel anhalten
+function gunSound(kind, src) { if (ac && ac.state === 'running') try { gunSound0(kind, src); } catch { /* Klang auslassen */ } }
+function sound(type, src) { if (ac && ac.state === 'running') try { sound0(type, src); } catch { /* Klang auslassen */ } }
+function cue(name, arg) { if (ac && ac.state === 'running') try { cue0(name, arg); } catch { /* Klang auslassen */ } }

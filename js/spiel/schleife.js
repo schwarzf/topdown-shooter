@@ -7,7 +7,8 @@ function heroTick(u, dt) {
   const k = wpn(u), rm = rateMul(u);
   u.cd = Math.max(0, u.cd - dt);
   u.kick = Math.max(0, u.kick - dt * 30);
-  u.rollCd -= dt; u.cloak = Math.max(0, u.cloak - dt);
+  u.rollCd -= dt; u.jumpCd -= dt; u.cloak = Math.max(0, u.cloak - dt);
+  if (u.jump) { u.jump.t += dt; u.z = Math.sin(Math.PI * Math.min(1, u.jump.t / JUMP.T)) * JUMP.h; if (u.jump.t >= JUMP.T) land(u); }
   if (u.ammo < maxAmmo(u)) { u.ammoP += dt / ((k.reload || 1.3) / rm); if (u.ammoP >= 1) { u.ammo++; u.ammoP = 0; } } else u.ammoP = 0;
   if (now - (u.shotT || -9) > .18 || !k.auto) { u.heat = Math.max(0, u.heat - dt * .6 * rm); if (u.over && u.heat <= .3) u.over = false; }
   if (now - u.lastCombat > 3 && phase === 'live') heal(u, u.max * .13 * dt);
@@ -99,12 +100,12 @@ function update(dt) {
   beams = beams.filter(b => b.t > 0);
   muzzleT -= dt;
   // Wiederbeleben: ein Teammitglied steht 2,5 s daneben
-  for (const d of heroes()) {
+  if (mode !== 'ctf') for (const d of heroes()) {
     if (!d.downed) continue;
     const helper = heroes().find(h => h !== d && h.alive && dist(h, d) < 60);
     if (helper && phase === 'live') {
       d.reviveP += dt / 2.5;
-      if (d.reviveP >= 1) { helper.revives++; revive(d); }
+      if (d.reviveP >= 1) { helper.revives++; if (helper.isPlayer) stat('revives'); revive(d); }
     } else d.reviveP = Math.max(0, d.reviveP - dt * .4);
   }
   if (phase === 'start' || phase === 'live' || phase === 'won') {
@@ -140,7 +141,7 @@ function update(dt) {
         break;
       }
       for (const o of units) {
-        if (!o.alive || o.team === s.team) continue;
+        if (!o.alive || o.team === s.team || (o.z > JUMP.dodge && !s.splash)) continue;   // im Sprung fliegt die Kugel drunter durch
         if (Math.hypot(o.x - s.x, o.y - s.y) > o.r + s.r) continue;
         if (s.pierce || s.flame) { if (s.hits.has(o)) continue; s.hits.add(o); damage(o, s.dmg, s.owner, s.flame ? null : s.dx, s.flame ? null : s.dy, s.flame); if (s.flame) { s.dmg *= .8; burst(o.x, o.y - 8, 2, '#3cff7a', 120, 3, .3); } }
         else if (s.pass > 0 && !s.splash) { if (s.hits.has(o)) continue; s.hits.add(o); s.pass--; damage(o, s.dmg, s.owner, s.dx, s.dy); s.dmg *= .8; }
@@ -154,7 +155,7 @@ function update(dt) {
   lobs = lobs.filter(l => !l.dead);
   for (const z of zones) {
     z.t -= dt;
-    for (const o of heroes()) if (Math.hypot(o.x - z.x, o.y - z.y) < z.r) { if (o.downed) revive(o, .5); else heal(o, z.heal * dt); }
+    for (const o of mates({ team: z.team })) if (Math.hypot(o.x - z.x, o.y - z.y) < z.r) { if (o.downed && mode !== 'ctf') revive(o, .5); else heal(o, z.heal * dt); }
   }
   zones = zones.filter(z => z.t > 0);
   for (const f of fx) f.t -= dt;
@@ -174,8 +175,9 @@ function update(dt) {
   phaseT -= dt;
   if (phase === 'start' && phaseT <= 0) {
     phase = 'live';
-    activateSector(sector);
-  } else if (phase === 'live') {
+    if (mode === 'ctf') ctfBegin(); else activateSector(sector);
+  } else if (phase === 'live' && mode === 'ctf') ctfUpdate(dt);
+  else if (phase === 'live') {
     if (sectorActive && sector < 2) {
       const left = foes();
       if (waveIdx < LV.waves[sector].length) {

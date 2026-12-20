@@ -31,4 +31,5 @@ window.__grenzposten = {
   findPath, startSector, enemyPts, turretPts, set zoom(z) { camZoom = z; }, set lead(l) { camLead = l; }, get modelsReady() { return modelsReady; }, get sfxLoaded() { return Object.keys(sfxBuf).length; },
   get level() { return level; }, get score() { return score; }, get paused() { return paused; }, toggleGear, loadLevel, newMission, applyUpgrade, openUpgradeMenu, dodge, get models() { return models; }, get shots() { return shots; }, spawnEnemy,
   setPhase(p) { phase = p; }, set gfx(g) { gfx = g; applyGfx(); },
+  get mode() { return mode; }, get ctf() { return ctf; }, get scrap() { return scrap; }, get prof() { return prof; }, get now() { return now; }, startCTF, jump, build,
 };
