@@ -102,6 +102,9 @@ Bezogen über die Sammlung [trebeljahr/quaternius-showcase](https://github.com/t
 
 ## Aufbau
 
+Alle fremden Dateien mit Lizenz und Herkunft stehen in [`LIZENZEN.md`](LIZENZEN.md).
+
+
 - `index.html`: Oberfläche, Menü, HUD, Stile
 - `vendor/three.min.js`: [three.js](https://threejs.org) 0.187 (MIT-Lizenz, siehe `vendor/three-LICENSE.txt`) samt GLTFLoader, für die 3D-Darstellung
 - `game.js`: das ganze Spiel. Die Karte ist das Array `MAP` am Anfang, Wellen stehen in `WAVES`, Werte in `CLASSES`, `ENEMIES` und `DIFF`. Welche Modelldatei zu welcher Figur gehört, steht in `MODEL_FILES`. Bis die Modelle geladen sind (oder falls das Laden scheitert), zeigt das Spiel einfache Ersatzfiguren aus Grundformen (`buildHero`, `buildEnemy`).
