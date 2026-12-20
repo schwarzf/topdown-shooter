@@ -178,10 +178,21 @@ Alle fremden Dateien mit Lizenz und Herkunft stehen in [`LIZENZEN.md`](LIZENZEN.
 
 - `index.html`: Oberfläche, Menü, HUD, Stile
 - `vendor/three.min.js`: [three.js](https://threejs.org) 0.187 (MIT-Lizenz, siehe `vendor/three-LICENSE.txt`) samt GLTFLoader, SkeletonUtils, Bloom-Nachbearbeitung und MeshoptDecoder (meshoptimizer, MIT), für die 3D-Darstellung
-- `game.js`: das ganze Spiel. Karten, Wellen, Farben und Bosse der Einsätze stehen in `LEVELS` am Anfang (`#` Mauer, `x` Container, `~` Abgrund, `=` Tor, `t`/`c` Geschütz/Kanone, `e` Gegner-Startpunkt, `P` Spielerstart, `X` Boss). Werte stehen in `CLASSES`, `WEAPONS`, `UPGRADES`, `ENEMIES` und `DIFF`, dort auch die Modelldatei jeder Figur. Bis die Modelle geladen sind (oder falls das Laden scheitert), zeigt das Spiel einfache Ersatzfiguren aus Grundformen (`buildHero`, `buildEnemy`).
+- `js/`: das Spiel, aufgeteilt in klassische Skripte ohne Build-Schritt. Sie teilen sich einen gemeinsamen Gültigkeitsbereich und werden vom kleinen Lader am Ende von `index.html` in fester Reihenfolge geladen:
+  - `daten/level.js`: Karten, Wellen, Farben und Bosse der Einsätze (`LEVELS`; `#` Mauer, `x` Container, `~` Abgrund, `=` Tor, `t`/`c` Geschütz/Kanone, `e` Gegner-Startpunkt, `P` Spielerstart, `X` Boss)
+  - `daten/werte.js`: alle Spielwerte (`CLASSES`, `WEAPONS`, `UPGRADES`, `ENEMIES`, `POWERS`, `DIFF`, `SCORE`), dort auch die Modelldatei jeder Figur
+  - `spiel/`: Zustand und Ablauf, Kampf, KI, Eingabe, Spielschleife
+  - `grafik/`: Boden, Szene, Kulisse, Figuren, Kamera und Zeichnen
+  - `ui/`: 2D-Ebene über dem Bild, HUD und Menüs
+  - `audio/`: Soundeffekte und Musik (die Musik wird gestreamt statt komplett dekodiert, das spart Speicher)
+  - `start.js`: Hauptschleife und Test-Schnittstelle `window.__grenzposten`
+
+  Bis die Modelle geladen sind (oder falls das Laden scheitert), zeigt das Spiel einfache Ersatzfiguren aus Grundformen (`buildHero`, `buildEnemy`).
+- `tools/test/`: Tests (`smoke.js`, `lauf.js`) und Prüfung des Codes (`lint.js`), siehe `CLAUDE.md`
+- `tools/musik/`: Komponist für die selbst erzeugten Tracks
 - `models/`: 3D-Modelle im glTF-Format (siehe unten)
 - `sfx/`: aufgenommene Soundeffekte (siehe Klänge)
-- `music.mp3`, `music_boss.mp3`: Musik
+- `music*.mp3`: Musik (ein Track pro Einsatz plus Boss-Track)
 - `img/`: Porträts, Titel- und Missionsbilder, Bodentextur
 
-Nach jeder Änderung an `game.js` die Zahl in `<script src="game.js?v=…">` in `index.html` erhöhen, sonst laden Browser womöglich eine alte Version aus dem Zwischenspeicher.
+Nach jeder Änderung an `js/` die Zahl `V` im Lader am Ende von `index.html` erhöhen, sonst laden Browser womöglich alte Dateien aus dem Zwischenspeicher. Eine neue Datei in `js/` muss dort in die Liste `F` eingetragen werden.

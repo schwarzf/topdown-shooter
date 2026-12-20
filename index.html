@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Grenzposten</title>
-<meta name="claude:search" content="Grenzposten ist ein Koop-Cyberpunk-Shooter im Browser in schräger Draufsicht: Du spielst einen Cyborg, halb Mensch, halb Maschine, und kämpfst mit zwei Bot-Verbündeten durch drei Sektoren voller Drohnen, Androiden und Geschütze bis zum Endboss. Gesteuert wird am Handy oder Tablet mit virtuellen Joysticks und Auto-Zielen per Tipp, am Computer mit Tastatur und Maus. Dunkle Metallkarte mit Neonkanten, leuchtenden Projektilen und Energietoren, ähnlich mobilen Arena-Shootern.">
+<meta name="claude:search" content="Grenzposten ist ein Koop-Cyberpunk-Shooter im Browser in schräger Draufsicht: Du spielst einen Cyborg, halb Mensch, halb Maschine, und kämpfst mit zwei Bot-Verbündeten durch fünf Einsätze voller Drohnen, Androiden und Geschütze bis zum jeweiligen Endboss. Gesteuert wird am Handy oder Tablet mit virtuellen Joysticks und Auto-Zielen per Tipp, am Computer mit Tastatur und Maus. Dunkle Metallkarte mit Neonkanten, leuchtenden Projektilen und Energietoren, ähnlich mobilen Arena-Shootern.">
 <style>
 /* Schrift Chakra Petch (SIL OFL 1.1), selbst ausgeliefert statt von Google Fonts */
 @font-face{font-family:'Chakra Petch';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/chakra-petch-latin-500-normal.woff2) format('woff2')}
@@ -115,7 +115,7 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
 
 <div class="ov on" id="menu"><div class="card">
   <h1>Grenz<span>posten</span></h1>
-  <p class="intro">Koop-Einsatz: Du und zwei Cyborg-Bots kämpft euch durch drei Einsätze mit je drei Sektoren und einem Endboss. Nach jedem Sektor wählst du ein Upgrade. Ausgeschaltete Teammitglieder belebt ihr wieder, indem ihr euch neben sie stellt.</p>
+  <p class="intro">Koop-Einsatz: Du und zwei Cyborg-Bots kämpft euch durch fünf Einsätze mit je drei Sektoren und einem Endboss. Nach jedem Sektor wählst du ein Upgrade. Ausgeschaltete Teammitglieder belebt ihr wieder, indem ihr euch neben sie stellt.</p>
   <h3>Dein Cyborg</h3>
   <div id="classes"></div>
   <p id="cdesc"></p>
@@ -156,6 +156,14 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
 </div></div>
 
 <script src="vendor/three.min.js?v=187d"></script>
-<script src="game.js?v=21"></script>
+<script>
+// Spielskripte in fester Reihenfolge laden. Nach jeder Änderung an js/ die Zahl V erhöhen,
+// sonst laden Browser womöglich eine alte Version aus dem Zwischenspeicher.
+(() => {
+  const V = 23, F = ['daten/level', 'daten/werte', 'spiel/zustand', 'spiel/kampf', 'spiel/ki', 'spiel/eingabe', 'spiel/schleife',
+    'grafik/boden', 'grafik/szene', 'grafik/kulisse', 'grafik/figuren', 'grafik/bild', 'ui/overlay', 'ui/hud', 'audio/klang', 'audio/musik', 'start'];
+  for (const f of F) { const s = document.createElement('script'); s.src = `js/${f}.js?v=${V}`; s.async = false; document.body.appendChild(s); }
+})();
+</script>
 </body>
 </html>
