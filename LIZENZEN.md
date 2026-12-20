@@ -4,17 +4,19 @@ Alle fremden Dateien in diesem Spiel, mit Lizenz und Herkunft. Stand: 20.12.2026
 
 | Was | Dateien | Urheber | Lizenz | Bezogen über |
 |---|---|---|---|---|
-| 3D-Engine | `vendor/three.min.js` | three.js authors | MIT (Hinweis in `vendor/three-LICENSE.txt` und im Kopf der Datei) | npm-Paket `three` 0.187 |
-| Cyborgs, Gegner, Geschütz | `models/Character.glb`, `Enemy_*.glb`, `Turret_GunDouble.glb` | Quaternius, Cyberpunk Game Kit | CC0 1.0 | [trebeljahr/quaternius-showcase](https://github.com/trebeljahr/quaternius-showcase), Original: [quaternius.com](https://quaternius.com/packs/cyberpunkgamekit.html) |
+| 3D-Engine | `vendor/three.min.js` (samt GLTFLoader, SkeletonUtils, Bloom-Nachbearbeitung) | three.js authors | MIT (Hinweis in `vendor/three-LICENSE.txt` und im Kopf der Datei) | npm-Paket `three` 0.187 |
+| Cyborg Vektor, Gegner, Geschütze, Panzer, Deko | `models/Character.glb`, `Enemy_*.glb`, `Turret_*.glb`, `Tank.glb`, `AC.glb`, `Antenna_*.glb`, `Sign_*.glb`, `Computer.glb`, `TV_1.glb`, `Pipe_1.glb`, `Light_Street_1.glb`, `Lootbox.glb` | Quaternius, Cyberpunk Game Kit | CC0 1.0 | [trebeljahr/quaternius-showcase](https://github.com/trebeljahr/quaternius-showcase), Original: [quaternius.com](https://quaternius.com/packs/cyberpunkgamekit.html) |
+| Cyborgs Bollwerk, Nano, Funke | `models/Hero_Swat.glb`, `Hero_Spacesuit.glb`, `Hero_PunkM.glb` | Quaternius, Ultimate Modular Men Pack | CC0 1.0 | wie oben, Original: [quaternius.com](https://quaternius.com/packs/ultimatemodularmen.html) |
+| Cyborgs Optik, Phantom, Bastion | `models/Hero_SciFi.glb`, `Hero_PunkW.glb`, `Hero_Soldier.glb` | Quaternius, Ultimate Modular Women Pack | CC0 1.0 | wie oben, Original: [quaternius.com](https://quaternius.com/packs/ultimatemodularwomen.html) |
 | Endboss | `models/Stan.glb` | Quaternius, Animated Mech Pack | CC0 1.0 | wie oben, Original: [quaternius.com](https://quaternius.com/packs/animatedmech.html) |
-| Waffen | `models/AR_*.glb`, `Sniper_*.glb`, `SMG_1.glb`, `Grenade_1.glb`, `Pistol_3.glb` | Quaternius, Sci-Fi Modular Gun Pack | CC0 1.0 | wie oben, Original: [quaternius.com](https://quaternius.com/packs/scifimodularguns.html) |
+| Waffen | `models/AR_*.glb`, `Sniper_*.glb`, `SMG_*.glb`, `Grenade_1.glb`, `Pistol_3.glb` | Quaternius, Sci-Fi Modular Gun Pack | CC0 1.0 | wie oben, Original: [quaternius.com](https://quaternius.com/packs/scifimodularguns.html) |
 | Laser, Explosionen, Treffer, Kraftfelder, Triebwerk | `sfx/ls*`, `ll*`, `lr*`, `ex*`, `im*`, `lf*`, `ff*`, `thr` | Kenney (kenney.nl), Sci-Fi Sounds | CC0 1.0 | [zuujis-cc0/opengameart-kenney-sound-effect](https://github.com/zuujis-cc0/opengameart-kenney-sound-effect), Original: [kenney.nl](https://www.kenney.nl/assets/sci-fi-sounds) |
 | Zaps, Gegner-Phaser | `sfx/zp*`, `pd*` | Kenney (kenney.nl), 63 Digital Sound Effects | CC0 1.0 (laut OpenGameArt; Readme: frei für private und kommerzielle Nutzung, Nennung freiwillig) | wie oben, Original: [OpenGameArt](https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc) |
 | Schläge, Booms, Mechanik, Power-up | `sfx/boom*`, `slam`, `kill`, `thump`, `punch`, `tick`, `whoosh`, `slide`, `latch`, `ratchet`, `lock`, `static`, `interf`, `thunder`, `powerup` | Wyzowl, SFX Kit | CC0 1.0 | npm-Paket `@fastmotion/sfx` 0.7.0, Original: [wyzowl.com/sfx-kit](https://wyzowl.com/sfx-kit/) |
 | Musik „Relentless Drive“ | `music.mp3` | erzeugt mit Google Lyria (Gemini API) | keine Lizenz im klassischen Sinn; es gelten die Nutzungsbedingungen der Gemini API, siehe unten | eigene Erzeugung |
 | Schrift | `fonts/chakra-petch-latin-*.woff2` | The Chakra Petch Project Authors (Cadson Demak) | SIL Open Font License 1.1 (Text in `fonts/OFL.txt`) | npm-Paket `@fontsource/chakra-petch` 5.3.1 |
 
-Alle Sounds sind auf Mono und MP3 (96 kbit/s) umgewandelt, Modelle unverändert. Die Kenney- und Quaternius-Modelle werden im Spiel per Code eingefärbt.
+Die Porträts in `img/` sind Bildschirmfotos aus dem Spiel und zeigen nur die oben genannten Modelle. Alle Sounds sind auf Mono und MP3 (96 kbit/s) umgewandelt, Modelle unverändert. Die Kenney- und Quaternius-Modelle werden im Spiel per Code eingefärbt.
 
 ## Hinweise
 

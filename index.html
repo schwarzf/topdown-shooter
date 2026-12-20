@@ -44,6 +44,13 @@ h3{margin:14px 0 6px;font-size:15px;opacity:.8;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .row button{flex:1 1 110px;min-width:0}
 #classes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#classes button{position:relative;overflow:hidden}
+#classes img{width:100%;aspect-ratio:1;object-fit:contain;margin:-4px 0 2px;filter:drop-shadow(0 4px 10px #000)}
+#upList{display:grid;gap:10px}
+#upList button{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto auto;text-align:left;column-gap:12px;padding:12px 14px;border-left-width:5px}
+#upList i{grid-row:1/4;font-style:normal;font-size:30px;line-height:44px;text-align:center}
+#upList b{font-size:18px}#upList span{font-size:14px;opacity:.85}#upList small{font-size:12px;opacity:.6}
+#levels button small{display:block;font-size:12px;opacity:.65}
 @media(max-width:520px){#classes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #classes button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:8px 10px;border-left-width:4px}
 #classes b{font-size:16px;line-height:1.2}
@@ -56,7 +63,7 @@ details{margin-top:10px;font-size:14px}
 summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.8}
 .help{font-size:13px;opacity:.75;display:grid;gap:3px;margin-top:4px}
 #bRetry[hidden]{display:none}
-@media(max-height:520px){.card{padding:12px 14px}h1{font-size:30px;margin:0}.intro{display:none}h3{margin:8px 0 4px}.prim{margin-top:8px}}
+@media(max-height:520px){#classes img{display:none}.card{padding:12px 14px}h1{font-size:30px;margin:0}.intro{display:none}h3{margin:8px 0 4px}.prim{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){#msg{transition:none}}
 </style>
 </head>
@@ -72,21 +79,32 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
 
 <div class="ov on" id="menu"><div class="card">
   <h1>Grenz<span>posten</span></h1>
-  <p class="intro">Koop-Einsatz: Du und zwei Cyborg-Bots kämpft euch durch drei Sektoren bis zum KERN-Koloss. Ausgeschaltete Teammitglieder belebt ihr wieder, indem ihr euch neben sie stellt.</p>
+  <p class="intro">Koop-Einsatz: Du und zwei Cyborg-Bots kämpft euch durch drei Einsätze mit je drei Sektoren und einem Endboss. Nach jedem Sektor wählst du ein Upgrade. Ausgeschaltete Teammitglieder belebt ihr wieder, indem ihr euch neben sie stellt.</p>
   <h3>Dein Cyborg</h3>
   <div id="classes"></div>
   <p id="cdesc"></p>
+  <h3>Einsatz</h3>
+  <div class="row" id="levels"></div>
   <h3>Schwierigkeit</h3>
   <div class="row" id="diffs"><button data-d="0">Leicht</button><button data-d="1">Normal</button><button data-d="2">Schwer</button></div>
+  <h3>Grafik</h3>
+  <div class="row" id="gfxs"><button data-g="0">Schnell</button><button data-g="1">Mittel</button><button data-g="2">Hoch</button></div>
   <button class="prim" id="bStart">Einsatz starten</button>
   <p id="err" hidden></p>
   <details><summary>Steuerung und Tipps</summary><div class="help">
-    <span><b>Handy und Tablet:</b> Links laufen. Rechts den roten Feuerstick antippen, um automatisch zu zielen, oder ziehen und loslassen, um gezielt zu schießen. Der gelbe Stick löst den Super aus, sobald er geladen ist. Der ⇄-Knopf wechselt die Waffe.</span>
-    <span><b>Computer:</b> WASD laufen, Linksklick schießt zum Mauszeiger, Leertaste zielt automatisch. Rechtsklick oder E halten zeigt die Super-Zielhilfe, loslassen löst sie aus. Q oder Mausrad wechselt die Waffe. M schaltet die Musik.</span>
-    <span><b>Waffen:</b> Jeder trägt bis zu zwei. Freien Platz einfach drüberlaufen, sonst kurz draufstehen zum Tauschen.</span>
+    <span><b>Handy und Tablet:</b> Links laufen. Rechts den roten Feuerstick antippen, um automatisch zu zielen, oder ziehen und loslassen, um gezielt zu schießen. Waffen mit Dauerfeuer schießen, solange du den Stick gezogen hältst. Der gelbe Stick löst den Super aus, der »-Knopf lässt dich ausweichen, der ⇄-Knopf wechselt die Waffe.</span>
+    <span><b>Computer:</b> WASD laufen, Linksklick (gedrückt halten bei Dauerfeuer) schießt zum Mauszeiger, Leertaste zielt automatisch. Umschalt oder F weicht aus. Rechtsklick oder E halten zeigt die Super-Zielhilfe, loslassen löst sie aus. Q oder Mausrad wechselt die Waffe. M schaltet die Musik.</span>
+    <span><b>Waffen:</b> Jeder trägt bis zu zwei. Freien Platz einfach drüberlaufen, sonst kurz draufstehen zum Tauschen. Dauerfeuer-Waffen überhitzen, wenn du zu lange schießt.</span>
+    <span><b>Upgrades:</b> Nach jedem Sektor wählst du eins von drei. Sie bleiben für den ganzen Einsatz und sind an Figur und Waffe zu sehen: Schulterpanzer, Leuchtringe am Lauf, Begleitdrohnen, Schildring.</span>
     <span>Wer ausgeschaltet ist, wird wiederbelebt, wenn ein Teammitglied 2,5 Sekunden daneben steht. Das Nanofeld belebt sofort. Fällt das ganze Team, startet ihr den Sektor neu.</span>
     <span>Gegner lassen manchmal Power-ups fallen: rot mehr Schaden, blau mehr Tempo, gelb ein Schild. Ein roter Streifen am Boden kündigt den Sturmangriff eines Brechers an: ausweichen!</span>
   </div></details>
+</div></div>
+
+<div class="ov" id="upg"><div class="card">
+  <h2>Upgrade wählen</h2>
+  <p>Dein Team hat den Sektor gesichert. Die Bots rüsten sich selbst auf.</p>
+  <div id="upList"></div>
 </div></div>
 
 <div class="ov" id="over"><div class="card">
@@ -95,7 +113,7 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
   <div class="row"><button class="prim" id="bRetry" hidden>Sektor wiederholen</button><button class="prim" id="bAgain">Neuer Einsatz</button><button id="bMenu">Zum Menü</button></div>
 </div></div>
 
-<script src="vendor/three.min.js?v=187b"></script>
-<script src="game.js?v=16"></script>
+<script src="vendor/three.min.js?v=187c"></script>
+<script src="game.js?v=18"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # topdown-shooter: Grenzposten
 
-Koop-Cyberpunk-Shooter in 3D für den Browser, mit schräger Kamera von oben. Du spielst einen Cyborg, halb Mensch, halb Maschine, und kämpfst dich mit zwei verbündeten Bot-Cyborgs durch ein Level aus drei Sektoren bis zum Endboss. Läuft auf Handy, Tablet und Computer, ohne Installation.
+Koop-Cyberpunk-Shooter in 3D für den Browser, mit schräger Kamera von oben. Du spielst einen Cyborg, halb Mensch, halb Maschine, und kämpfst dich mit zwei verbündeten Bot-Cyborgs durch drei Einsätze mit je drei Sektoren und einem Endboss. Nach jedem Sektor wählst du ein Upgrade. Läuft auf Handy, Tablet und Computer, ohne Installation.
 
 **Spielen:** https://schwarzf.github.io/topdown-shooter/
 
@@ -11,21 +11,46 @@ Koop-Cyberpunk-Shooter in 3D für den Browser, mit schräger Kamera von oben. Du
 - Roter Feuerstick: antippen zielt automatisch, ziehen zeigt die Zielhilfe, loslassen schießt. Zurück in die Mitte ziehen bricht ab.
 - Gelber Super-Stick: füllt sich durch Treffer und funktioniert genauso.
 - ⇄-Knopf: zwischen deinen zwei Waffen wechseln
+- »-Knopf: Ausweichrolle in Laufrichtung (kurz unverwundbar)
+- Dauerfeuerwaffen schießen, solange der Feuerstick gezogen ist. Antippen feuert eine kurze Salve mit automatischem Zielen.
 
 **Computer**
 - WASD oder Pfeiltasten: laufen
-- Linksklick: zum Mauszeiger schießen, Leertaste: automatisch zielen
+- Linksklick: zum Mauszeiger schießen (Dauerfeuer: gedrückt halten), Leertaste: automatisch zielen
+- Umschalt oder F: Ausweichrolle
 - Rechtsklick oder E halten: Super-Zielhilfe, loslassen löst aus
 - Q, Tab, Mausrad oder 1/2: Waffe wechseln
 - M: Musik an oder aus
 
 ## Ablauf
 
-1. **Sektor 1: Zugang.** Drei Gegnerwellen.
-2. **Sektor 2: Anlage.** Drei Wellen plus fest eingebaute Geschütztürme.
-3. **Sektor 3: Der Kern.** Endboss KERN-Koloss.
+Drei Einsätze, jeder mit eigener Karte, eigenem Look und eigenem Endboss. Im Menü kannst du jeden Einsatz direkt wählen; ein ✓ zeigt, welche du schon geschafft hast. Wer später einsteigt, bekommt die Upgrades der übersprungenen Sektoren zufällig dazu.
 
-Ist ein Sektor gesäubert, öffnet sich das Energietor zum nächsten. Ein Pfeil zeigt den Weg. Der nächste Sektor startet, sobald jemand aus dem Team durchs Tor geht.
+| Einsatz | Besonderheit | Endboss |
+|---|---|---|
+| 1. Neon-Hafen | Container, Hafenbecken, viele Drohnen | Schlachter: schwerer Kampfroboter mit Fächersalven |
+| 2. Datenfabrik | Abgründe (man kann darüber schießen, aber nicht hineinlaufen), Kanonen | Belagerungspanzer: Granaten mit Flächenschaden und Spiralen |
+| 3. Der Kern | enge Gänge, alle Gegnertypen | KERN-Koloss: drei Phasen, Kugelringe, Sturmangriff |
+
+Jeder Einsatz hat drei Sektoren: zwei mit je drei Gegnerwellen (der zweite mit fest eingebauten Geschützen) und die Boss-Arena. Ist ein Sektor gesäubert, öffnet sich das Energietor zum nächsten. Ein Pfeil zeigt den Weg.
+
+## Upgrades
+
+Nach jedem Sektor wählst du aus drei Upgrades eins aus, die Bots rüsten sich selbst auf. Nach einem Endboss gibt es immer ein Waffen-Upgrade. Jedes Upgrade ist an der Figur zu sehen, und die Symbole stehen unten links.
+
+| Upgrade | Wirkung | sichtbar als |
+|---|---|---|
+| Überladene Läufe | +20 % Waffenschaden | größere Geschosse, Leuchtringe an der Waffe |
+| Schnellkühler | +18 % Feuerrate, schneller nachladen | Leuchtringe an der Waffe |
+| Zusatzzelle | +1 Munitionsbalken, Dauerfeuer überhitzt später | Batterie auf dem Rücken |
+| Splitterlauf | zwei Seitengeschosse pro Schuss | Fächerschüsse |
+| Phasengeschosse | Schüsse durchschlagen einen Gegner mehr | |
+| Panzerplatten | +25 % Leben | Schulter- und Brustpanzer |
+| Beinservos | +12 % Tempo, Ausweichen lädt schneller | Ringe an den Schienbeinen |
+| Nanoblut | heilt auch im Kampf | grünes Leuchten |
+| Schildprojektor | alle 8 s ein Schild | kreisender Schildring |
+| Begleitdrohne | Kampfdrohne kreist und schießt mit | Drohne |
+| Super-Akku | Super lädt 30 % schneller | |
 
 ## Koop
 
@@ -34,17 +59,23 @@ Ist ein Sektor gesäubert, öffnet sich das Energietor zum nächsten. Ein Pfeil 
 - Sind alle drei gleichzeitig ausgeschaltet, ist der Einsatz gescheitert. Dann kannst du ab dem letzten Sektor wiederholen.
 - Wer drei Sekunden nicht kämpft, heilt sich selbst. Munition lädt laufend nach (3 Balken).
 - Besiegte Gegner lassen manchmal Power-ups fallen: rot Schaden, blau Tempo, gelb Schild.
+- **Ausweichrolle:** kurze Rolle, in der dich nichts trifft. Danach 2,2 Sekunden Abklingzeit (Bogen am Knopf).
 
 ## Cyborgs
 
-| Cyborg | Rolle | Leben | Angriff | Super |
+Sieben Klassen, jede mit eigenem Modell, eigener Farbe und eigener Startwaffe:
+
+| Cyborg | Rolle | Leben | Waffe | Super |
 |---|---|---|---|---|
-| Vektor | Sturm | 3600 | Pulsgewehr, Dreierstoß | EMP-Granate: fliegt über Deckung, lähmt Maschinen, sprengt Container |
+| Vektor | Sturm | 3600 | Pulsgewehr | EMP-Granate: fliegt über Deckung, lähmt Maschinen, sprengt Container |
 | Bollwerk | Tank | 5400 | Plasma-Schrot | Rammstoß durch Gegner und Container |
 | Optik | Präzision | 2800 | Railgun | Durchschlag durch Wände und Gegner |
-| Nano | Support | 3300 | Doppelschuss | Nanofeld: heilt und belebt wieder |
+| Nano | Support | 3300 | Zwillingsblaster | Nanofeld: heilt und belebt wieder |
+| Phantom | Tarnung | 2900 | Hornisse (Dauerfeuer) | Tarnfeld: 4 s unsichtbar, schneller, +60 % Schaden |
+| Funke | Elektro | 3200 | Tesla-Bogen | Blitznova: Schaden und Lähmung rundum |
+| Bastion | Verteidigung | 4400 | Gatling (Dauerfeuer) | Geschütz aufstellen, kämpft 12 s mit |
 
-Deine beiden Mitstreiter Echo und Kobalt bekommen zufällig zwei der anderen Klassen.
+Deine beiden Mitstreiter Echo und Kobalt bekommen zufällig zwei der anderen Klassen. Die Figuren halten die Waffe mit beiden Händen; Arme und Beine werden per inverser Kinematik bewegt.
 
 ## Waffen
 
@@ -53,13 +84,18 @@ Jeder Cyborg trägt bis zu zwei Waffen: die seiner Klasse und eine aufgehobene. 
 - **Aufheben:** Ist der zweite Platz frei, drüberlaufen. Sind beide belegt, kurz draufstehen bleiben: Dann tauschst du die Waffe in der Hand und lässt die alte liegen.
 - **Wechseln:** ⇄-Knopf, Q, Tab, Mausrad oder 1/2. Die Bots wechseln selbst auf die Waffe, die zur Entfernung passt.
 
+Dauerfeuerwaffen haben statt Munition eine Hitzeanzeige. Läuft sie voll, ist die Waffe kurz überhitzt.
+
 | Waffe | Art |
 |---|---|
 | Pulsgewehr | Dreierstoß mit Leuchtspur |
 | Plasma-Schrot | sechs Plasmakugeln im Fächer, stark auf kurze Distanz |
 | Railgun | ein schwerer, schneller Schuss auf große Distanz |
 | Zwillingsblaster | zwei Laserbolzen |
-| Gatling | acht schnelle Schüsse mit Streuung |
+| Gatling | **Dauerfeuer**, schnelle Leuchtspur mit Streuung |
+| Hornisse | **Dauerfeuer**, schnelle Maschinenpistole |
+| Plasmawerfer | **Dauerfeuer**, kurze Reichweite, Plasmastrom durchdringt Gegner |
+| Dauerlaser | **Dauerfeuer**, durchgehender Strahl |
 | Laserlanze | sofortiger Strahl, durchschlägt alle Gegner in der Linie |
 | Raketenwerfer | Rakete mit Rauchspur, explodiert mit Flächenschaden und sprengt Container |
 | Tesla-Bogen | Blitz springt auf bis zu drei weitere Gegner und lähmt Maschinen kurz |
@@ -73,12 +109,19 @@ Dazu kommen Schläge, Explosionen, Waffenwechsel, Nachladen und Power-ups aus de
 ## Gegner
 
 - **Drohne:** schnell, schwach, einzelne Schüsse
+- **Sprengling:** fliegt auf dich zu, blinkt rot und explodiert. Abstand halten oder ausweichen!
 - **Wächter:** Feuerstöße aus drei Schüssen, hält Abstand
+- **Schütze:** schwerer Roboter mit langen Salven
 - **Brecher:** schwerer Nahkämpfer. Vor seinem Sturmangriff leuchtet ein roter Streifen auf dem Boden: rechtzeitig zur Seite!
 - **Geschütz:** fest eingebaut, schießt Salven und braucht danach eine Pause
-- **KERN-Koloss:** Endboss mit drei Phasen. Gezielte Salven und Kugelringe, ab Phase 2 Spiralen und Verstärkung, in Phase 3 zusätzlich ein Sturmangriff.
+- **Kanone:** fest eingebaut, langsame Granaten mit Flächenschaden
+- **Endbosse:** siehe Ablauf. Alle haben drei Phasen und rufen Verstärkung.
 
 Die Schwierigkeit verändert Leben, Schaden und Anzahl der Gegner sowie deren Zielgenauigkeit.
+
+## Grafik
+
+Im Menü gibt es drei Stufen: **Schnell** (ohne Leuchteffekte und Schatten, für ältere Geräte), **Mittel** (Standard auf Touchgeräten) und **Hoch** (Standard am Computer, mit Bloom-Leuchten). Ruckelt es, auf „Schnell“ stellen.
 
 ## Musik
 
@@ -90,15 +133,17 @@ Alle Modelle in `models/` stammen von [Quaternius](https://quaternius.com) und s
 
 | Datei | Verwendung | Paket |
 |---|---|---|
-| `Character.glb` | Cyborgs (Spieler und Bots) | Cyberpunk Game Kit |
-| `Enemy_Flying_Gun.glb` | Drohne | Cyberpunk Game Kit |
-| `Enemy_2Legs_Gun.glb` | Wächter | Cyberpunk Game Kit |
-| `Enemy_Large.glb` | Brecher | Cyberpunk Game Kit |
-| `Turret_GunDouble.glb` | Geschützturm | Cyberpunk Game Kit |
+| `Character.glb` | Vektor | Cyberpunk Game Kit |
+| `Hero_Swat.glb`, `Hero_Spacesuit.glb`, `Hero_PunkM.glb` | Bollwerk, Nano, Funke | Ultimate Modular Men Pack |
+| `Hero_SciFi.glb`, `Hero_PunkW.glb`, `Hero_Soldier.glb` | Optik, Phantom, Bastion | Ultimate Modular Women Pack |
+| `Enemy_Flying_Gun.glb`, `Enemy_Flying.glb` | Drohne, Sprengling | Cyberpunk Game Kit |
+| `Enemy_2Legs_Gun.glb`, `Enemy_Large.glb`, `Enemy_Large_Gun.glb` | Wächter, Brecher, Schütze und Boss Schlachter | Cyberpunk Game Kit |
+| `Turret_GunDouble.glb`, `Turret_Cannon.glb`, `Tank.glb` | Geschütz, Kanone, Boss Belagerungspanzer | Cyberpunk Game Kit |
+| `AC`, `Antenna_1/2`, `Sign_1/2`, `Computer`, `TV_1`, `Pipe_1`, `Light_Street_1`, `Lootbox` (`.glb`) | Deko auf den Mauern | Cyberpunk Game Kit |
 | `Stan.glb` | Endboss KERN-Koloss | Animated Mech Pack |
-| `AR_1.glb`, `AR_4.glb`, `AR_6.glb`, `Sniper_1.glb`, `Sniper_3.glb`, `SMG_1.glb`, `Grenade_1.glb`, `Pistol_3.glb` | die acht Waffen | Sci-Fi Modular Gun Pack |
+| `AR_1/2/3/4/5/6`, `SMG_1/2`, `Sniper_1/3`, `Grenade_1`, `Pistol_3` (`.glb`) | die Waffen | Sci-Fi Modular Gun Pack |
 
-Bezogen über die Sammlung [trebeljahr/quaternius-showcase](https://github.com/trebeljahr/quaternius-showcase). Die Farben werden im Spiel per Code auf den Neon-Stil umgefärbt.
+Bezogen über die Sammlung [trebeljahr/quaternius-showcase](https://github.com/trebeljahr/quaternius-showcase). Die Farben werden im Spiel per Code auf den Neon-Stil umgefärbt. Die Porträts in `img/` sind Bildschirmfotos aus dem Spiel.
 
 ## Aufbau
 
@@ -106,8 +151,8 @@ Alle fremden Dateien mit Lizenz und Herkunft stehen in [`LIZENZEN.md`](LIZENZEN.
 
 
 - `index.html`: Oberfläche, Menü, HUD, Stile
-- `vendor/three.min.js`: [three.js](https://threejs.org) 0.187 (MIT-Lizenz, siehe `vendor/three-LICENSE.txt`) samt GLTFLoader, für die 3D-Darstellung
-- `game.js`: das ganze Spiel. Die Karte ist das Array `MAP` am Anfang, Wellen stehen in `WAVES`, Werte in `CLASSES`, `ENEMIES` und `DIFF`. Welche Modelldatei zu welcher Figur gehört, steht in `MODEL_FILES`. Bis die Modelle geladen sind (oder falls das Laden scheitert), zeigt das Spiel einfache Ersatzfiguren aus Grundformen (`buildHero`, `buildEnemy`).
+- `vendor/three.min.js`: [three.js](https://threejs.org) 0.187 (MIT-Lizenz, siehe `vendor/three-LICENSE.txt`) samt GLTFLoader, SkeletonUtils und Bloom-Nachbearbeitung, für die 3D-Darstellung
+- `game.js`: das ganze Spiel. Karten, Wellen, Farben und Bosse der Einsätze stehen in `LEVELS` am Anfang (`#` Mauer, `x` Container, `~` Abgrund, `=` Tor, `t`/`c` Geschütz/Kanone, `e` Gegner-Startpunkt, `P` Spielerstart, `X` Boss). Werte stehen in `CLASSES`, `WEAPONS`, `UPGRADES`, `ENEMIES` und `DIFF`, dort auch die Modelldatei jeder Figur. Bis die Modelle geladen sind (oder falls das Laden scheitert), zeigt das Spiel einfache Ersatzfiguren aus Grundformen (`buildHero`, `buildEnemy`).
 - `models/`: 3D-Modelle im glTF-Format (siehe unten)
 - `sfx/`: aufgenommene Soundeffekte (siehe Klänge)
 - `music.mp3`: Musik
