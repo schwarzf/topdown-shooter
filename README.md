@@ -58,11 +58,28 @@ Die Schwierigkeit verändert Leben, Schaden und Anzahl der Gegner sowie deren Zi
 
 „Relentless Drive“, ein Hardstyle-Track mit 150 BPM, erzeugt mit Lyria (`music.mp3`). Läuft in Schleife über WebAudio.
 
+## 3D-Modelle
+
+Alle Modelle in `models/` stammen von [Quaternius](https://quaternius.com) und stehen unter **CC0** (gemeinfrei, keine Namensnennung nötig, wir nennen sie trotzdem gern):
+
+| Datei | Verwendung | Paket |
+|---|---|---|
+| `Character.glb` | Cyborgs (Spieler und Bots) | Cyberpunk Game Kit |
+| `Enemy_Flying_Gun.glb` | Drohne | Cyberpunk Game Kit |
+| `Enemy_2Legs_Gun.glb` | Wächter | Cyberpunk Game Kit |
+| `Enemy_Large.glb` | Brecher | Cyberpunk Game Kit |
+| `Turret_GunDouble.glb` | Geschützturm | Cyberpunk Game Kit |
+| `Stan.glb` | Endboss KERN-Koloss | Animated Mech Pack |
+| `AR_1.glb`, `AR_4.glb`, `Sniper_1.glb`, `SMG_1.glb` | Waffen der vier Klassen | Sci-Fi Modular Gun Pack |
+
+Bezogen über die Sammlung [trebeljahr/quaternius-showcase](https://github.com/trebeljahr/quaternius-showcase). Die Farben werden im Spiel per Code auf den Neon-Stil umgefärbt.
+
 ## Aufbau
 
 - `index.html`: Oberfläche, Menü, HUD, Stile
 - `vendor/three.min.js`: [three.js](https://threejs.org) 0.187 (MIT-Lizenz, siehe `vendor/three-LICENSE.txt`) samt GLTFLoader, für die 3D-Darstellung
-- `game.js`: das ganze Spiel. Die Figuren sind vorläufige Low-Poly-Modelle aus Grundformen (`buildHero`, `buildEnemy`) und lassen sich später durch glTF-Modelle ersetzen, etwa von Quaternius (CC0). Die Karte ist das Array `MAP` am Anfang, Wellen stehen in `WAVES`, Werte in `CLASSES`, `ENEMIES` und `DIFF`.
+- `game.js`: das ganze Spiel. Die Karte ist das Array `MAP` am Anfang, Wellen stehen in `WAVES`, Werte in `CLASSES`, `ENEMIES` und `DIFF`. Welche Modelldatei zu welcher Figur gehört, steht in `MODEL_FILES`. Bis die Modelle geladen sind (oder falls das Laden scheitert), zeigt das Spiel einfache Ersatzfiguren aus Grundformen (`buildHero`, `buildEnemy`).
+- `models/`: 3D-Modelle im glTF-Format (siehe unten)
 - `music.mp3`: Musik
 
 Nach jeder Änderung an `game.js` die Zahl in `<script src="game.js?v=…">` in `index.html` erhöhen, sonst laden Browser womöglich eine alte Version aus dem Zwischenspeicher.
