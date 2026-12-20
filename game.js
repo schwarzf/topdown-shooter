@@ -478,6 +478,16 @@ function newMission(lv = 0, from = 0) {
   startSector(from);
   if (got.length) setTimeout(() => showMsg('Startausrüstung: ' + got.join(', '), 3, 'A'), 2000);
 }
+let introT = 0;
+function showIntro() {
+  const el = $('intro'); if (!el) return;
+  $('introImg').src = `img/m${level + 1}.jpg?v=1`;
+  $('introK').textContent = `Einsatz ${level + 1} von ${LEVELS.length}`;
+  $('introN').textContent = LV.name;
+  $('introB').textContent = `Endboss: ${LV.boss.name}`;
+  el.style.display = 'block'; document.body.classList.add('intro'); requestAnimationFrame(() => el.classList.add('on'));
+  clearTimeout(introT); introT = setTimeout(() => { el.classList.remove('on'); introT = setTimeout(() => { el.style.display = 'none'; document.body.classList.remove('intro'); }, 600); }, 3200);
+}
 function loadLevel(i) {
   parseLevel(i);
   grid = baseGrid.map(r => r.slice()); gridVer++;
@@ -490,6 +500,8 @@ function startSector(s) {
   shots = []; lobs = []; zones = []; fx = []; parts = []; nums = []; decals = []; powerups = []; beams = []; drops = [];
   grid = baseGrid.map(r => r.slice()); gridVer++;
   for (let i = 0; i < s; i++) openGate(i, true);
+  if (s === 0) showIntro();
+  setTrack(s === 2 ? 'boss' : 'main');
   const st = SECTOR_START[s];
   units.forEach((u, i) => {
     Object.assign(u, { x: st.x + (i - 1) * 44, y: st.y + (i === 1 ? 0 : 20) - (i === 0 ? 20 : 0), a: -Math.PI / 2, hp: u.max, alive: true, downed: false, reviveP: 0,
@@ -1573,6 +1585,9 @@ function update(dt) {
 const hash2 = (x, y) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
 // Boden je Einsatz vorzeichnen: Metallplatten, Leiterbahnen, Schächte, Markierungen
 const ground = document.createElement('canvas');
+const floorImg = new Image();
+floorImg.onload = () => { if (typeof LV !== 'undefined' && LV && typeof floorTex !== 'undefined') { paintGround(); floorTex.needsUpdate = true; } };
+floorImg.src = 'img/floor.jpg?v=1';
 function paintGround() {
   const T = LV.theme;
   ground.width = W * TS; ground.height = H * TS;
@@ -1587,6 +1602,12 @@ function paintGround() {
     if (h > .86) { g.fillStyle = `rgba(${T.trace[0]},.06)`; g.fillRect(px + 6, py + 6, TS - 12, TS - 12); }
     if (h < .05) { g.fillStyle = `rgba(${T.trace[1]},.55)`; g.fillRect(px + TS - 8, py + 6, 3, 3); }
     if (h > .5 && h < .53) { g.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 4; i++) g.fillRect(px + 8, py + 10 + i * 6, TS - 16, 2); }
+  }
+  // Bodenplatten-Textur (selbst erzeugt), per Überlagerung auf die Farbe des Einsatzes
+  if (floorImg.complete && floorImg.naturalWidth) {
+    const pat = g.createPattern(floorImg, 'repeat');
+    pat.setTransform(new DOMMatrix().scale(TS * 4 / floorImg.naturalWidth));
+    g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = .9; g.fillStyle = pat; g.fillRect(0, 0, ground.width, ground.height); g.restore();
   }
   // Leiterbahnen
   g.lineWidth = 2;
@@ -1958,8 +1979,9 @@ function makeGun(id, lvl = 0) {
 const models = {}, loading = {};
 let modelsReady = false;
 const gltfLoader = renderer ? new T3.GLTFLoader() : null;
+if (gltfLoader && T3.MeshoptDecoder) gltfLoader.setMeshoptDecoder(T3.MeshoptDecoder);   // Modelle sind mit meshopt komprimiert
 // .glb zuerst; wo der Server keine .glb ausliefert, dieselben Modelle als glTF-JSON
-const loadAny = (f, ok, fail) => gltfLoader.load(`models/${f}.glb?v=2`, ok, undefined, () => gltfLoader.load(`models/${f}.json?v=2`, ok, undefined, fail));
+const loadAny = (f, ok, fail) => gltfLoader.load(`models/${f}.glb?v=3`, ok, undefined, () => gltfLoader.load(`models/${f}.json?v=3`, ok, undefined, fail));
 function loadModel(f) {
   if (!gltfLoader) return Promise.resolve(null);
   if (models[f]) return Promise.resolve(models[f]);
@@ -2282,6 +2304,18 @@ function dropUnit(u) { if (u.vis) { scene.remove(u.vis.root); u.vis.mats.forEach
 
 // ---------- Kamera und Bild ----------
 let dpr = 1, cw = 0, ch = 0, scale = 1;
+// Automatische Anpassung: läuft das Spiel dauerhaft unter ~40 Bildern pro Sekunde, sinkt erst die Auflösung, dann die Grafikstufe
+let prScale = 1, perfAcc = 0, perfN = 0, perfCool = 4;
+function perfWatch(raw) {
+  if (phase !== 'live' || document.hidden || raw > .25) return;
+  perfAcc += raw; perfN++;
+  if ((perfCool -= raw) > 0 || perfAcc < 2) return;
+  const avg = perfAcc / perfN; perfAcc = 0; perfN = 0;
+  if (avg < 1 / 40) return;
+  perfCool = 3;
+  if (prScale > .7 && renderer && renderer.getPixelRatio() > .8) { prScale *= .82; resize(); }
+  else if (gfx > 0) { gfx--; applyGfx(); prScale = 1; resize(); showMsg(gfx ? 'Grafik automatisch auf „Mittel“ gesenkt' : 'Grafik automatisch auf „Schnell“ gesenkt', 2.2, 'A'); }
+}
 function resize() {
   dpr = Math.min(2, devicePixelRatio || 1);
   cw = innerWidth; ch = innerHeight;
@@ -2289,8 +2323,9 @@ function resize() {
   scale = Math.max(.45, Math.min(Math.max(cw, ch) / 1100, Math.min(cw, ch) / 500));
   if (renderer) {
     const pr = gfx === 2 ? Math.min(dpr, touchMode ? 1.5 : 2) : gfx === 1 ? Math.min(dpr, 1.25) : 1;
-    renderer.setPixelRatio(pr); renderer.setSize(cw, ch, false);
-    if (composer) { composer.setPixelRatio(pr); composer.setSize(cw, ch); }
+    const prS = Math.max(.75, pr * prScale);
+    renderer.setPixelRatio(prS); renderer.setSize(cw, ch, false);
+    if (composer) { composer.setPixelRatio(prS); composer.setSize(cw, ch); }
   }
   camera.aspect = cw / Math.max(1, ch); camera.updateProjectionMatrix();
 }
@@ -2697,7 +2732,7 @@ $('bStart').addEventListener('click', () => { initAudio(); playMusic(); $('menu'
   }).join('');
   const lv = $('levels');
   let done = []; try { done = JSON.parse(localStorage.getItem('grenzposten-done') || '[]'); } catch {}
-  if (lv) lv.innerHTML = LEVELS.map((L, i) => `<button data-l="${i}">${i + 1}. ${L.name}${done.includes(i) ? ' ✓' : ''}<small>Boss: ${L.boss.name}</small></button>`).join('');
+  if (lv) lv.innerHTML = LEVELS.map((L, i) => `<button data-l="${i}" style="background-image:linear-gradient(rgba(4,5,12,.15),rgba(4,5,12,.85)),url(img/m${i + 1}.jpg?v=1)">${i + 1}. ${L.name}${done.includes(i) ? ' ✓' : ''}<small>Boss: ${L.boss.name}</small></button>`).join('');
   const mark = () => {
     document.querySelectorAll('#classes [data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === myClass));
     document.querySelectorAll('#diffs [data-d]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === diff));
@@ -2956,33 +2991,41 @@ function sound(type, src) {
 }
 
 // ---------- Musik (Hardstyle-Track, erzeugt mit Lyria) ----------
-let musicOn = true, musicBuf = null, musicSrc = null, musicGain = null, musicLoading = false;
+let musicOn = true, musicSrc = null, musicGain = null, musicTrack = null, wantTrack = 'main';
+const TRACKS = { main: 'music.mp3', boss: 'music_boss.mp3?v=1' }, musicBufs = {}, musicLoad = {};
 try { musicOn = localStorage.getItem('grenzposten-musik') !== 'aus'; } catch {}
 function markMusic() {
   const b = $('bMusic'); if (!b) return;
   b.setAttribute('aria-pressed', musicOn); b.textContent = musicOn ? '♪ Musik an' : '♪ Musik aus';
 }
-async function loadMusic() {
-  if (musicBuf || musicLoading || !ac) return;
-  musicLoading = true;
+async function loadMusic(t = wantTrack) {
+  if (musicBufs[t] || musicLoad[t] || !ac) return;
+  musicLoad[t] = true;
   try {
-    const r = await fetch('music.mp3');
-    const ab = await r.arrayBuffer();
-    musicBuf = await new Promise((res, rej) => ac.decodeAudioData(ab, res, rej));
-  } catch { musicLoading = false; return; }
-  musicLoading = false;
-  if (musicOn) playMusic();
+    const ab = await (await fetch(TRACKS[t])).arrayBuffer();
+    musicBufs[t] = await new Promise((res, rej) => ac.decodeAudioData(ab, res, rej));
+  } catch { musicLoad[t] = false; return; }
+  if (musicOn && t === wantTrack) playMusic();
 }
 function playMusic() {
-  if (!ac || !musicOn || musicSrc) return;
-  if (!musicBuf) { loadMusic(); return; }
-  if (!musicGain) { musicGain = ac.createGain(); musicGain.connect(ac.destination); }
-  musicGain.gain.setValueAtTime(0, ac.currentTime); musicGain.gain.linearRampToValueAtTime(.42, ac.currentTime + 1.2);
-  musicSrc = ac.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.loop = true;
-  musicSrc.loopStart = .05; musicSrc.loopEnd = musicBuf.duration - .05;
-  musicSrc.connect(musicGain); musicSrc.start();
+  if (!ac || !musicOn || (musicSrc && musicTrack === wantTrack)) return;
+  const buf = musicBufs[wantTrack];
+  if (!buf) { loadMusic(wantTrack); return; }
+  stopMusic(.8);   // alter Track blendet aus, neuer ein
+  musicGain = ac.createGain(); musicGain.connect(ac.destination);
+  musicGain.gain.setValueAtTime(0, ac.currentTime); musicGain.gain.linearRampToValueAtTime(wantTrack === 'boss' ? .46 : .42, ac.currentTime + 1.2);
+  musicSrc = ac.createBufferSource(); musicSrc.buffer = buf; musicSrc.loop = true;
+  musicSrc.loopStart = .05; musicSrc.loopEnd = buf.duration - .05;
+  musicSrc.connect(musicGain); musicSrc.start(); musicTrack = wantTrack;
+  if (wantTrack === 'main') loadMusic('boss');   // Boss-Track im Hintergrund vorladen
 }
-function stopMusic() { if (musicSrc) { try { musicSrc.stop(); } catch {} musicSrc.disconnect(); musicSrc = null; } }
+function stopMusic(fade = 0) {
+  if (!musicSrc) return;
+  const src = musicSrc, g = musicGain; musicSrc = null; musicGain = null; musicTrack = null;
+  if (fade && ac) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setValueAtTime(g.gain.value, ac.currentTime); g.gain.linearRampToValueAtTime(0, ac.currentTime + fade); setTimeout(() => { try { src.stop(); } catch {} src.disconnect(); g.disconnect(); }, fade * 1000 + 50); }
+  else { try { src.stop(); } catch {} src.disconnect(); if (g) g.disconnect(); }
+}
+function setTrack(t) { wantTrack = t; if (musicOn && musicSrc && musicTrack !== t) playMusic(); }
 function toggleMusic() {
   initAudio(); musicOn = !musicOn;
   try { localStorage.setItem('grenzposten-musik', musicOn ? 'an' : 'aus'); } catch {}
@@ -3005,7 +3048,8 @@ function start(data) {
   } else { loadLevel(startLevel); }
   let last = performance.now();
   function frame(t) {
-    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    const raw = (t - last) / 1000, dt = Math.min(.05, raw); last = t;
+    perfWatch(raw);
     if (!document.hidden) update(dt);
     draw(dt); hud(dt);
     requestAnimationFrame(frame);
@@ -3018,7 +3062,7 @@ if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 window.__grenzposten = {
   get phase() { return phase; }, get sector() { return sector; }, get active() { return sectorActive; }, get wave() { return waveIdx; },
   get units() { return units; }, get boss() { return boss; }, get player() { return player; },
-  get music() { return { playing: !!musicSrc, sec: musicBuf ? Math.round(musicBuf.duration) : 0, state: ac && ac.state }; },
+  get music() { return { playing: !!musicSrc, track: musicTrack, sec: musicBufs[musicTrack] ? Math.round(musicBufs[musicTrack].duration) : 0, state: ac && ac.state }; },
   findPath, startSector, enemyPts, turretPts, set zoom(z) { camZoom = z; }, set lead(l) { camLead = l; }, get modelsReady() { return modelsReady; }, get sfxLoaded() { return Object.keys(sfxBuf).length; },
   get level() { return level; }, loadLevel, newMission, applyUpgrade, openUpgradeMenu, dodge, get models() { return models; }, get shots() { return shots; }, spawnEnemy,
   setPhase(p) { phase = p; }, set gfx(g) { gfx = g; applyGfx(); },

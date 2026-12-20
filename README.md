@@ -121,11 +121,17 @@ Die Schwierigkeit verändert Leben, Schaden und Anzahl der Gegner sowie deren Zi
 
 ## Grafik
 
-Im Menü gibt es drei Stufen: **Schnell** (ohne Leuchteffekte und Schatten, für ältere Geräte), **Mittel** (Standard auf Touchgeräten) und **Hoch** (Standard am Computer, mit Bloom-Leuchten). Ruckelt es, auf „Schnell“ stellen.
+Im Menü gibt es drei Stufen: **Schnell** (ohne Leuchteffekte und Schatten, für ältere Geräte), **Mittel** (Standard auf Touchgeräten) und **Hoch** (Standard am Computer, mit Bloom-Leuchten). Ruckelt es, auf „Schnell“ stellen. Läuft das Spiel längere Zeit unter etwa 40 Bildern pro Sekunde, senkt es zuerst selbst die Auflösung und dann die Grafikstufe.
 
 ## Musik
 
-„Relentless Drive“, ein Hardstyle-Track mit 150 BPM, erzeugt mit Lyria (`music.mp3`). Läuft in Schleife über WebAudio.
+Zwei Hardstyle-Tracks, erzeugt mit Lyria, laufen in Schleife über WebAudio:
+- „Relentless Drive“ (`music.mp3`, 150 BPM) in den normalen Sektoren
+- „Doom Protocol“ (`music_boss.mp3`, 155 BPM, Rawstyle) im Bosskampf. Beim Betreten der Boss-Arena blendet die Musik über.
+
+## Bilder
+
+Titelbild, Missionsbilder und Bodentextur in `img/` (`key.jpg`, `m1.jpg` bis `m3.jpg`, `floor.jpg`) sind für dieses Spiel mit einem Bildmodell erzeugt. Die Bodentextur wird per Überlagerung auf die Farbe des jeweiligen Einsatzes gelegt. Die Porträts `img/<klasse>.png` sind Bildschirmfotos aus dem Spiel.
 
 ## 3D-Modelle
 
@@ -143,7 +149,7 @@ Alle Modelle in `models/` stammen von [Quaternius](https://quaternius.com) und s
 | `Stan.glb` | Endboss KERN-Koloss | Animated Mech Pack |
 | `AR_1/2/3/4/5/6`, `SMG_1/2`, `Sniper_1/3`, `Grenade_1`, `Pistol_3` (`.glb`) | die Waffen | Sci-Fi Modular Gun Pack |
 
-Bezogen über die Sammlung [trebeljahr/quaternius-showcase](https://github.com/trebeljahr/quaternius-showcase). Die Farben werden im Spiel per Code auf den Neon-Stil umgefärbt. Die Porträts in `img/` sind Bildschirmfotos aus dem Spiel.
+Bezogen über die Sammlung [trebeljahr/quaternius-showcase](https://github.com/trebeljahr/quaternius-showcase). Die Farben werden im Spiel per Code auf den Neon-Stil umgefärbt. Für kurze Ladezeiten sind die Modelle mit glTF-Transform komprimiert (meshopt-Geometrie, WebP-Texturen mit höchstens 512 Pixeln): zusammen etwa 2,7 statt 13 MB. Die Porträts in `img/` sind Bildschirmfotos aus dem Spiel.
 
 ## Aufbau
 
@@ -151,10 +157,11 @@ Alle fremden Dateien mit Lizenz und Herkunft stehen in [`LIZENZEN.md`](LIZENZEN.
 
 
 - `index.html`: Oberfläche, Menü, HUD, Stile
-- `vendor/three.min.js`: [three.js](https://threejs.org) 0.187 (MIT-Lizenz, siehe `vendor/three-LICENSE.txt`) samt GLTFLoader, SkeletonUtils und Bloom-Nachbearbeitung, für die 3D-Darstellung
+- `vendor/three.min.js`: [three.js](https://threejs.org) 0.187 (MIT-Lizenz, siehe `vendor/three-LICENSE.txt`) samt GLTFLoader, SkeletonUtils, Bloom-Nachbearbeitung und MeshoptDecoder (meshoptimizer, MIT), für die 3D-Darstellung
 - `game.js`: das ganze Spiel. Karten, Wellen, Farben und Bosse der Einsätze stehen in `LEVELS` am Anfang (`#` Mauer, `x` Container, `~` Abgrund, `=` Tor, `t`/`c` Geschütz/Kanone, `e` Gegner-Startpunkt, `P` Spielerstart, `X` Boss). Werte stehen in `CLASSES`, `WEAPONS`, `UPGRADES`, `ENEMIES` und `DIFF`, dort auch die Modelldatei jeder Figur. Bis die Modelle geladen sind (oder falls das Laden scheitert), zeigt das Spiel einfache Ersatzfiguren aus Grundformen (`buildHero`, `buildEnemy`).
 - `models/`: 3D-Modelle im glTF-Format (siehe unten)
 - `sfx/`: aufgenommene Soundeffekte (siehe Klänge)
-- `music.mp3`: Musik
+- `music.mp3`, `music_boss.mp3`: Musik
+- `img/`: Porträts, Titel- und Missionsbilder, Bodentextur
 
 Nach jeder Änderung an `game.js` die Zahl in `<script src="game.js?v=…">` in `index.html` erhöhen, sonst laden Browser womöglich eine alte Version aus dem Zwischenspeicher.
