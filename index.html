@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Grenzposten</title>
+<meta name="claude:search" content="Grenzposten ist ein taktischer Top-down-Shooter im Browser: Team Blau gegen Team Rot in Runden mit Kaufphase, Sichtkegel und Bots. Gesteuert wird am Handy oder Tablet mit zwei virtuellen Joysticks, am Computer mit Tastatur und Maus. Eine sandfarbene Karte mit Mauern und Kisten in der Vogelperspektive, im Stil klassischer 2D-Taktikshooter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--blue:#3b7ddd;--red:#d8453a;--sand:#e2c98f;--ink:#f3ead6;--panel:rgba(18,16,13,.82)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#15120e;color:var(--ink);font:16px/1.4 "Chakra Petch",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 2px #000a}
+#top{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--panel);padding:6px 14px;border-radius:10px;font-weight:700;font-size:18px}
+#top b{font-size:22px}#top .a{color:var(--blue)}#top .b{color:var(--red)}
+#timer{min-width:52px;text-align:center;color:var(--sand)}
+#money{top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));color:#9fdc7c;font-weight:700;font-size:20px}
+#feed{top:calc(42px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));font-size:14px;display:grid;gap:3px}
+#feed div{background:var(--panel);padding:2px 8px;border-radius:6px}
+#feed .a{color:#8db8f5}#feed .b{color:#f29a91}
+#vitals{bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:16px;background:var(--panel);padding:6px 16px;border-radius:10px;font-weight:700;font-size:20px;white-space:nowrap}
+#vitals span{display:flex;align-items:baseline;gap:5px}#vitals small{font-size:12px;opacity:.7;font-weight:500}
+#hp{color:#ff8f7f}#ar{color:#8fc3ff}#ammo{color:var(--sand)}
+#msg{top:28%;left:50%;transform:translate(-50%,-50%);font-size:clamp(22px,5vw,40px);font-weight:700;text-align:center;opacity:0;transition:opacity .3s}
+#msg.on{opacity:1}
+#tb{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));display:none;gap:8px}
+body.touch #tb{display:flex}
+@media(max-width:720px){#tb{top:calc(58px + env(safe-area-inset-top))}}
+button{font:600 16px "Chakra Petch",system-ui,sans-serif;color:var(--ink);background:#2b261f;border:2px solid #5b5040;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+#tb button{width:58px;height:58px;padding:0;border-radius:50%;background:rgba(30,26,20,.6);font-size:13px}
+.ov{position:fixed;inset:0;display:none;place-items:center;padding:16px;background:rgba(12,10,8,.55)}
+.ov.on{display:grid}
+.card{background:#1d1914;border:2px solid #4a4033;border-radius:16px;padding:22px;max-width:560px;width:100%;max-height:100%;overflow:auto;box-shadow:0 20px 60px #000a}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.05;margin:0 0 6px;color:var(--sand);letter-spacing:.5px}
+h2{margin:0 0 12px;font-size:26px;color:var(--sand)}
+.card p{margin:0 0 14px;opacity:.85}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.row button{flex:1 1 120px}
+.prim{background:var(--sand);color:#1d1914;border-color:var(--sand)}
+.help{font-size:14px;opacity:.75;display:grid;gap:4px;margin-top:8px}
+#shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+#shop button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px}
+#shop button small{color:#9fdc7c;font-weight:700}
+#shop button.own{border-color:var(--sand)}
+#buy .ov,#buy{background:rgba(12,10,8,.35)}
+#buyT{color:var(--sand)}
+@media(prefers-reduced-motion:reduce){#msg{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div class="hud" id="money">$800</div>
+<div class="hud" id="top"><span class="a">Blau</span><b class="a" id="sa">0</b><span id="timer">0:00</span><b class="b" id="sb">0</b><span class="b">Rot</span></div>
+<div class="hud" id="feed"></div>
+<div class="hud" id="vitals"><span><small>HP</small><b id="hp">100</b></span><span><small>Weste</small><b id="ar">0</b></span><span><small id="wname">Pistole</small><b id="ammo">12 / 36</b></span></div>
+<div class="hud" id="msg"></div>
+
+<div id="tb">
+  <button id="bBuy">Kaufen</button>
+  <button id="bSwap">Waffe</button>
+  <button id="bRel">Laden</button>
+</div>
+
+<div class="ov on" id="menu"><div class="card">
+  <h1>Grenzposten</h1>
+  <p>Team Blau gegen Team Rot. Wer zuerst 8 Runden gewinnt, hat das Match. In der Kaufphase rüstest du dich aus, danach zählt nur noch, wer zuerst sieht und trifft.</p>
+  <div class="row">
+    <button data-d="0">Leicht · 3 Gegner</button>
+    <button data-d="1" class="prim">Normal · 4 Gegner</button>
+    <button data-d="2">Schwer · 5 Gegner</button>
+  </div>
+  <div class="help">
+    <span><b>Handy und Tablet:</b> linker Daumen läuft, rechter Daumen zielt. Ganz ausgelenkt wird geschossen.</span>
+    <span><b>Computer:</b> WASD laufen, Maus zielen und klicken, R laden, Q Waffe wechseln, B kaufen.</span>
+    <span>Du siehst nur, was in deinem Sichtkegel liegt, die Gegner genauso.</span>
+  </div>
+</div></div>
+
+<div class="ov" id="buy"><div class="card">
+  <h2>Ausrüstung <span id="buyT"></span></h2>
+  <p id="buyM">Guthaben: $0</p>
+  <div id="shop"></div>
+  <div class="row"><button class="prim" id="bClose">Fertig</button></div>
+</div></div>
+
+<div class="ov" id="over"><div class="card">
+  <h2 id="overT">Sieg</h2>
+  <p id="overP"></p>
+  <div class="row"><button class="prim" id="bAgain">Nochmal</button><button id="bMenu">Schwierigkeit ändern</button></div>
+</div></div>
+
+<script src="game.js"></script>
+</body>
+</html>
