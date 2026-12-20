@@ -113,6 +113,8 @@ Dauerfeuerwaffen haben statt Munition eine Hitzeanzeige. Läuft sie voll, ist di
 
 Die Waffen klingen nach echten Aufnahmen: Laserschüsse, Explosionen, Metalltreffer, Kraftfelder und Zaps aus Kenneys **Sci-Fi Sounds** und **63 Digital Sound Effects** (CC0, [kenney.nl](https://www.kenney.nl)), bezogen über die CC0-Sammlung [zuujis-cc0/opengameart-kenney-sound-effect](https://github.com/zuujis-cc0/opengameart-kenney-sound-effect). Jede Waffe mischt zwei bis drei Aufnahmen und spielt sie leicht variiert ab, damit Salven nicht monoton klingen. Ist eine Aufnahme noch nicht geladen, springt ein Synthesizer (WebAudio) ein.
 
+**Mischung:** Klänge kommen von links oder rechts, je nachdem, wo sie im Bild passieren; weit entfernte klingen dumpfer und halliger. Gleiche Schüsse vieler Gegner werden gedrosselt, damit Salven nicht matschen, und Gegnertypen schießen unterschiedlich hoch oder tief. Große Explosionen und der Boss drücken die Musik kurz weg. Bist du ausgeschaltet oder im Ausrüstungsmenü, klingt alles gedämpft. Eigene Signale gibt es für Abschüsse, Serien, neue Wellen, Elite-Gegner, Tore, Wiederbeleben, jedes Power-up und Upgrades; bei wenig Leben schlägt ein Herz.
+
 Dazu kommen Schläge, Explosionen, Waffenwechsel, Nachladen und Power-ups aus dem [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit). Diese stehen ebenfalls unter **CC0**, bezogen über das npm-Paket `@fastmotion/sfx`. Alle Aufnahmen in `sfx/` sind in MP3 umgewandelt (mono, 96 kbit/s).
 
 ## Gegner
@@ -134,9 +136,18 @@ Im Menü gibt es drei Stufen: **Schnell** (ohne Leuchteffekte und Schatten, für
 
 ## Musik
 
-Hardstyle-Tracks, erzeugt mit Lyria, laufen in Schleife über WebAudio. Alle Einsätze spielen „Relentless Drive“. Ein eigener Track pro Einsatz lässt sich über `track` in `LEVELS` eintragen; fehlt die Datei, läuft „Relentless Drive“.
-- „Relentless Drive“ (`music.mp3`, 150 BPM) in den normalen Sektoren
-- „Doom Protocol“ (`music_boss.mp3`, 155 BPM, Rawstyle) im Bosskampf. Beim Betreten der Boss-Arena blendet die Musik über.
+Jeder Einsatz hat einen eigenen Hardstyle-Track, der in Schleife läuft (`track` in `LEVELS`); im Bosskampf blendet die Musik zu „Doom Protocol“ über.
+
+| Einsatz | Track | Tempo | Datei |
+|---|---|---|---|
+| 1. Neon-Hafen | „Relentless Drive“ (Lyria) | 150 BPM | `music.mp3` |
+| 2. Datenfabrik | „Assembly Line Riot“: mechanisch, Metallschläge, Screech im zweiten Drop | 152 BPM | `music_lv2.mp3` |
+| 3. Der Kern | „Core Meltdown“: dunkler Rawstyle, schwerer Kick | 150 BPM | `music_lv3.mp3` |
+| 4. Regenviertel | „Neon Rain“: euphorisch, Arpeggio und Glocken im Break | 150 BPM | `music_lv4.mp3` |
+| 5. Himmelsturm | „Skybreaker“: schneller, episch, Rückung im zweiten Drop | 158 BPM | `music_lv5.mp3` |
+| alle Bosskämpfe | „Doom Protocol“ (Lyria, Rawstyle) | 155 BPM | `music_boss.mp3` |
+
+Die Tracks 2 bis 5 sind eigene Kompositionen, komplett per Web Audio synthetisiert, ohne Samples und ohne KI-Modell: `tools/musik/komponist.js` beschreibt jeden Track als Notenliste (Akkordfolge, Lead-Motiv, Aufbau aus Intro, zwei Drops, Break und Aufbau) und erzeugt verzerrte Hardstyle-Kick, Reverse-Bass, Supersaw-Lead, Screech, Arpeggio, Pads, Drums, Riser, Hall und Echo. `node tools/musik/render.js [fabrik|kern|regen|himmel]` rendert sie in Chromium (OfflineAudioContext) und wandelt sie mit ffmpeg in MP3 auf -14,5 LUFS. Hall- und Echofahnen am Ende werden auf den Anfang gefaltet, damit die Schleife nahtlos klingt.
 
 ## Bilder
 

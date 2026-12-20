@@ -85,7 +85,7 @@ const LEVELS = [
     ] },
   { name: 'Datenfabrik', sectors: ['Serverhalle', 'Kühlschächte', 'Fertigungskern'],
     theme: { hue: 150, sat: 28, wall: [0x3cff7a, 0xffb020], top: 0x3cff7a, trace: ['60,255,122', '255,176,32'], pit: [6, 46, 20], pitGlow: '60,255,122', bg: 0x040a07, style: 'factory' },
-    track: 'music.mp3', rise: [[11, 57, 8, 3, 1], [13, 58, 4, 1, 2], [3, 40, 8, 3, 1], [19, 40, 8, 3, 1], [12, 1, 6, 3, 1], [13, 1, 4, 2, 2]],
+    track: 'music_lv2.mp3?v=1', rise: [[11, 57, 8, 3, 1], [13, 58, 4, 1, 2], [3, 40, 8, 3, 1], [19, 40, 8, 3, 1], [12, 1, 6, 3, 1], [13, 1, 4, 2, 2]],
     boss: { name: 'Belagerungspanzer', file: 'Tank', h: 70, hp: 42000, speed: 85, r: 40, fan: 3, ring: [0, 14, 16, 20], spiral: true, shell: true, charge: true, summon: ['sprengling', 'sprengling', 'drone'], tint: 0x3cff7a },
     waves: [[['drone', 'guard', 'sprengling', 'drone'], ['guard', 'guard', 'sprengling', 'sprengling'], ['brute', 'guard', 'drone', 'sprengling']],
             [['schuetze', 'guard', 'drone', 'drone'], ['brute', 'sprengling', 'sprengling', 'guard', 'drone'], ['schuetze', 'brute', 'guard', 'sprengling']]],
@@ -159,7 +159,7 @@ const LEVELS = [
     ] },
   { name: 'Der Kern', sectors: ['Zugang', 'Anlage', 'Der Kern'],
     theme: { hue: 350, sat: 34, wall: [0xff2b4d, 0xff2bd6], top: 0xff3b6b, trace: ['255,59,90', '255,43,214'], pit: [70, 6, 14], pitGlow: '255,59,90', bg: 0x0a0306, style: 'core' },
-    track: 'music.mp3', rise: [[6, 59, 6, 3, 1], [18, 59, 6, 3, 1], [12, 25, 6, 3, 1], [10, 4, 10, 3, 1], [12, 4, 6, 2, 2]],
+    track: 'music_lv3.mp3?v=1', rise: [[6, 59, 6, 3, 1], [18, 59, 6, 3, 1], [12, 25, 6, 3, 1], [10, 4, 10, 3, 1], [12, 4, 6, 2, 2]],
     boss: { name: 'KERN-Koloss', file: 'Stan', h: 175, hp: 55000, speed: 95, r: 38, fan: 3, ring: [0, 14, 18, 22], spiral: true, shell: false, charge: true, summon: ['guard', 'drone', 'sprengling'], tint: 0 },
     waves: [[['drone', 'drone', 'sprengling', 'guard'], ['guard', 'guard', 'drone', 'sprengling'], ['brute', 'schuetze', 'guard', 'drone']],
             [['guard', 'guard', 'drone', 'sprengling', 'sprengling'], ['brute', 'schuetze', 'guard', 'drone', 'drone'], ['brute', 'brute', 'schuetze', 'guard', 'sprengling']]],
@@ -233,7 +233,7 @@ const LEVELS = [
     ] },
   { name: 'Regenviertel', sectors: ['Gasse', 'Marktplatz', 'Dachgarten'],
     theme: { hue: 268, sat: 30, wall: [0xa66bff, 0xffd24a], top: 0xff2bd6, trace: ['166,107,255', '255,210,74'], pit: [20, 10, 60], pitGlow: '166,107,255', bg: 0x07040f, style: 'rain' },
-    track: 'music.mp3', rise: [[11, 57, 8, 3, 1], [12, 30, 6, 3, 1], [13, 31, 4, 1, 2], [1, 17, 6, 3, 1], [23, 17, 6, 3, 1]],
+    track: 'music_lv4.mp3?v=1', rise: [[11, 57, 8, 3, 1], [12, 30, 6, 3, 1], [13, 31, 4, 1, 2], [1, 17, 6, 3, 1], [23, 17, 6, 3, 1]],
     boss: { name: 'Schwarmkönigin', file: 'Enemy_Flying_Gun', h: 120, hp: 48000, speed: 120, r: 36, fan: 7, ring: [0, 16, 18, 24], spiral: true, shell: false, charge: false, summon: ['drone', 'drone', 'sprengling', 'sprengling'], tint: 0xa66bff },
     waves: [[['drone', 'sprengling', 'drone', 'guard'], ['guard', 'guard', 'sprengling', 'sprengling'], ['schuetze', 'drone', 'drone', 'sprengling', 'guard']],
             [['guard', 'schuetze', 'sprengling', 'drone'], ['brute', 'guard', 'sprengling', 'sprengling', 'drone'], ['schuetze', 'schuetze', 'brute', 'sprengling']]],
@@ -307,7 +307,7 @@ const LEVELS = [
     ] },
   { name: 'Himmelsturm', sectors: ['Andockring', 'Aufzugschacht', 'Gipfel'],
     theme: { hue: 205, sat: 34, wall: [0x00e5ff, 0xffd24a], top: 0xffffff, trace: ['0,229,255', '255,210,74'], pit: [4, 10, 30], pitGlow: '120,200,255', bg: 0x03060f, style: 'sky' },
-    track: 'music.mp3', rise: [[11, 52, 8, 3, 1], [13, 53, 4, 1, 2], [11, 29, 8, 3, 1], [12, 1, 6, 3, 1]],
+    track: 'music_lv5.mp3?v=1', rise: [[11, 52, 8, 3, 1], [13, 53, 4, 1, 2], [11, 29, 8, 3, 1], [12, 1, 6, 3, 1]],
     boss: { name: 'OMEGA', file: 'Stan', h: 190, hp: 70000, speed: 100, r: 40, fan: 5, ring: [0, 16, 20, 26], spiral: true, shell: true, charge: true, summon: ['schuetze', 'sprengling', 'guard', 'drone'], tint: 0xffd24a },
     waves: [[['guard', 'guard', 'drone', 'sprengling', 'sprengling'], ['brute', 'schuetze', 'drone', 'drone'], ['schuetze', 'guard', 'guard', 'sprengling', 'sprengling']],
             [['brute', 'guard', 'drone', 'sprengling', 'sprengling'], ['schuetze', 'schuetze', 'guard', 'drone', 'drone'], ['brute', 'brute', 'schuetze', 'sprengling', 'sprengling']]],
@@ -695,7 +695,7 @@ function activateSector(s) {
   if (s === 2) {
     boss = spawnEnemy('boss', bossPt.x, bossPt.y);
     boss.prot = 2;
-    showMsg(`${LV.boss.name} greift an!`, 2.4, 'B');
+    showMsg(`${LV.boss.name} greift an!`, 2.4, 'B'); cue('boss');
     addShake(10);
   } else if (s > 0) showMsg(`${LV.sectors[s]}: Säubert die Anlage!`, 2);
 }
@@ -720,7 +720,8 @@ function spawnWave() {
   const eliteP = .06 + .025 * level + .03 * diff;
   let elites = 0;
   list.forEach((k, i) => { const p = pts[i % use], el = k !== 'sprengling' && Math.random() < eliteP; elites += el; spawnEnemy(k, p.x + rnd(-14, 14), p.y + rnd(-14, 14), el); });
-  if (elites) setTimeout(() => showMsg(elites > 1 ? `${elites} Elite-Gegner!` : 'Elite-Gegner!', 1.4, 'B'), 900);
+  cue('wave');
+  if (elites) setTimeout(() => { showMsg(elites > 1 ? `${elites} Elite-Gegner!` : 'Elite-Gegner!', 1.4, 'B'); cue('elite'); }, 900);
   waveIdx++;
   showMsg(`Welle ${waveIdx}/${LV.waves[sector].length}`, 1.4, 'B');
 }
@@ -730,7 +731,7 @@ function openGate(i, silent) {
     grid[y][x] = 5; gridVer++;  // offenes Tor: begehbar
     if (!silent) burst((x + .5) * TS, (y + .5) * TS, 6, '#00e5ff', 200, 3, .6);
   }
-  if (!silent) { addShake(5); sound(0, { x: W * TS / 2, y: y * TS }); }
+  if (!silent) { addShake(5); cue('gate', { x: W * TS / 2, y: y * TS }); }
 }
 function sectorCleared() {
   sectorActive = false;
@@ -768,7 +769,7 @@ function openUpgradeMenu() {
     b.innerHTML = `<i style="color:${U.col}">${U.icon}</i><b></b><span></span><small></small>`;
     b.querySelector('b').textContent = U.name; b.querySelector('span').textContent = U.desc;
     b.querySelector('small').textContent = `Stufe ${lv + 1} von ${U.max}`;
-    b.addEventListener('click', () => { applyUpgrade(player, id); sound(0, player); burst(player.x, player.y - 10, 18, U.col, 220, 4, .7); fx.push({ x: player.x, y: player.y, r: 70, t: .5, T: .5, col: '255,255,255', ring: true }); closeUpgrade(); });
+    b.addEventListener('click', () => { applyUpgrade(player, id); cue('upgrade'); burst(player.x, player.y - 10, 18, U.col, 220, 4, .7); fx.push({ x: player.x, y: player.y, r: 70, t: .5, T: .5, col: '255,255,255', ring: true }); closeUpgrade(); });
     box.append(b);
   }
   $('upg').classList.add('on');
@@ -1008,7 +1009,7 @@ function kill(o, by) {
   if (o.kind === 'sentry') return;
   if (o.team === 'A') {
     o.downed = true; o.reviveP = 0; o.downs++; if (o.isPlayer) { lvStats.downs++; streak = 0; }
-    if (o.isPlayer) showMsg('Du bist ausgeschaltet! Dein Team kann dich wiederbeleben.', 2.4, 'B');
+    if (o.isPlayer) { showMsg('Du bist ausgeschaltet! Dein Team kann dich wiederbeleben.', 2.4, 'B'); cue('down'); }
   } else {
     decals.push({ x: o.x, y: o.y, r: o.r, t: now });
     if (o.elite) { powerups.push({ x: o.x - 12, y: o.y, type: pick(POWER_IDS) }); powerups.push({ x: o.x + 12, y: o.y, type: pick(['heal', 'dmg', 'rapid']) }); }
@@ -1036,8 +1037,7 @@ function revive(h, frac = .4) {
   h.alive = true; h.downed = false; h.reviveP = 0; h.hp = Math.round(h.max * frac); h.prot = 1.5; h.lastCombat = now;
   fx.push({ x: h.x, y: h.y, r: 60, t: .5, T: .5, col: '120,240,255', ring: true });
   burst(h.x, h.y - 10, 14, '#00e5ff', 200, 4, .6);
-  sound(0, h);
-  if (h.isPlayer) showMsg('Wiederbelebt!', 1.2, 'A');
+  if (h.isPlayer) { showMsg('Wiederbelebt!', 1.2, 'A'); cue('revive'); } else sound(0, h);
 }
 function heal(o, amt) { if (o.alive && o.hp < o.max) o.hp = Math.min(o.max, o.hp + amt); }
 // ---------- Punkte und Abschussserien ----------
@@ -1051,6 +1051,7 @@ function scoreKill(o, by) {
   const own = by && (by.isPlayer || by.owner === player);
   let pts = Math.round((SCORE[o.kind] || 80) * (o.elite ? 2.5 : 1) * (1 + .25 * diff));
   if (!own) { score += Math.round(pts * .3); return; }   // Abschüsse der Bots zählen anteilig
+  cue('kill');
   streak = now - streakT < 3 ? streak + 1 : 1; streakT = now;
   if (streak >= 2) pts = Math.round(pts * (1 + .25 * (streak - 1)));
   addScore(pts, o.x, o.y);
@@ -1059,7 +1060,7 @@ function scoreKill(o, by) {
     if (el) { el.textContent = STREAK[Math.min(streak, 5)].replace('×5', '×' + streak); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
     player.sup = Math.min(1, player.sup + .12);   // Serien laden den Super auf
     if (streak >= 3) { player.buffs.dmg = Math.max(player.buffs.dmg, 3); }
-    sound(0, player);
+    setTimeout(() => cue('streak', streak), 90);
   }
 }
 function levelStars() {
@@ -1643,7 +1644,9 @@ function heroTick(u, dt) {
   }
 }
 function update(dt) {
+  if (ac) setMuffle(!!(player && player.downed && phase !== 'menu' && phase !== 'over') || paused);
   if (paused) return;
+  if (player && player.alive && !player.downed && player.hp < player.max * .3 && phase === 'live') { hbT -= dt; if (hbT <= 0) { cue('heart'); hbT = .85; } } else hbT = 0;
   if (phase === 'upgrade' || phase === 'upgradeW') { shake *= .9; return; }
   if (slowT > 0) { slowT -= dt; dt *= .35; }
   now += dt;
@@ -1683,7 +1686,7 @@ function update(dt) {
       nums.push({ x: u.x, y: u.y, h: 90, txt: P.name, t: 1.2, col: P.col });
       fx.push({ x: u.x, y: u.y, r: 60, t: .4, T: .4, col: '255,255,255', ring: true });
       burst(u.x, u.y - 10, 14, P.col, 200, 4, .6);
-      sound(0, u);
+      if (u.isPlayer) cue('pickup', pu.type); else sound(0, u);
     }
   }
   powerups = powerups.filter(p => !p.taken);
@@ -1802,9 +1805,12 @@ floorImg.onload = () => { if (typeof LV !== 'undefined' && LV && typeof floorTex
 floorImg.src = 'img/floor.jpg?v=1';
 function paintGround() {
   const T = LV.theme;
-  ground.width = W * TS; ground.height = H * TS;
+  const GS = gfx === 2 ? 1.5 : 1;
+  if (ground.width && ground.width !== W * TS * GS && typeof floorTex !== 'undefined') floorTex.dispose();   // Größe ändert sich: Textur neu anlegen
+  ground.width = W * TS * GS; ground.height = H * TS * GS;
   const g = ground.getContext('2d');
-  g.fillStyle = '#0a0c18'; g.fillRect(0, 0, ground.width, ground.height);
+  g.setTransform(GS, 0, 0, GS, 0, 0);
+  g.fillStyle = '#0a0c18'; g.fillRect(0, 0, W * TS, H * TS);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const h = hash2(x + level * 7, y), px = x * TS, py = y * TS;
     g.fillStyle = `hsl(${T.hue + h * 10},${T.sat + h * 8}%,${9 + h * 3}%)`;
@@ -1819,7 +1825,7 @@ function paintGround() {
   if (floorImg.complete && floorImg.naturalWidth) {
     const pat = g.createPattern(floorImg, 'repeat');
     pat.setTransform(new DOMMatrix().scale(TS * 4 / floorImg.naturalWidth));
-    g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = .9; g.fillStyle = pat; g.fillRect(0, 0, ground.width, ground.height); g.restore();
+    g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = .9; g.fillStyle = pat; g.fillRect(0, 0, W * TS, H * TS); g.restore();
   }
   // Leiterbahnen
   g.lineWidth = 2;
@@ -1938,7 +1944,7 @@ try { const g = localStorage.getItem('grenzposten-grafik'); if (g != null && +g 
 let renderer = null, composer = null, bloom = null;
 try {
   renderer = new T3.WebGLRenderer({ canvas: glc, antialias: true, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap;
   renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   renderer.outputColorSpace = T3.SRGBColorSpace;
 } catch (e) {
@@ -1960,9 +1966,10 @@ scene.add(playerLight);
 // Nachleuchten (Bloom) für Neon, Schüsse und Explosionen
 if (renderer && T3.EffectComposer) {
   try {
-    composer = new T3.EffectComposer(renderer);
+    const rt = new T3.WebGLRenderTarget(512, 512, { type: T3.HalfFloatType, samples: renderer.capabilities.isWebGL2 ? 4 : 0 });
+    composer = new T3.EffectComposer(renderer, rt);
     composer.addPass(new T3.RenderPass(scene, camera));
-    bloom = new T3.UnrealBloomPass(new T3.Vector2(256, 256), .75, .45, .82);
+    bloom = new T3.UnrealBloomPass(new T3.Vector2(512, 512), .55, .22, .86);
     composer.addPass(bloom);
     composer.addPass(new T3.OutputPass());
   } catch { composer = null; }
@@ -2041,7 +2048,7 @@ floorTex.colorSpace = T3.SRGBColorSpace;
 floorTex.anisotropy = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1;
 const floorMat = new T3.MeshStandardMaterial({ map: floorTex, roughness: .75, metalness: .35, emissive: 0xffffff, emissiveMap: floorTex, emissiveIntensity: .35 });
 let floor = null;
-function canvasTex(w, h, paint) { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; return t; }
+function canvasTex(w, h, paint) { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; if (renderer) t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; }
 const wallSide = canvasTex(64, 100, (g, w, h) => {
   g.fillStyle = '#121528'; g.fillRect(0, 0, w, h);
   g.fillStyle = '#181c33'; g.fillRect(3, 3, w - 6, h * .45); g.fillRect(3, h * .55, w - 6, h * .42);
@@ -2868,7 +2875,7 @@ function resize() {
   cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
   scale = Math.max(.45, Math.min(Math.max(cw, ch) / 1100, Math.min(cw, ch) / 500));
   if (renderer) {
-    const pr = gfx === 2 ? Math.min(dpr, touchMode ? 1.5 : 2) : gfx === 1 ? Math.min(dpr, 1.25) : 1;
+    const pr = gfx === 2 ? Math.min(dpr, 2) : gfx === 1 ? Math.min(dpr, 1.6) : Math.min(dpr, 1.1);
     const prS = Math.max(.75, pr * prScale);
     renderer.setPixelRatio(prS); renderer.setSize(cw, ch, false);
     if (composer) { composer.setPixelRatio(prS); composer.setSize(cw, ch); }
@@ -3003,7 +3010,7 @@ function draw(dt) {
   for (const d of drops) {
     const k = WEAPONS[d.id], y = 22 + Math.sin(now * 3 + d.x) * 4;
     const r = P.ringA.next(); setCol(r, k.col, .7); r.scale.setScalar(22 + Math.sin(now * 5) * 2); r.position.set(d.x, 1.4, d.y);
-    const g = P.glow.next(); g.material.color.set(k.col); g.scale.setScalar(70); g.position.set(d.x, y, d.y);
+    const g = P.glow.next(); g.material.color.set(k.col); g.scale.setScalar(42); g.position.set(d.x, y, d.y);
     if (!d.vis) { d.vis = makeGun(d.id); if (d.vis) { d.vis.scale.setScalar(1.3); scene.add(d.vis); dropVis.add(d); } }
     if (d.vis) { d.vis.position.set(d.x, y + elevAt(d.x, d.y), d.y); d.vis.rotation.y = now * 1.6; }
     else { const m = P.gem.next(); m.material.color.set(k.col); m.material.emissive.set(k.col); m.position.set(d.x, y, d.y); m.rotation.y = now * 2; }
@@ -3041,7 +3048,7 @@ function draw(dt) {
   for (const p of powerups) {
     const Pw = POWERS[p.type], m = P.gem.next(), y = 26 + Math.sin(now * 4 + p.x) * 4;
     m.material.color.set(Pw.col); m.material.emissive.set(Pw.col); m.position.set(p.x, y, p.y); m.rotation.y = now * 2;
-    const g = P.glow.next(); g.material.color.set(Pw.col); g.scale.setScalar(60 + 10 * Math.sin(now * 6)); g.position.set(p.x, y, p.y);
+    const g = P.glow.next(); g.material.color.set(Pw.col); g.scale.setScalar(38 + 6 * Math.sin(now * 6)); g.position.set(p.x, y, p.y);
   }
   // Begleitdrohnen der Upgrades
   for (const h of heroes()) {
@@ -3159,7 +3166,6 @@ function drawOverlay() {
     ctx.fillStyle = hexCss(k.col); ctx.fillText(k.name, q.x, q.y);
     if (player && player.ws[1] && Math.hypot(d.x - player.x, d.y - player.y) < 80 && !player.ws.includes(d.id)) { ctx.fillStyle = '#e6f1ff'; ctx.font = `600 ${Math.round(10 * us)}px "Chakra Petch",sans-serif`; ctx.fillText('draufstellen zum Tauschen', q.x, q.y + 15 * us); }
   }
-  ctx.globalAlpha = .45; ctx.fillStyle = scanPat; ctx.fillRect(0, 0, cw, ch); ctx.globalAlpha = 1;
   if (player && player.cloak > 0) { ctx.fillStyle = `rgba(106,59,255,${.12 + .05 * Math.sin(now * 9)})`; ctx.fillRect(0, 0, cw, ch); }
   drawUpgrades();
   if (player && phase !== 'menu') {
@@ -3365,10 +3371,21 @@ function initAudio() {
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       // Kompressor gegen Übersteuern, kurzer Hall für Raumklang
       master = ac.createDynamicsCompressor(); master.threshold.value = -14; master.knee.value = 10; master.ratio.value = 5;
-      master.attack.value = .002; master.release.value = .15; master.connect(ac.destination);
-      const L = Math.floor(ac.sampleRate * 1.1), ir = ac.createBuffer(2, L, ac.sampleRate);
-      for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let i = 0; i < L; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 4); }
-      rev = ac.createConvolver(); rev.buffer = ir; const rg = ac.createGain(); rg.gain.value = .5; rev.connect(rg).connect(master);
+      master.attack.value = .002; master.release.value = .15;
+      // Gesamtfilter: dämpft alles, wenn du ausgeschaltet bist; Musik hat einen eigenen Bus, der bei großen Explosionen kurz nachgibt
+      mainLP = ac.createBiquadFilter(); mainLP.type = 'lowpass'; mainLP.frequency.value = 20000; mainLP.Q.value = .5;
+      const out = ac.createDynamicsCompressor(); out.threshold.value = -3; out.knee.value = 2; out.ratio.value = 12; out.attack.value = .001; out.release.value = .08;
+      master.connect(mainLP); mainLP.connect(out).connect(ac.destination);
+      musicBus = ac.createGain(); musicBus.connect(mainLP);
+      // Hall: frühe Reflexionen plus dichter, links/rechts verschiedener Ausklang (Halle aus Metall)
+      const L = Math.floor(ac.sampleRate * 1.4), ir = ac.createBuffer(2, L, ac.sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const x = ir.getChannelData(c);
+        for (let i = 0; i < L; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2) * .55;
+        for (const [ms, a] of [[11, .7], [19, .5], [27, .45], [41, .35], [53, .3], [71, .22]]) { const k = Math.floor(ac.sampleRate * (ms + c * 4) / 1000); x[k] += a * (Math.random() < .5 ? -1 : 1); }
+      }
+      rev = ac.createConvolver(); rev.buffer = ir; const rlp = ac.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = 6500;
+      const rg = ac.createGain(); rg.gain.value = .55; rev.connect(rlp).connect(rg).connect(master);
     }
     if (ac.state === 'suspended') ac.resume().catch(() => {});
     loadSfx();
@@ -3395,10 +3412,27 @@ function smp(name, t, vol, dest, rate = 1, len = 0) {
   return true;
 }
 // Ausgang mit Lautstärke und Hallanteil
-function bus(vol, wet) {
-  const g = ac.createGain(); g.gain.value = vol; g.connect(master);
-  if (wet) { const w = ac.createGain(); w.gain.value = wet; g.connect(w).connect(rev); }
+function bus(vol, wet, src = sndSrc) {
+  const g = ac.createGain(); g.gain.value = vol;
+  const v = viewUnit(); let pan = 0, d = 0;
+  if (src && v && src.x != null && src !== v) { pan = Math.max(-.8, Math.min(.8, (src.x - v.x) / 620)); d = Math.hypot(src.x - v.x, src.y - v.y); }
+  let out = g;
+  if (pan) { const p = ac.createStereoPanner(); p.pan.value = pan; out = out.connect(p); }
+  if (d > 260) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.max(1800, 16000 - d * 13); out = out.connect(f); }
+  out.connect(master);
+  const wv = (wet || 0) * (1 + Math.min(1.2, d / 900));
+  if (wv) { const w = ac.createGain(); w.gain.value = wv; out.connect(w).connect(rev); }
   return g;
+}
+// Musik kurz zurücknehmen (große Explosion, Boss)
+function duckMusic(depth = .45, len = .6) {
+  if (!musicBus) return; const t = ac.currentTime, g = musicBus.gain;
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(depth, t + .03); g.linearRampToValueAtTime(1, t + .03 + len);
+}
+// Alles gedämpft, solange du ausgeschaltet bist
+function setMuffle(on) {
+  if (!mainLP || on === muffled) return; muffled = on;
+  const t = ac.currentTime; mainLP.frequency.cancelScheduledValues(t); mainLP.frequency.setTargetAtTime(on ? 650 : 20000, t, on ? .15 : .4);
 }
 function nz(t, len, type, f0, f1, q, vol, dest) {
   const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
@@ -3427,6 +3461,9 @@ function gunSound(kind, src) {
   if (!ac || ac.state !== 'running') return;
   const own = src && src.isPlayer, v = vol3(src, own ? .5 : .32);
   if (v < .01) return;
+  if (!own) { const k = 'g' + kind, tt = ac.currentTime; if (tt - (lastSnd[k] || 0) < .035) return; lastSnd[k] = tt; }
+  sndSrc = src;
+  if (kind === 'boom') duckMusic(.55, .5);
   const t = ac.currentTime + .005, r = rnd(.95, 1.05);
   let ok = true;
   if (kind === 'rifle') {          // Pulsgewehr: kurzer Laser mit Schlag darunter
@@ -3485,6 +3522,7 @@ function gunSound(kind, src) {
 }
 function synthGun(kind, src) {
   if (!ac || ac.state !== 'running') return;
+  sndSrc = src;
   const own = src && src.isPlayer, v = vol3(src, own ? .5 : .32);
   if (v < .01) return;
   const t = ac.currentTime + .005, r = rnd(.94, 1.06);
@@ -3559,26 +3597,59 @@ function sound(type, src) {
   const vol = vol3(src, .3);
   if (vol < .01) return;
   const t = ac.currentTime;
+  sndSrc = src;
+  const thr = (k, gap) => { if (t - (lastSnd[k] || 0) < gap) return true; lastSnd[k] = t; return false; };
   if (type === 0) { if (smp('powerup', t, vol * 1.4, bus(1, .15), 1.15, .6)) return; tone('sine', 660, 1320, .25, vol * .5); return; }   // Heilen, Power-up, Tor
   if (type === 6) { tone('square', 220, 880, .3, vol * .45); return; }         // Super
   if (type === 8) { if (smp(any('im', 5), t, .16, bus(1, 0), rnd(1.6, 1.9), .12)) return; tone('square', 1500, 900, .06, .07); return; }   // eigener Treffer: Metallklang
-  if (type === 9) { tone('sawtooth', 220, 90, .15, .12); return; }             // selbst getroffen
+  if (type === 9) {                                                            // selbst getroffen: dumpfer Schlag, Rüstung klirrt
+    if (thr('hurt', .09)) return;
+    const o = bus(.42, .1, null);
+    if (!smp('punch', t, .9, o, rnd(.62, .72), .22)) osc(t, 'sine', 140, 50, .16, .9, o);
+    nz(t, .12, 'lowpass', 900, 200, 1, .7, o); smp(any('im', 5), t, .12, o, rnd(.7, .8), .1);
+    return;
+  }
   if (type === 11) {                                                           // Gegnerschuss: tiefer Laser
-    if (smp(any('pd', 3), t, vol * 1.6, bus(1, .2), rnd(1.1, 1.3), .3)) return;
+    if (thr('e' + (src.kind || ''), .03)) return;
+    const pr = { drone: 1.55, sprengling: 1.4, guard: 1.2, schuetze: 1.05, turret: .95, brute: .8, cannon: .7, boss: .62 }[src.kind] || 1.15;
+    const big = pr < .9, ob = bus(1, big ? .35 : .2);
+    if (smp(any('pd', 3), t, vol * (big ? 1.9 : 1.5), ob, pr * rnd(.95, 1.05), big ? .45 : .28)) { if (big) smp('thump', t, vol * 1.6, ob, .7); return; }
     const o = bus(vol * .8, .2);
     osc(t, 'square', 760, 170, .12, .3, o, .001, 2600); osc(t, 'sawtooth', 380, 90, .12, .2, o, .001, 1500);
     return;
   }
   if (type === 12) { tone('sawtooth', 90, 420, .6, vol * .6); return; }        // Sturmangriff kündigt sich an
   if (type === 7) {                                                            // Zerstörung
-    if (src.kind === 'boss') { const o = bus(vol3(src, .6), .6); smp('slam', t, 1.4, o); smp('thunder', t + .1, .8, o); return; }
+    if (src.kind === 'boss') { duckMusic(.25, 1.6); const o = bus(vol3(src, .6), .6); smp('slam', t, 1.4, o); smp('thunder', t + .1, .8, o); smp(any('lf', 2), t + .05, 1, o, .7); return; }
+    if (src.elite || src.kind === 'brute' || src.kind === 'cannon') duckMusic(.6, .4);
     const o = bus(vol, .35); if (smp(any('ex', 5), t, 1.1, o, rnd(.9, 1.1))) { smp('kill', t, .8, o, 1, .6); return; } if (!smp('kill', t, 1.2, o, rnd(.95, 1.1), .8)) gunSound('boom', src); return;
   }
   const o = bus(vol, .3);
   nz(t, .2, 'lowpass', 1500, 150, 1, 1, o);
 }
 
-// ---------- Musik (Hardstyle-Track, erzeugt mit Lyria) ----------
+// Ereignisklänge: Rückmeldung für Abschüsse, Serien, Wellen, Tore, Wiederbeleben
+const NOTE = m => 440 * Math.pow(2, (m - 69) / 12);
+function cue(name, arg) {
+  if (!ac || ac.state !== 'running') return;
+  const t = ac.currentTime + .005; sndSrc = null;
+  const o = bus(.3, .2, null), note = (m, at, len, v = .35, type = 'triangle') => osc(t + at, type, NOTE(m), NOTE(m) * 1.002, len, v, o, .004);
+  if (name === 'kill') { note(84, 0, .07, .18, 'square'); note(91, .05, .12, .16, 'square'); smp('tick', t, .5, o, 1.6); }
+  else if (name === 'streak') { const n = Math.min(arg, 5); for (let i = 0; i < n + 1; i++) note([72, 76, 79, 84, 88, 91][i], i * .055, .16, .3, 'sawtooth'); smp('powerup', t + n * .055, .5, o, 1.4, .4); }
+  else if (name === 'wave') { for (let i = 0; i < 2; i++) { note(76, i * .32, .14, .22, 'square'); note(81, i * .32 + .15, .14, .22, 'square'); } }
+  else if (name === 'elite') { const b = bus(.35, .4, null); osc(t, 'sawtooth', 98, 92, .8, .5, b, .05, 900); osc(t, 'sawtooth', 147, 139, .8, .35, b, .05, 900); smp('interf', t, .5, b, .8, .6); }
+  else if (name === 'gate') { const b = bus(.45, .45, arg); smp('slam', t, .8, b, .9); smp('latch', t + .12, .8, b, .8); osc(t + .1, 'sine', 220, 660, .7, .3, b, .2); }
+  else if (name === 'revive') { [67, 71, 74, 79].forEach((m, i) => note(m, i * .07, .35, .22, 'sine')); smp('powerup', t, .4, o, 1.3, .5); }
+  else if (name === 'down') { const b = bus(.4, .5, null); osc(t, 'sawtooth', 220, 55, .9, .35, b, .01, 1200); smp('thump', t, 1, b, .6); }
+  else if (name === 'boss') { duckMusic(.3, 2); const b = bus(.6, .6, null); smp('thunder', t, 1, b, .8); osc(t, 'sawtooth', 55, 41, 2, .5, b, .4, 400); osc(t, 'sawtooth', 82, 61, 2, .35, b, .4, 500); }
+  else if (name === 'pickup') { const m = { dmg: 76, speed: 81, shield: 72, rapid: 79, heal: 84 }[arg] || 79; note(m, 0, .12, .25, 'square'); note(m + 7, .07, .12, .22, 'square'); note(m + 12, .14, .25, .22, 'triangle'); }
+  else if (name === 'upgrade') { [60, 64, 67, 72, 76].forEach((m, i) => note(m + 12, i * .04, .6, .14, 'sawtooth')); smp('powerup', t, .6, o, 1, .7); }
+  else if (name === 'ui') { note(88, 0, .04, .12, 'square'); }
+  else if (name === 'heart') { const b = bus(.5, 0, null); osc(t, 'sine', 62, 38, .16, .9, b, .005); osc(t + .2, 'sine', 55, 36, .14, .6, b, .005); }
+}
+
+// ---------- Musik (Hardstyle-Tracks) ----------
+let mainLP = null, musicBus = null, sndSrc = null, lastSnd = {}, muffled = false, hbT = 0;
 let musicOn = true, musicSrc = null, musicGain = null, musicTrack = null, wantTrack = 'main';
 const TRACKS = { main: 'music.mp3', boss: 'music_boss.mp3?v=1' }, musicBufs = {}, musicLoad = {};
 LEVELS.forEach((L, i) => { TRACKS['lv' + i] = L.track || 'music.mp3'; });
@@ -3605,7 +3676,7 @@ function playMusic() {
   const buf = musicBufs[wantTrack];
   if (!buf) { loadMusic(wantTrack); return; }
   stopMusic(.8);   // alter Track blendet aus, neuer ein
-  musicGain = ac.createGain(); musicGain.connect(ac.destination);
+  musicGain = ac.createGain(); musicGain.connect(musicBus || ac.destination);
   musicGain.gain.setValueAtTime(0, ac.currentTime); musicGain.gain.linearRampToValueAtTime(wantTrack === 'boss' ? .46 : .42, ac.currentTime + 1.2);
   musicSrc = ac.createBufferSource(); musicSrc.buffer = buf; musicSrc.loop = true;
   musicSrc.loopStart = .05; musicSrc.loopEnd = buf.duration - .05;
