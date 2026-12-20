@@ -896,6 +896,7 @@ function hud(dt) {
 }
 
 // Menü: Klasse und Schwierigkeit
+$('bStart').addEventListener('click', () => { initAudio(); $('menu').classList.remove('on'); newMatch(); });
 {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('grenzposten') || '{}'); } catch {}
@@ -908,14 +909,13 @@ function hud(dt) {
   const mark = () => {
     document.querySelectorAll('#classes [data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === myClass));
     document.querySelectorAll('#diffs [data-d]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === diff));
-    $('cdesc').textContent = CLASSES[myClass].desc;
+    const cd = $('cdesc'); if (cd) cd.textContent = CLASSES[myClass].desc;
     try { localStorage.setItem('grenzposten', JSON.stringify({ cls: myClass, diff })); } catch {}
   };
   $('classes').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { myClass = b.dataset.c; mark(); } });
   $('diffs').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { diff = +b.dataset.d; mark(); } });
   mark();
 }
-$('bStart').addEventListener('click', () => { initAudio(); $('menu').classList.remove('on'); newMatch(); });
 function gameOver() {
   phase = 'over';
   const won = score.A > score.B;

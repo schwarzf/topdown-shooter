@@ -41,6 +41,7 @@ h3{margin:14px 0 6px;font-size:15px;opacity:.8;font-weight:600}
 #classes button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:8px 10px}
 #classes b{font-size:16px;line-height:1.2}
 #classes .role{color:var(--sand);font-size:13px}
+#err{color:#ff9a8a;font-size:13px;margin:8px 0 0}
 #cdesc{font-size:14px;opacity:.8;margin:6px 0 0;min-height:1.4em}
 .prim{background:var(--sand);color:#1d1914;border-color:var(--sand);width:100%;margin-top:12px;font-size:18px}
 details{margin-top:10px;font-size:14px}
@@ -52,6 +53,7 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
 </head>
 <body>
 <canvas id="cv"></canvas>
+<script>addEventListener("error",e=>{const p=document.getElementById("err");if(p){p.hidden=false;p.textContent="Fehler: "+(e.message||"Skript konnte nicht geladen werden")+". Seite bitte neu laden."}},true)</script>
 
 <div class="hud" id="top"><span class="a">Blau</span><span class="a pips" id="sa">○○</span><span id="timer">Knockout</span><span class="b pips" id="sb">○○</span><span class="b">Rot</span></div>
 <div class="hud" id="feed"></div>
@@ -70,6 +72,7 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
     <button data-d="2">Schwer</button>
   </div>
   <button class="prim" id="bStart">Los geht’s</button>
+  <p id="err" hidden></p>
   <details><summary>Steuerung und Tipps</summary><div class="help">
     <span><b>Handy und Tablet:</b> Links laufen. Rechts den roten Feuerstick antippen, um automatisch zu zielen, oder ziehen und loslassen, um gezielt zu schießen. Der gelbe Stick löst den Super aus, sobald er geladen ist.</span>
     <span><b>Computer:</b> WASD laufen, Linksklick schießt zum Mauszeiger, Leertaste zielt automatisch. Rechtsklick oder E halten zeigt die Super-Zielhilfe, loslassen löst sie aus.</span>
@@ -83,6 +86,6 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
   <div class="row"><button class="prim" id="bAgain">Nochmal</button><button id="bMenu">Klasse ändern</button></div>
 </div></div>
 
-<script src="game.js"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
