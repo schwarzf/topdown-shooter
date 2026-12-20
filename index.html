@@ -27,13 +27,32 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 @media(max-width:720px){#feed{top:calc(54px + env(safe-area-inset-top))}#boss{top:calc(96px + env(safe-area-inset-top))}}
 #bMusic{position:fixed;z-index:5;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:40px;padding:6px 12px;font-size:14px;background:var(--panel)}
 #bMusic[aria-pressed=false]{opacity:.6}
+#bGear{position:fixed;z-index:5;top:calc(56px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:40px;padding:6px 12px;font-size:14px;background:var(--panel)}
+@media(max-width:720px){#bGear{top:calc(100px + env(safe-area-inset-top))}}
+#score{color:#ffd24a;min-width:52px;text-align:right}
+#buffs{top:calc(52px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:70vw;pointer-events:auto;cursor:pointer;z-index:4}
+#buffs div{background:var(--panel);border:1px solid currentColor;border-radius:8px;padding:2px 8px 4px;font-size:13px;font-weight:700;min-width:92px;box-shadow:0 0 10px color-mix(in srgb,currentColor 35%,transparent)}
+#buffs b{display:block;white-space:nowrap}
+#buffs i{display:block;height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden;margin-top:2px}
+#buffs u{display:block;height:100%;background:currentColor}
+#streak{top:22%;left:50%;transform:translate(-50%,-50%) scale(.6);font-size:clamp(26px,6vw,48px);font-weight:700;color:#ffd24a;text-shadow:0 0 18px #ff8a2a,0 2px 2px #000;opacity:0}
+#streak.on{animation:streak 1.3s ease-out}
+@keyframes streak{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}25%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+#gearList h3{margin-top:12px}
+#gearList .gi{display:grid;grid-template-columns:28px 1fr;column-gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+#gearList .gi i{grid-row:1/3;font-style:normal;font-size:20px;text-align:center}
+#gearList .gi span{font-size:13px;opacity:.75}
+#gear h2 small{font-size:14px;opacity:.6}
+#gear{z-index:7;background:rgba(4,5,12,.82)}
+#gear .prim{margin-top:14px;width:100%}
+#levels button em{position:absolute;top:6px;right:8px;font-style:normal;font-size:13px;color:#ffd24a}
 @media(max-width:720px){#bMusic{top:calc(54px + env(safe-area-inset-top))}}
 #msg{top:30%;left:50%;transform:translate(-50%,-50%);font-size:clamp(22px,5vw,40px);font-weight:700;text-align:center;opacity:0;transition:opacity .3s;width:90%;text-shadow:0 0 14px currentColor,0 2px 2px #000}
 #msg.on{opacity:1}
 button{font:600 16px "Chakra Petch",system-ui,sans-serif;color:var(--ink);background:#101528;border:2px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 button[aria-pressed=true]{border-color:var(--cyan);background:#0d2233;box-shadow:0 0 12px rgba(0,229,255,.35)}
-.ov{position:fixed;inset:0;display:none;padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:rgba(4,5,12,.6);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.ov{position:fixed;inset:0;z-index:6;display:none;padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:rgba(4,5,12,.6);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .ov.on{display:flex}
 .card{margin:auto;background:#0b0e1d;border:1px solid var(--line);border-radius:16px;padding:18px;max-width:720px;width:100%;box-shadow:0 0 0 1px rgba(0,229,255,.08),0 20px 60px #000c}
 h1{font-size:clamp(32px,7vw,50px);line-height:1.05;margin:0 0 6px;color:var(--cyan);text-shadow:0 0 18px rgba(0,229,255,.55)}
@@ -84,12 +103,15 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
 <canvas id="cv"></canvas>
 <script>addEventListener("error",e=>{const p=document.getElementById("err");if(p){p.hidden=false;p.textContent="Fehler: "+(e.message||"Skript konnte nicht geladen werden")+". Seite bitte neu laden."}},true)</script>
 
-<div class="hud" id="top"><span id="sec">Sektor 1/3</span><span id="foes">Koop-Einsatz</span><span id="timer">0:00</span></div>
+<div class="hud" id="top"><span id="sec">Sektor 1/3</span><span id="foes">Koop-Einsatz</span><span id="timer">0:00</span><span id="score" title="Punkte">0</span></div>
+<div class="hud" id="buffs" title="Ausrüstung anzeigen"></div>
+<div class="hud" id="streak"></div>
 <div class="hud" id="boss"><span id="bossN">KERN-Koloss</span><div><i id="bossB"></i></div></div>
 <div class="hud" id="feed"></div>
 <div class="hud" id="msg"></div>
 <div id="intro" aria-live="polite"><img id="introImg" alt=""><div><small id="introK"></small><b id="introN"></b><span id="introB"></span></div></div>
 <button id="bMusic" aria-pressed="true">♪ Musik an</button>
+<button id="bGear" aria-label="Ausrüstung und Pause">⚙ Ausrüstung</button>
 
 <div class="ov on" id="menu"><div class="card">
   <h1>Grenz<span>posten</span></h1>
@@ -121,6 +143,12 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
   <div id="upList"></div>
 </div></div>
 
+<div class="ov" id="gear"><div class="card">
+  <h2>Ausrüstung <small>(Pause)</small></h2>
+  <div id="gearList"></div>
+  <button class="prim" id="bGearX">Weiter kämpfen</button>
+</div></div>
+
 <div class="ov" id="over"><div class="card">
   <h2 id="overT">Einsatz erfolgreich</h2>
   <p id="overP"></p>
@@ -128,6 +156,6 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
 </div></div>
 
 <script src="vendor/three.min.js?v=187d"></script>
-<script src="game.js?v=19"></script>
+<script src="game.js?v=20"></script>
 </body>
 </html>

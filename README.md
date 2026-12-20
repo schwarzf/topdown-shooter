@@ -1,6 +1,6 @@
 # topdown-shooter: Grenzposten
 
-Koop-Cyberpunk-Shooter in 3D für den Browser, mit schräger Kamera von oben. Du spielst einen Cyborg, halb Mensch, halb Maschine, und kämpfst dich mit zwei verbündeten Bot-Cyborgs durch drei Einsätze mit je drei Sektoren und einem Endboss. Nach jedem Sektor wählst du ein Upgrade. Läuft auf Handy, Tablet und Computer, ohne Installation.
+Koop-Cyberpunk-Shooter in 3D für den Browser, mit schräger Kamera von oben. Du spielst einen Cyborg, halb Mensch, halb Maschine, und kämpfst dich mit zwei verbündeten Bot-Cyborgs durch fünf Einsätze mit je drei Sektoren und einem Endboss. Nach jedem Sektor wählst du ein Upgrade. Läuft auf Handy, Tablet und Computer, ohne Installation.
 
 **Spielen:** https://schwarzf.github.io/topdown-shooter/
 
@@ -24,19 +24,25 @@ Koop-Cyberpunk-Shooter in 3D für den Browser, mit schräger Kamera von oben. Du
 
 ## Ablauf
 
-Drei Einsätze, jeder mit eigener Karte, eigenem Look und eigenem Endboss. Im Menü kannst du jeden Einsatz direkt wählen; ein ✓ zeigt, welche du schon geschafft hast. Wer später einsteigt, bekommt die Upgrades der übersprungenen Sektoren zufällig dazu.
+Fünf Einsätze, jeder mit eigener Karte, eigener Kulisse rund um das Spielfeld, eigenen Höhenebenen und eigenem Endboss. Im Menü kannst du jeden Einsatz direkt wählen; Sterne und Bestwert zeigen, wie gut du ihn geschafft hast. Wer später einsteigt, bekommt die Upgrades der übersprungenen Sektoren zufällig dazu.
 
 | Einsatz | Besonderheit | Endboss |
 |---|---|---|
 | 1. Neon-Hafen | Container, Hafenbecken, viele Drohnen | Schlachter: schwerer Kampfroboter mit Fächersalven |
 | 2. Datenfabrik | Abgründe (man kann darüber schießen, aber nicht hineinlaufen), Kanonen | Belagerungspanzer: Granaten mit Flächenschaden und Spiralen |
-| 3. Der Kern | enge Gänge, alle Gegnertypen | KERN-Koloss: drei Phasen, Kugelringe, Sturmangriff |
+| 3. Der Kern | enge Gänge, alle Gegnertypen, roter Reaktor | KERN-Koloss: drei Phasen, Kugelringe, Sturmangriff |
+| 4. Regenviertel | Regen, Neonschilder, Pfützen, Dachgarten | Schwarmkönigin: fliegt, Fächer- und Kugelringe, ruft Drohnen und Sprenglinge |
+| 5. Himmelsturm | Plattformen über der Stadt, Aufzugschacht, Abgründe | OMEGA: Mech mit Granaten, Sturmangriff und Verstärkung |
+
+**Kulissen:** Hafenbecken mit Containern und Kränen, Serverhallen mit Förderbändern, ein Reaktor über einem glühenden Abgrund, regennasse Straßenschluchten und Wolken unter dem Himmelsturm.
+
+**Höhenebenen:** Erhöhte Plattformen mit Rampen. Wer oben steht, macht 15 % mehr Schaden („Anhöhe +15 %“ in der Anzeige).
 
 Jeder Einsatz hat drei Sektoren: zwei mit je drei Gegnerwellen (der zweite mit fest eingebauten Geschützen) und die Boss-Arena. Ist ein Sektor gesäubert, öffnet sich das Energietor zum nächsten. Ein Pfeil zeigt den Weg.
 
 ## Upgrades
 
-Nach jedem Sektor wählst du aus drei Upgrades eins aus, die Bots rüsten sich selbst auf. Nach einem Endboss gibt es immer ein Waffen-Upgrade. Jedes Upgrade ist an der Figur zu sehen, und die Symbole stehen unten links.
+Nach jedem Sektor wählst du aus drei Upgrades eins aus, die Bots rüsten sich selbst auf. Nach einem Endboss gibt es immer ein Waffen-Upgrade. Jedes Upgrade ist an der Figur zu sehen, und die Symbole stehen unten links. Über **⚙ Ausrüstung** (oder Taste I) siehst du alle Upgrades mit Stufe und Wirkung, deine Waffen und die aktiven Power-ups; das Spiel pausiert dabei.
 
 | Upgrade | Wirkung | sichtbar als |
 |---|---|---|
@@ -58,7 +64,10 @@ Nach jedem Sektor wählst du aus drei Upgrades eins aus, die Bots rüsten sich s
 - Das Nanofeld des Supports belebt Ausgeschaltete darin sofort.
 - Sind alle drei gleichzeitig ausgeschaltet, ist der Einsatz gescheitert. Dann kannst du ab dem letzten Sektor wiederholen.
 - Wer drei Sekunden nicht kämpft, heilt sich selbst. Munition lädt laufend nach (3 Balken).
-- Besiegte Gegner lassen manchmal Power-ups fallen: rot Schaden, blau Tempo, gelb Schild.
+- Besiegte Gegner und zerstörte Kisten lassen manchmal Power-ups fallen: rot Schaden, blau Tempo, gelb Schild, orange Feuerrate, grün Reparatur. Aktive Power-ups stehen mit Restzeit oben unter der Statusleiste.
+- **Elite-Gegner** sind größer, golden umrandet, haben gut doppelt so viel Leben und treffen härter. Dafür lassen sie immer zwei Power-ups fallen.
+- **Punkte und Serien:** Abschüsse bringen Punkte, Elite-Gegner mehr. Mehrere Abschüsse kurz hintereinander geben eine Serie (Doppel, Dreifach …) mit Bonuspunkten, Super-Ladung und ab drei kurz mehr Schaden.
+- **Sterne pro Einsatz:** ★ geschafft, ★ nie ausgeschaltet, ★ unter der Zielzeit. Bestwert und Sterne stehen im Menü.
 - **Ausweichrolle:** kurze Rolle, in der dich nichts trifft. Danach 2,2 Sekunden Abklingzeit (Bogen am Knopf).
 
 ## Cyborgs
@@ -125,13 +134,13 @@ Im Menü gibt es drei Stufen: **Schnell** (ohne Leuchteffekte und Schatten, für
 
 ## Musik
 
-Zwei Hardstyle-Tracks, erzeugt mit Lyria, laufen in Schleife über WebAudio:
+Hardstyle-Tracks, erzeugt mit Lyria, laufen in Schleife über WebAudio. Jeder Einsatz kann einen eigenen Track haben (`track` in `LEVELS`, `music_lv2.mp3` bis `music_lv5.mp3`); fehlt die Datei, läuft „Relentless Drive“.
 - „Relentless Drive“ (`music.mp3`, 150 BPM) in den normalen Sektoren
 - „Doom Protocol“ (`music_boss.mp3`, 155 BPM, Rawstyle) im Bosskampf. Beim Betreten der Boss-Arena blendet die Musik über.
 
 ## Bilder
 
-Titelbild, Missionsbilder und Bodentextur in `img/` (`key.jpg`, `m1.jpg` bis `m3.jpg`, `floor.jpg`) sind für dieses Spiel mit einem Bildmodell erzeugt. Die Bodentextur wird per Überlagerung auf die Farbe des jeweiligen Einsatzes gelegt. Die Porträts `img/<klasse>.png` sind Bildschirmfotos aus dem Spiel.
+Titelbild, Missionsbilder und Bodentextur in `img/` (`key.jpg`, `m1.jpg` bis `m3.jpg`, `floor.jpg`) sind für dieses Spiel mit einem Bildmodell erzeugt. `m4.jpg` und `m5.jpg` sind Bildschirmfotos aus dem Spiel. Die Bodentextur wird per Überlagerung auf die Farbe des jeweiligen Einsatzes gelegt. Die Porträts `img/<klasse>.png` sind Bildschirmfotos aus dem Spiel.
 
 ## 3D-Modelle
 

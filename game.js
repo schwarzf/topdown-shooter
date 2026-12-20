@@ -10,7 +10,8 @@
 // 'P' Start, 'e' Gegner-Teleporter, 't' Geschützturm, 'c' Kanonenturm, 'X' Endboss
 const LEVELS = [
   { name: 'Neon-Hafen', sectors: ['Kai', 'Lagerhallen', 'Verladeplatz'],
-    theme: { hue: 252, sat: 30, wall: [0xff2bd6, 0x8a5bff], top: 0x00e5ff, trace: ['0,229,255', '255,43,214'], pit: [8, 40, 70], pitGlow: '0,229,255', bg: 0x07050f },
+    theme: { hue: 252, sat: 30, wall: [0xff2bd6, 0x8a5bff], top: 0x00e5ff, trace: ['0,229,255', '255,43,214'], pit: [8, 40, 70], pitGlow: '0,229,255', bg: 0x07050f, style: 'harbor' },
+    track: 'music.mp3', rise: [[2, 59, 6, 4, 1], [22, 59, 6, 4, 1], [11, 29, 8, 3, 1], [13, 30, 4, 1, 2], [1, 1, 6, 3, 1], [23, 1, 6, 3, 1]],
     boss: { name: 'Schlachter', file: 'Enemy_Large_Gun', h: 150, hp: 30000, speed: 105, r: 34, fan: 5, ring: [0, 12, 14, 18], spiral: false, shell: false, charge: true, summon: ['sprengling', 'drone'], tint: 0xff7a1a },
     waves: [[['drone', 'drone', 'drone'], ['drone', 'guard', 'sprengling', 'drone'], ['guard', 'guard', 'sprengling', 'drone']],
             [['guard', 'drone', 'drone', 'sprengling'], ['brute', 'guard', 'drone', 'drone'], ['schuetze', 'guard', 'sprengling', 'sprengling']]],
@@ -83,7 +84,8 @@ const LEVELS = [
     '##############################',
     ] },
   { name: 'Datenfabrik', sectors: ['Serverhalle', 'Kühlschächte', 'Fertigungskern'],
-    theme: { hue: 150, sat: 28, wall: [0x3cff7a, 0xffb020], top: 0x3cff7a, trace: ['60,255,122', '255,176,32'], pit: [6, 46, 20], pitGlow: '60,255,122', bg: 0x040a07 },
+    theme: { hue: 150, sat: 28, wall: [0x3cff7a, 0xffb020], top: 0x3cff7a, trace: ['60,255,122', '255,176,32'], pit: [6, 46, 20], pitGlow: '60,255,122', bg: 0x040a07, style: 'factory' },
+    track: 'music.mp3', rise: [[11, 57, 8, 3, 1], [13, 58, 4, 1, 2], [3, 40, 8, 3, 1], [19, 40, 8, 3, 1], [12, 1, 6, 3, 1], [13, 1, 4, 2, 2]],
     boss: { name: 'Belagerungspanzer', file: 'Tank', h: 70, hp: 42000, speed: 85, r: 40, fan: 3, ring: [0, 14, 16, 20], spiral: true, shell: true, charge: true, summon: ['sprengling', 'sprengling', 'drone'], tint: 0x3cff7a },
     waves: [[['drone', 'guard', 'sprengling', 'drone'], ['guard', 'guard', 'sprengling', 'sprengling'], ['brute', 'guard', 'drone', 'sprengling']],
             [['schuetze', 'guard', 'drone', 'drone'], ['brute', 'sprengling', 'sprengling', 'guard', 'drone'], ['schuetze', 'brute', 'guard', 'sprengling']]],
@@ -156,7 +158,8 @@ const LEVELS = [
     '##############################',
     ] },
   { name: 'Der Kern', sectors: ['Zugang', 'Anlage', 'Der Kern'],
-    theme: { hue: 228, sat: 26, wall: [0x00e5ff, 0xff2bd6], top: 0x00e5ff, trace: ['0,229,255', '255,43,214'], pit: [30, 8, 50], pitGlow: '255,43,214', bg: 0x05060d },
+    theme: { hue: 350, sat: 34, wall: [0xff2b4d, 0xff2bd6], top: 0xff3b6b, trace: ['255,59,90', '255,43,214'], pit: [70, 6, 14], pitGlow: '255,59,90', bg: 0x0a0306, style: 'core' },
+    track: 'music.mp3', rise: [[6, 59, 6, 3, 1], [18, 59, 6, 3, 1], [12, 25, 6, 3, 1], [10, 4, 10, 3, 1], [12, 4, 6, 2, 2]],
     boss: { name: 'KERN-Koloss', file: 'Stan', h: 175, hp: 55000, speed: 95, r: 38, fan: 3, ring: [0, 14, 18, 22], spiral: true, shell: false, charge: true, summon: ['guard', 'drone', 'sprengling'], tint: 0 },
     waves: [[['drone', 'drone', 'sprengling', 'guard'], ['guard', 'guard', 'drone', 'sprengling'], ['brute', 'schuetze', 'guard', 'drone']],
             [['guard', 'guard', 'drone', 'sprengling', 'sprengling'], ['brute', 'schuetze', 'guard', 'drone', 'drone'], ['brute', 'brute', 'schuetze', 'guard', 'sprengling']]],
@@ -228,13 +231,172 @@ const LEVELS = [
     '#............................#',
     '##############################',
     ] },
+  { name: 'Regenviertel', sectors: ['Gasse', 'Marktplatz', 'Dachgarten'],
+    theme: { hue: 268, sat: 30, wall: [0xa66bff, 0xffd24a], top: 0xff2bd6, trace: ['166,107,255', '255,210,74'], pit: [20, 10, 60], pitGlow: '166,107,255', bg: 0x07040f, style: 'rain' },
+    track: 'music.mp3', rise: [[11, 57, 8, 3, 1], [12, 30, 6, 3, 1], [13, 31, 4, 1, 2], [1, 17, 6, 3, 1], [23, 17, 6, 3, 1]],
+    boss: { name: 'Schwarmkönigin', file: 'Enemy_Flying_Gun', h: 120, hp: 48000, speed: 120, r: 36, fan: 7, ring: [0, 16, 18, 24], spiral: true, shell: false, charge: false, summon: ['drone', 'drone', 'sprengling', 'sprengling'], tint: 0xa66bff },
+    waves: [[['drone', 'sprengling', 'drone', 'guard'], ['guard', 'guard', 'sprengling', 'sprengling'], ['schuetze', 'drone', 'drone', 'sprengling', 'guard']],
+            [['guard', 'schuetze', 'sprengling', 'drone'], ['brute', 'guard', 'sprengling', 'sprengling', 'drone'], ['schuetze', 'schuetze', 'brute', 'sprengling']]],
+    map: [
+    '##############################',
+    '#............................#',
+    '#..e......................e..#',
+    '#............................#',
+    '#....xx..............xx......#',
+    '#....xx...~~~~~~~~...xx......#',
+    '#.........~~~~~~~~...........#',
+    '#............................#',
+    '#..x......................x..#',
+    '#..............X.............#',
+    '#..x......................x..#',
+    '#............................#',
+    '#.........~~~~~~~~...........#',
+    '#....xx...~~~~~~~~...xx......#',
+    '#....xx..............xx......#',
+    '#............................#',
+    '#..e......................e..#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '#............................#',
+    '############======############',
+    '#............................#',
+    '#..e.....c..........c.....e..#',
+    '#............................#',
+    '#..xx..xx....####....xx..xx..#',
+    '#..xx..xx....####....xx..xx..#',
+    '#............................#',
+    '#~~~~~~................~~~~~~#',
+    '#~~~~~~.......e........~~~~~~#',
+    '#............................#',
+    '#.....###..........###.......#',
+    '#.....#..............#.......#',
+    '#..e..#....t....t....#....e..#',
+    '#.....#..............#.......#',
+    '#.....###..........###.......#',
+    '#............................#',
+    '#..xx....................xx..#',
+    '#..xx....~~~~~~~~~~~~....xx..#',
+    '#........~~~~~~~~~~~~........#',
+    '#............................#',
+    '#...e....................e...#',
+    '#............................#',
+    '############======############',
+    '#............................#',
+    '#..e.......e........e.....e..#',
+    '#............................#',
+    '#...xx..xx...........xx..xx..#',
+    '#...xx..xx...........xx..xx..#',
+    '#............................#',
+    '#............................#',
+    '#~~~~~.....##....##.....~~~~~#',
+    '#~~~~~.....##....##.....~~~~~#',
+    '#............................#',
+    '#.....e................e.....#',
+    '#............................#',
+    '#..x....xxx........xxx....x..#',
+    '#............................#',
+    '#............................#',
+    '#....###............###......#',
+    '#............................#',
+    '#............PPP.............#',
+    '#............PPP.............#',
+    '#............................#',
+    '#............................#',
+    '##############################',
+    ] },
+  { name: 'Himmelsturm', sectors: ['Andockring', 'Aufzugschacht', 'Gipfel'],
+    theme: { hue: 205, sat: 34, wall: [0x00e5ff, 0xffd24a], top: 0xffffff, trace: ['0,229,255', '255,210,74'], pit: [4, 10, 30], pitGlow: '120,200,255', bg: 0x03060f, style: 'sky' },
+    track: 'music.mp3', rise: [[11, 52, 8, 3, 1], [13, 53, 4, 1, 2], [11, 29, 8, 3, 1], [12, 1, 6, 3, 1]],
+    boss: { name: 'OMEGA', file: 'Stan', h: 190, hp: 70000, speed: 100, r: 40, fan: 5, ring: [0, 16, 20, 26], spiral: true, shell: true, charge: true, summon: ['schuetze', 'sprengling', 'guard', 'drone'], tint: 0xffd24a },
+    waves: [[['guard', 'guard', 'drone', 'sprengling', 'sprengling'], ['brute', 'schuetze', 'drone', 'drone'], ['schuetze', 'guard', 'guard', 'sprengling', 'sprengling']],
+            [['brute', 'guard', 'drone', 'sprengling', 'sprengling'], ['schuetze', 'schuetze', 'guard', 'drone', 'drone'], ['brute', 'brute', 'schuetze', 'sprengling', 'sprengling']]],
+    map: [
+    '##############################',
+    '#~~~~~~.................~~~~~#',
+    '#~~~~....e........e......~~~~#',
+    '#~~~........................~#',
+    '#~.......xx........xx.......~#',
+    '#~..........................~#',
+    '#.....~~~..........~~~.......#',
+    '#.....~~~..........~~~.......#',
+    '#............................#',
+    '#..............X.............#',
+    '#............................#',
+    '#.....~~~..........~~~.......#',
+    '#.....~~~..........~~~.......#',
+    '#~..........................~#',
+    '#~.......xx........xx.......~#',
+    '#~~.........................~#',
+    '#~~~..e................e...~~#',
+    '#~~~~......................~~#',
+    '#~~~~~....................~~~#',
+    '#~~~~~~..................~~~~#',
+    '#~~~~~~~................~~~~~#',
+    '############======############',
+    '#~~~~~~~................~~~~~#',
+    '#~~~~~e....c......c.....e~~~~#',
+    '#~~~~....................~~~~#',
+    '#~~~.....xx......xx.......~~~#',
+    '#~~.......................~~~#',
+    '#~.....~~~~~~~~~~~~~~.......~#',
+    '#......~~~~~~~~~~~~~~........#',
+    '#............................#',
+    '#..e.........t...........e...#',
+    '#............................#',
+    '#..xx....................xx..#',
+    '#..xx.......~~~~~~.......xx..#',
+    '#...........~~~~~~...........#',
+    '#............................#',
+    '#~.....t..............t.....~#',
+    '#~~.........................~#',
+    '#~~~....xx..........xx.....~~#',
+    '#~~~~.....................~~~#',
+    '#~~~~~..e.............e..~~~~#',
+    '#~~~~~~................~~~~~~#',
+    '#~~~~~~~..............~~~~~~~#',
+    '############======############',
+    '#~~~~~~~..............~~~~~~~#',
+    '#~~~~~~................~~~~~~#',
+    '#~~~~..e.............e...~~~~#',
+    '#~~~.......................~~#',
+    '#~~....xx..........xx.......~#',
+    '#~..........................~#',
+    '#.......~~~~......~~~~.......#',
+    '#.......~~~~..e...~~~~.......#',
+    '#............................#',
+    '#..e......................e..#',
+    '#....xx..............xx......#',
+    '#............................#',
+    '#~.........~~~~~~~..........~#',
+    '#~~........~~~~~~~.........~~#',
+    '#~~~......................~~~#',
+    '#~~~~.......xx..xx.......~~~~#',
+    '#~~~~~..................~~~~~#',
+    '#~~~~~~......PPP.......~~~~~~#',
+    '#~~~~~~......PPP.......~~~~~~#',
+    '#~~~~~~~..............~~~~~~~#',
+    '#~~~~~~~~............~~~~~~~~#',
+    '##############################',
+    ] },
 ];
 const W = 30, TS = 40, R = 15;
 let H = 66, level = 0, LV = LEVELS[0];
+let elev = [], hasElev = false;   // Höhenebenen: begehbare Plattformen (18 bzw. 36 hoch) mit Rampen
+const RISE = 18, RAMP = 16;
 let GATES = [], baseGrid = [], enemyPts = [], turretPts = [], startPts = [], bossPt = { x: 0, y: 0 };
 let SECTOR_START = [];
 const sectorOfRow = ty => GATES.filter(g => g > ty).length;
 // Raster: 0 frei, 1 Wand, 2 Container, 4 Tor, 5 offenes Tor, 6 Schacht
+const tileElev = (tx, ty) => (elev[ty] && elev[ty][tx]) || 0;
+function elevAt(x, y) {
+  if (!hasElev) return 0;
+  const tx = Math.floor(x / TS), ty = Math.floor(y / TS), e0 = tileElev(tx, ty), fx = x - tx * TS, fy = y - ty * TS;
+  let h = e0;
+  const chk = (nx, ny, d) => { const r = tileElev(nx, ny); if (r > e0 && d < RAMP) h = Math.max(h, e0 + (r - e0) * (1 - d / RAMP)); };
+  chk(tx - 1, ty, fx); chk(tx + 1, ty, TS - fx); chk(tx, ty - 1, fy); chk(tx, ty + 1, TS - fy);
+  return h;
+}
 function parseLevel(i) {
   level = i; LV = LEVELS[i];
   const rows = LV.map.map(r => (r + '.'.repeat(W)).slice(0, W));
@@ -257,6 +419,10 @@ function parseLevel(i) {
   }
   const sx = startPts.reduce((a, p) => a + p.x, 0) / startPts.length, sy = startPts.reduce((a, p) => a + p.y, 0) / startPts.length;
   SECTOR_START = [{ x: sx, y: sy }, ...GATES.map(g => ({ x: 15 * TS, y: (g - 1.5) * TS }))];
+  elev = baseGrid.map(r => r.map(() => 0));
+  for (const [x0, y0, w, h, l] of LV.rise || []) for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++)
+    if (baseGrid[y] && (baseGrid[y][x] === 0 || baseGrid[y][x] === 2)) elev[y][x] = Math.max(elev[y][x], l * RISE);
+  hasElev = elev.some(r => r.some(v => v > 0));
 }
 parseLevel(0);
 let grid = baseGrid.map(r => r.slice()), gridVer = 0;
@@ -395,7 +561,11 @@ const POWERS = {
   dmg:    { name: 'Schaden +35 %', col: '#ff3b6b', dur: 10 },
   speed:  { name: 'Tempo +30 %',   col: '#00e5ff', dur: 10 },
   shield: { name: 'Schild',        col: '#ffe14d', dur: 12, amount: 1800 },
+  rapid:  { name: 'Feuerrate +40 %', col: '#ff8a2a', dur: 10 },
+  heal:   { name: 'Reparatur +35 %', col: '#3cff7a', dur: 0 },
 };
+// Punkte pro Abschuss
+const SCORE = { drone: 60, sprengling: 70, guard: 110, schuetze: 150, brute: 220, turret: 180, cannon: 240, boss: 5000 };
 const POWER_IDS = Object.keys(POWERS);
 // ---------- Upgrades (dauerhaft für den ganzen Einsatz, sichtbar an Figur und Waffe) ----------
 const UPGRADES = {
@@ -448,14 +618,14 @@ function makeHero(cls, name, isPlayer) {
   return { team: 'A', kind: 'hero', name, cls, c, isPlayer, r: R, x: 0, y: 0, a: -Math.PI / 2, hp: c.hp, max: c.hp, alive: true, downed: false, reviveP: 0,
     ammo: MAX_AMMO, ammoP: 0, heat: 0, over: false, cd: 0, sup: 0, lastCombat: -9, faceT: 0, burst: null, dash: null, roll: null, rollCd: 0, cloak: 0, autoT: 0,
     vx: 0, vy: 0, ws: [c.weapon, null], wi: 0, kick: 0, pickP: 0,
-    kills: 0, downs: 0, dealt: 0, revives: 0, flashT: 0, prot: 0, buffs: { dmg: 0, speed: 0 }, shield: 0, shieldT: 0, sgT: 0, droneT: 0,
+    kills: 0, downs: 0, dealt: 0, revives: 0, flashT: 0, prot: 0, buffs: { dmg: 0, speed: 0, rapid: 0 }, shield: 0, shieldT: 0, sgT: 0, droneT: 0,
     up: Object.fromEntries(UPGRADE_IDS.map(k => [k, 0])),
     bot: isPlayer ? null : { path: [], repath: 0, see: null, react: 0, strafe: 1, strafeT: 0, cover: null, slot: 0, dodgeT: 0 } };
 }
-function makeEnemy(kind, x, y) {
-  const e = kind === 'boss' ? Object.assign({ hp: 30000 }, LV.boss) : ENEMIES[kind], hp = Math.round(e.hp * DIFF[diff].hp * (kind === 'boss' ? 1 : 1 + level * .12));
-  return { team: 'B', kind, e, name: e.name, r: e.r, x, y, a: Math.PI / 2, hp, max: hp, alive: true, vx: 0, vy: 0,
-    cd: rnd(.6, 1.6), flashT: 0, prot: .7, buffs: { dmg: 0, speed: 0 }, shield: 0, shieldT: 0, lastCombat: -9, faceT: 0,
+function makeEnemy(kind, x, y, elite) {
+  const e = kind === 'boss' ? Object.assign({ hp: 30000 }, LV.boss) : ENEMIES[kind], hp = Math.round(e.hp * DIFF[diff].hp * (kind === 'boss' ? 1 : 1 + level * .12) * (elite ? 2.2 : 1));
+  return { team: 'B', kind, e, name: elite ? 'Elite-' + e.name : e.name, elite: !!elite, r: elite ? Math.round(e.r * 1.2) : e.r, x, y, a: Math.PI / 2, hp, max: hp, alive: true, vx: 0, vy: 0,
+    cd: rnd(.6, 1.6), flashT: 0, prot: .7, buffs: { dmg: 0, speed: 0, rapid: 0 }, shield: 0, shieldT: 0, lastCombat: -9, faceT: 0,
     ai: { path: [], repath: rnd(0, .5), strafe: Math.random() < .5 ? 1 : -1, strafeT: 0, burst: 0, burstT: 0, ang: 0, fuse: 0,
       charge: null, windup: 0, chargeCd: rnd(2, 4), stun: 0, ringT: 2, aimT: 1, spinT: 6, spin: 0, spinA: 0, summonT: 9, shellT: 3, phase: 1 } };
 }
@@ -473,7 +643,7 @@ function newMission(lv = 0, from = 0) {
   const skipped = lv * 3 + from;
   const got = [];
   for (const h of units) for (let i = 0; i < skipped; i++) { const id = randomUpgrades(h, 1)[0]; if (id) { applyUpgrade(h, id); if (h.isPlayer) got.push(UPGRADES[id].name); } }
-  missionStart = now;
+  missionStart = now; score = 0; streak = 0;
   loadLevel(lv);
   startSector(from);
   if (got.length) setTimeout(() => showMsg('Startausrüstung: ' + got.join(', '), 3, 'A'), 2000);
@@ -481,7 +651,7 @@ function newMission(lv = 0, from = 0) {
 let introT = 0;
 function showIntro() {
   const el = $('intro'); if (!el) return;
-  $('introImg').src = `img/m${level + 1}.jpg?v=1`;
+  $('introImg').src = `img/m${level + 1}.jpg?v=2`;
   $('introK').textContent = `Einsatz ${level + 1} von ${LEVELS.length}`;
   $('introN').textContent = LV.name;
   $('introB').textContent = `Endboss: ${LV.boss.name}`;
@@ -500,12 +670,12 @@ function startSector(s) {
   shots = []; lobs = []; zones = []; fx = []; parts = []; nums = []; decals = []; powerups = []; beams = []; drops = [];
   grid = baseGrid.map(r => r.slice()); gridVer++;
   for (let i = 0; i < s; i++) openGate(i, true);
-  if (s === 0) showIntro();
-  setTrack(s === 2 ? 'boss' : 'main');
+  if (s === 0) { showIntro(); lvStats = { t0: now, downs: 0 }; }
+  setTrack(s === 2 ? 'boss' : 'lv' + level);
   const st = SECTOR_START[s];
   units.forEach((u, i) => {
     Object.assign(u, { x: st.x + (i - 1) * 44, y: st.y + (i === 1 ? 0 : 20) - (i === 0 ? 20 : 0), a: -Math.PI / 2, hp: u.max, alive: true, downed: false, reviveP: 0,
-      ammo: maxAmmo(u), ammoP: 0, heat: 0, over: false, cd: 0, burst: null, dash: null, roll: null, cloak: 0, vx: 0, vy: 0, flashT: 0, prot: 0, buffs: { dmg: 0, speed: 0 }, shield: 0, shieldT: 0, lastCombat: -9 });
+      ammo: maxAmmo(u), ammoP: 0, heat: 0, over: false, cd: 0, burst: null, dash: null, roll: null, cloak: 0, vx: 0, vy: 0, flashT: 0, prot: 0, buffs: { dmg: 0, speed: 0, rapid: 0 }, shield: 0, shieldT: 0, lastCombat: -9 });
     if (u.bot) Object.assign(u.bot, { path: [], repath: 0, see: null, cover: null });
   });
   // zwei Waffen liegen am Sektoranfang bereit
@@ -534,10 +704,10 @@ function waveList(s, i) {
   while (base.length < n) base.push(pick(['drone', 'guard', 'sprengling']));
   return base.slice(0, n);
 }
-function spawnEnemy(kind, x, y) {
-  const e = makeEnemy(kind, x, y);
+function spawnEnemy(kind, x, y, elite) {
+  const e = makeEnemy(kind, x, y, elite);
   units.push(e);
-  fx.push({ x, y, r: e.r * 3, t: .5, T: .5, col: '255,43,214', ring: true });
+  fx.push({ x, y, r: e.r * 3, t: .5, T: .5, col: elite ? '255,210,74' : '255,43,214', ring: true });
   burst(x, y - 10, 14, '#ff2bd6', 220, 3, .5);
   return e;
 }
@@ -547,7 +717,10 @@ function spawnWave() {
   const near = p => hs.length ? Math.min(...hs.map(h => dist(h, p))) : 0;
   pts.sort((a, b) => near(b) - near(a));   // weit weg vom Team zuerst
   const use = Math.max(1, Math.min(pts.length, 4));
-  list.forEach((k, i) => { const p = pts[i % use]; spawnEnemy(k, p.x + rnd(-14, 14), p.y + rnd(-14, 14)); });
+  const eliteP = .06 + .025 * level + .03 * diff;
+  let elites = 0;
+  list.forEach((k, i) => { const p = pts[i % use], el = k !== 'sprengling' && Math.random() < eliteP; elites += el; spawnEnemy(k, p.x + rnd(-14, 14), p.y + rnd(-14, 14), el); });
+  if (elites) setTimeout(() => showMsg(elites > 1 ? `${elites} Elite-Gegner!` : 'Elite-Gegner!', 1.4, 'B'), 900);
   waveIdx++;
   showMsg(`Welle ${waveIdx}/${LV.waves[sector].length}`, 1.4, 'B');
 }
@@ -709,7 +882,7 @@ function splashAt(x, y, s) {
   addShake(9, x, y);
   gunSound('boom', { x, y });
 }
-const rateMul = u => 1 + .18 * (u.up ? u.up.rate : 0);
+const rateMul = u => (1 + .18 * (u.up ? u.up.rate : 0)) * (u.buffs && u.buffs.rapid > 0 ? 1.4 : 1);
 function attack(u, ang) {
   if ((phase !== 'live' && phase !== 'won') || !u.alive || u.cd > 0 || u.dash || u.roll) return false;
   const k = wpn(u);
@@ -788,7 +961,7 @@ function useSuper(u, ang, d) {
   } else if (s.type === 'sentry') {
     const p = freeSpot(u.x + dx * 60, u.y + dy * 60) || { x: u.x, y: u.y };
     const t = { team: 'A', kind: 'sentry', e: ENEMIES.sentry, owner: u, name: 'Geschütz', r: 16, x: p.x, y: p.y, a: ang, hp: 2500 + 400 * level, max: 2500 + 400 * level, alive: true, vx: 0, vy: 0,
-      cd: .3, life: s.dur, flashT: 0, prot: .3, buffs: { dmg: 0, speed: 0 }, shield: 0, shieldT: 0, lastCombat: -9, faceT: 0, up: u.up };
+      cd: .3, life: s.dur, flashT: 0, prot: .3, buffs: { dmg: 0, speed: 0, rapid: 0 }, shield: 0, shieldT: 0, lastCombat: -9, faceT: 0, up: u.up };
     units.push(t);
     fx.push({ x: p.x, y: p.y, r: 60, t: .5, T: .5, col: '255,122,26', ring: true });
     burst(p.x, p.y - 10, 16, '#ff7a1a', 220, 4, .6);
@@ -803,8 +976,11 @@ function damage(o, dmg, by, dx, dy, quiet) {
   const src = by && by.kind === 'sentry' ? by.owner : by;
   if (by && by.team === 'B') dmg *= DIFF[diff].dmg;
   if (by && by.buffs && by.buffs.dmg > 0) dmg *= 1.35;
+  if (by && by.elite) dmg *= 1.3;
   if (src && src.up) dmg *= 1 + .2 * src.up.dmg;
   if (src && src.cloak > 0) dmg *= 1.6;
+  if (src && hasElev && elevAt(src.x, src.y) > elevAt(o.x, o.y) + 8) dmg *= 1.15;   // Anhöhe
+  if (by && by.elite) dmg *= 1.3;
   dmg = Math.round(dmg);
   let taken = dmg;
   if (o.shield > 0) { const a = Math.min(o.shield, taken); o.shield -= a; taken -= a; }
@@ -828,13 +1004,15 @@ function kill(o, by) {
   addShake(o.kind === 'boss' ? 18 : 6, o.x, o.y);
   sound(7, o);
   if (by && by !== o && o.kind !== 'sentry') { if (by.kills != null) by.kills++; feed.push({ t: now, by: by.name, bt: by.team, o: o.name, ot: o.team }); }
+  if (o.team === 'B' && o.kind !== 'sentry') scoreKill(o, by);
   if (o.kind === 'sentry') return;
   if (o.team === 'A') {
-    o.downed = true; o.reviveP = 0; o.downs++;
+    o.downed = true; o.reviveP = 0; o.downs++; if (o.isPlayer) { lvStats.downs++; streak = 0; }
     if (o.isPlayer) showMsg('Du bist ausgeschaltet! Dein Team kann dich wiederbeleben.', 2.4, 'B');
   } else {
     decals.push({ x: o.x, y: o.y, r: o.r, t: now });
-    if (o.kind !== 'turret' && o.kind !== 'cannon' && o.kind !== 'boss' && Math.random() < .2) powerups.push({ x: o.x, y: o.y, type: pick(POWER_IDS) });
+    if (o.elite) { powerups.push({ x: o.x - 12, y: o.y, type: pick(POWER_IDS) }); powerups.push({ x: o.x + 12, y: o.y, type: pick(['heal', 'dmg', 'rapid']) }); }
+    else if (o.kind !== 'turret' && o.kind !== 'cannon' && o.kind !== 'boss' && Math.random() < .2) powerups.push({ x: o.x, y: o.y, type: pick(POWER_IDS) });
     else if (drops.length < 5 && (o.kind === 'brute' || o.kind === 'schuetze' ? Math.random() < .45 : o.kind === 'guard' && Math.random() < .12)) drops.push({ x: o.x, y: o.y, id: pick(WEAPON_IDS), t0: now });
     if (o.kind === 'boss') {
       slowT = 1.2;
@@ -843,7 +1021,10 @@ function kill(o, by) {
       for (const h of heroes()) if (h.downed) revive(h, .6);
       phase = 'won'; phaseT = 1e9;
       try { const done = JSON.parse(localStorage.getItem('grenzposten-done') || '[]'); if (!done.includes(level)) { done.push(level); localStorage.setItem('grenzposten-done', JSON.stringify(done)); } } catch {}
-      showMsg(`${o.name} zerstört!`, 3, 'A');
+      const stars = levelStars(), bonus = stars * 1000 * (1 + diff);
+      addScore(bonus);
+      try { const best = JSON.parse(localStorage.getItem('grenzposten-best') || '{}'), b = best[level] || { s: 0, st: 0 }; best[level] = { s: Math.max(b.s, score), st: Math.max(b.st, stars) }; localStorage.setItem('grenzposten-best', JSON.stringify(best)); } catch {}
+      showMsg(`${o.name} zerstört! ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} +${bonus}`, 3.4, 'A');
       if (level < LEVELS.length - 1) {
         queueUpgrade(() => { showMsg(`Weiter zum nächsten Einsatz: ${LEVELS[level + 1].name}`, 2.2, 'A'); setTimeout(() => { if (phase === 'won') { loadLevel(level + 1); startSector(0); } }, 2200); });
       } else setTimeout(() => { if (phase === 'won') missionOver(true); }, 3200);
@@ -859,12 +1040,40 @@ function revive(h, frac = .4) {
   if (h.isPlayer) showMsg('Wiederbelebt!', 1.2, 'A');
 }
 function heal(o, amt) { if (o.alive && o.hp < o.max) o.hp = Math.min(o.max, o.hp + amt); }
+// ---------- Punkte und Abschussserien ----------
+let score = 0, streak = 0, streakT = 0, lvStats = { t0: 0, downs: 0 };
+const STREAK = ['', '', 'Doppelabschuss!', 'Dreifach!', 'Vierfach!', 'Serie ×5!'];
+function addScore(n, x, y) {
+  score += n;
+  if (x != null) nums.push({ x, y, h: 70, txt: '+' + n, t: .9, col: '#ffd24a' });
+}
+function scoreKill(o, by) {
+  const own = by && (by.isPlayer || by.owner === player);
+  let pts = Math.round((SCORE[o.kind] || 80) * (o.elite ? 2.5 : 1) * (1 + .25 * diff));
+  if (!own) { score += Math.round(pts * .3); return; }   // Abschüsse der Bots zählen anteilig
+  streak = now - streakT < 3 ? streak + 1 : 1; streakT = now;
+  if (streak >= 2) pts = Math.round(pts * (1 + .25 * (streak - 1)));
+  addScore(pts, o.x, o.y);
+  if (streak >= 2) {
+    const el = $('streak');
+    if (el) { el.textContent = STREAK[Math.min(streak, 5)].replace('×5', '×' + streak); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
+    player.sup = Math.min(1, player.sup + .12);   // Serien laden den Super auf
+    if (streak >= 3) { player.buffs.dmg = Math.max(player.buffs.dmg, 3); }
+    sound(0, player);
+  }
+}
+function levelStars() {
+  // ★ geschafft · ★ nie ausgeschaltet · ★ unter der Zielzeit
+  const t = now - lvStats.t0, par = 300 + 60 * level;
+  return 1 + (lvStats.downs === 0 ? 1 : 0) + (t < par ? 1 : 0);
+}
 function destroyCrates(x, y, r) {
   const x0 = Math.floor((x - r) / TS), x1 = Math.floor((x + r) / TS), y0 = Math.floor((y - r) / TS), y1 = Math.floor((y + r) / TS);
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
     if (tx < 1 || ty < 1 || tx >= W - 1 || ty >= H - 1 || grid[ty][tx] !== 2) continue;
     if (Math.hypot((tx + .5) * TS - x, (ty + .5) * TS - y) > r + TS * .5) continue;
     grid[ty][tx] = 0; gridVer++;
+    if (Math.random() < .22) powerups.push({ x: (tx + .5) * TS, y: (ty + .5) * TS, type: pick(['heal', 'heal', 'rapid', 'speed', 'dmg']) });
     burst((tx + .5) * TS, (ty + .5) * TS, 12, '#ffe14d', 220, 4, .7);
     burst((tx + .5) * TS, (ty + .5) * TS, 8, '#5a4a9a', 180, 7, .8);
     addShake(3, x, y);
@@ -1280,6 +1489,8 @@ addEventListener('keydown', e => {
   if (keys[k]) return;
   keys[k] = true;
   if (!player || phase === 'menu' || phase === 'over') return;
+  if (k === 'i' || (k === 'escape' && paused)) { toggleGear(); return; }
+  if (paused) return;
   if (k === ' ') { e.preventDefault(); playerAuto(); }
   if (k === 'shift' || k === 'f') { e.preventDefault(); const mi = moveInput(); dodge(player, mi.mx, mi.my); }
   if (k === 'q' || k === 'tab' || k === '1' || k === '2') { e.preventDefault(); if (k === '1' ? player.wi !== 0 : k === '2' ? player.wi !== 1 : true) switchWeapon(player); }
@@ -1432,6 +1643,7 @@ function heroTick(u, dt) {
   }
 }
 function update(dt) {
+  if (paused) return;
   if (phase === 'upgrade' || phase === 'upgradeW') { shake *= .9; return; }
   if (slowT > 0) { slowT -= dt; dt *= .35; }
   now += dt;
@@ -1440,7 +1652,7 @@ function update(dt) {
   for (const u of units) {
     if (!u.alive) continue;
     u.faceT -= dt; u.flashT -= dt; u.prot -= dt;
-    u.buffs.dmg -= dt; u.buffs.speed -= dt;
+    u.buffs.dmg -= dt; u.buffs.speed -= dt; u.buffs.rapid -= dt;
     if (u.shieldT > 0) { u.shieldT -= dt; if (u.shieldT <= 0) u.shield = 0; }
     if (u.kind !== 'hero') continue;
     heroTick(u, dt);
@@ -1467,7 +1679,7 @@ function update(dt) {
     }
     for (const pu of powerups) if (!pu.taken && Math.hypot(pu.x - u.x, pu.y - u.y) < R + 16) {
       pu.taken = true; const P = POWERS[pu.type];
-      if (pu.type === 'shield') { u.shield = P.amount; u.shieldT = P.dur; } else u.buffs[pu.type] = P.dur;
+      if (pu.type === 'shield') { u.shield = P.amount; u.shieldT = P.dur; } else if (pu.type === 'heal') { heal(u, u.max * .35); if (u.isPlayer) hurtT = 0; } else u.buffs[pu.type] = P.dur;
       nums.push({ x: u.x, y: u.y, h: 90, txt: P.name, t: 1.2, col: P.col });
       fx.push({ x: u.x, y: u.y, r: 60, t: .4, T: .4, col: '255,255,255', ring: true });
       burst(u.x, u.y - 10, 14, P.col, 200, 4, .6);
@@ -1629,14 +1841,69 @@ function paintGround() {
     const gr = g.createLinearGradient(px, py, px, py + TS);
     gr.addColorStop(0, `rgb(${r * .3},${gg * .3},${b * .3})`); gr.addColorStop(1, `rgb(${r},${gg},${b})`);
     g.fillStyle = gr; g.fillRect(px, py, TS, TS);
+    if (T.style === 'sky') {   // Abgrund: tief unten die Lichter der Stadt
+      g.fillStyle = '#02040a'; g.fillRect(px, py, TS, TS);
+      for (let i = 0; i < 7; i++) { const h = hash2(x * 7 + i, y); g.fillStyle = h > .6 ? 'rgba(255,210,74,.8)' : 'rgba(0,229,255,.7)'; g.fillRect(px + hash2(i, x + y) * TS, py + hash2(y, i + x) * TS, 1.5, 1.5); }
+    }
     g.strokeStyle = `rgba(${T.pitGlow},.35)`; g.lineWidth = 1.5;
-    for (let i = 0; i < 3; i++) { const yy = py + 8 + i * 12 + hash2(x, y + i) * 4; g.beginPath(); g.moveTo(px, yy); g.bezierCurveTo(px + 13, yy - 3, px + 27, yy + 3, px + TS, yy); g.stroke(); }
+    if (T.style !== 'sky') for (let i = 0; i < 3; i++) { const yy = py + 8 + i * 12 + hash2(x, y + i) * 4; g.beginPath(); g.moveTo(px, yy); g.bezierCurveTo(px + 13, yy - 3, px + 27, yy + 3, px + TS, yy); g.stroke(); }
     const edge = (dx, dy) => baseGrid[y + dy] && baseGrid[y + dy][x + dx] !== 6;
     g.fillStyle = `rgba(${T.pitGlow},.8)`;
     if (edge(0, -1)) g.fillRect(px, py, TS, 3);
     if (edge(0, 1)) g.fillRect(px, py + TS - 3, TS, 3);
     if (edge(-1, 0)) g.fillRect(px, py, 3, TS);
     if (edge(1, 0)) g.fillRect(px + TS - 3, py, 3, TS);
+  }
+  // Stil des Einsatzes auf dem Boden
+  const st = T.style, nearPit = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => baseGrid[y + dy] && baseGrid[y + dy][x + dx] === 6);
+  const hazard = (px, py, w, h) => { g.save(); g.beginPath(); g.rect(px, py, w, h); g.clip(); g.fillStyle = 'rgba(20,16,8,.9)'; g.fillRect(px, py, w, h); g.fillStyle = 'rgba(255,200,40,.75)'; for (let k = -h; k < w + h; k += 12) { g.beginPath(); g.moveTo(px + k, py); g.lineTo(px + k + 6, py); g.lineTo(px + k + 6 - h, py + h); g.lineTo(px + k - h, py + h); g.fill(); } g.restore(); };
+  if (st === 'harbor' || st === 'sky' || st === 'factory') {   // Warnstreifen an Kanten zu Wasser und Abgrund
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (baseGrid[y][x] !== 6 && baseGrid[y][x] !== 1 && nearPit(x, y)) {
+      const px = x * TS, py = y * TS;
+      if (baseGrid[y - 1][x] === 6) hazard(px, py, TS, 6); if (baseGrid[y + 1][x] === 6) hazard(px, py + TS - 6, TS, 6);
+      if (baseGrid[y][x - 1] === 6) hazard(px, py, 6, TS); if (baseGrid[y][x + 1] === 6) hazard(px + TS - 6, py, 6, TS);
+    }
+  }
+  if (st === 'harbor') {   // Kai-Markierungen
+    g.strokeStyle = 'rgba(255,210,74,.22)'; g.lineWidth = 3; g.setLineDash([22, 14]);
+    for (const xx of [5, 24]) { g.beginPath(); g.moveTo(xx * TS, TS); g.lineTo(xx * TS, (H - 1) * TS); g.stroke(); }
+    g.setLineDash([]);
+  }
+  if (st === 'core') {   // rotes Sechseckgitter
+    g.strokeStyle = `rgba(${T.trace[0]},.09)`; g.lineWidth = 1.5; const R6 = 34, hx = R6 * 1.732;
+    for (let yy = 0, row = 0; yy < H * TS + R6; yy += R6 * 1.5, row++) for (let xx = row % 2 ? hx / 2 : 0; xx < W * TS + hx; xx += hx) {
+      g.beginPath(); for (let k = 0; k <= 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; g[k ? 'lineTo' : 'moveTo'](xx + Math.cos(a) * R6, yy + Math.sin(a) * R6); } g.stroke();
+    }
+  }
+  if (st === 'factory') {   // leuchtende Leiterbahnen mit Knoten
+    g.lineWidth = 3;
+    for (let i = 0; i < 40; i++) {
+      let x = Math.floor(hash2(i, 31) * W) * TS, y = Math.floor(hash2(31, i) * H) * TS;
+      g.strokeStyle = `rgba(${T.trace[i % 2]},.32)`; g.shadowColor = `rgb(${T.trace[i % 2]})`; g.shadowBlur = 8;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 3; k++) { const L = (3 + Math.floor(hash2(k, i + 5) * 5)) * TS * (hash2(i, k + 9) > .5 ? 1 : -1); if (k % 2) y += L; else x += L; g.lineTo(x, y); }
+      g.stroke(); g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
+    }
+    g.shadowBlur = 0;
+  }
+  if (st === 'rain') {   // Pfützen mit Neon-Spiegelungen
+    for (let i = 0; i < 70; i++) {
+      const x = TS + hash2(i, 77) * (W - 2) * TS, y = TS + hash2(77, i) * (H - 2) * TS, tx = Math.floor(x / TS), ty = Math.floor(y / TS);
+      if (baseGrid[ty][tx] === 1 || baseGrid[ty][tx] === 6) continue;
+      const rx = 18 + hash2(i, 3) * 38, ry = rx * (.4 + hash2(3, i) * .3), c = i % 3 ? T.trace[0] : T.trace[1];
+      const gr = g.createRadialGradient(x, y, 0, x, y, rx);
+      gr.addColorStop(0, `rgba(${c},.32)`); gr.addColorStop(.7, `rgba(${c},.12)`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill();
+      g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill();
+      g.strokeStyle = `rgba(${c},.35)`; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, rx * .6, ry * .6, 0, 0, 7); g.stroke();
+    }
+  }
+  if (st === 'sky') {   // Landemarkierungen
+    for (const p of [SECTOR_START[1], SECTOR_START[2]]) if (p) {
+      const cx = p.x, cy = p.y - 40;
+      g.strokeStyle = 'rgba(255,210,74,.45)'; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, 52, 0, 7); g.stroke();
+      g.fillStyle = 'rgba(255,210,74,.45)'; g.fillRect(cx - 18, cy - 22, 7, 44); g.fillRect(cx + 11, cy - 22, 7, 44); g.fillRect(cx - 11, cy - 4, 22, 7);
+    }
   }
   // Startplattform
   const xs = startPts.map(p => p.x), ys = startPts.map(p => p.y);
@@ -1747,7 +2014,7 @@ function pool(make) {
   return {
     begin() { n = 0; },
     next() { if (n >= arr.length) { const o = make(); scene.add(o); arr.push(o); } const o = arr[n++]; o.visible = true; return o; },
-    end() { for (let i = n; i < arr.length; i++) arr[i].visible = false; },
+    end() { for (let i = n; i < arr.length; i++) arr[i].visible = false; if (hasElev) for (let i = 0; i < n; i++) arr[i].position.y += elevAt(arr[i].position.x, arr[i].position.z); },
   };
 }
 const P = {
@@ -1831,7 +2098,8 @@ function buildLevel3D() {
     im.castShadow = true; im.receiveShadow = true;
     addLevel(im);
   });
-  crates = addLevel(new T3.InstancedMesh(new T3.BoxGeometry(TS - 4, CRATE3, TS - 4), [crateMatSide, crateMatSide, crateMatTop, crateMatTop, crateMatSide, crateMatSide], W * H));
+  crateCols = CRATE_PAL[T.style] || null;
+  crates = addLevel(new T3.InstancedMesh(new T3.BoxGeometry(TS - 4, CRATE3, TS - 4), T.style === 'harbor' ? contMats : crateCols ? crateMatsN : [crateMatSide, crateMatSide, crateMatTop, crateMatTop, crateMatSide, crateMatSide], W * H));
   crates.castShadow = true; crates.receiveShadow = true; crates.count = 0;
   // Schächte: schimmernde Oberfläche
   const pits = [];
@@ -1852,7 +2120,280 @@ function buildLevel3D() {
     addLevel(field); addLevel(openGlow);
     gateMeshes.push({ x, y, field, lines, openGlow });
   }
+  buildHeights(); buildScenery();
   gridSeen = -1;
+}
+// ---------- Höhenebenen: Plattformen mit Leuchtkante und Rampen ----------
+const platTop = canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#1a1f36'; g.fillRect(0, 0, w, h); g.fillStyle = '#222a46'; g.fillRect(3, 3, w - 6, h - 6); g.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 4; i++) g.fillRect(8, 10 + i * 12, w - 16, 2); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(28, 28, 8, 8); });
+const platSide = canvasTex(64, 32, (g, w, h) => { g.fillStyle = '#0e1126'; g.fillRect(0, 0, w, h); g.fillStyle = '#151a33'; g.fillRect(2, 4, w - 4, h - 12); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#141029' : '#ffd23d'; g.fillRect(i * 8, h - 6, 8, 4); } });
+const rampTex = canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#161b30'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.09)'; for (let i = 0; i < 8; i++) g.fillRect(0, i * 8 + 2, w, 3); });
+const wedgeGeo = (() => { const sh = new T3.Shape(); sh.moveTo(0, 0); sh.lineTo(RAMP, 0); sh.lineTo(0, 1); sh.lineTo(0, 0); const g = new T3.ExtrudeGeometry(sh, { depth: TS, bevelEnabled: false }); g.translate(0, 0, -TS / 2); return g; })();
+function buildHeights() {
+  if (!hasElev) return;
+  const T = LV.theme, m4 = new T3.Matrix4(), q = new T3.Quaternion(), sc = new T3.Vector3(), ps = new T3.Vector3(), UPV = new T3.Vector3(0, 1, 0);
+  const topM = new T3.MeshStandardMaterial({ map: platTop, roughness: .6, metalness: .5, emissive: T.top, emissiveIntensity: .06 });
+  const sideM = new T3.MeshStandardMaterial({ map: platSide, roughness: .6, metalness: .5 });
+  const mats = [sideM, sideM, topM, topM, sideM, sideM];
+  const byH = {};
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const e = elev[y][x]; if (e > 0) (byH[e] = byH[e] || []).push([x, y]); }
+  for (const e in byH) {
+    const im = new T3.InstancedMesh(box(TS, +e, TS), mats, byH[e].length);
+    byH[e].forEach(([x, y], k) => im.setMatrixAt(k, m4.makeTranslation((x + .5) * TS, e / 2, (y + .5) * TS)));
+    im.receiveShadow = true; im.castShadow = true; addLevel(im);
+  }
+  // Rampen in tiefer liegende begehbare Felder, Leuchtkanten an allen Abbruchkanten
+  const ramps = [], edges = [];
+  const D = [[-1, 0, 0, 0], [1, 0, Math.PI, 1], [0, -1, -Math.PI / 2, 0], [0, 1, Math.PI / 2, 1]];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const e0 = elev[y][x], walk = baseGrid[y][x] === 0;
+    for (const [dx, dy, rot, far] of D) {
+      const e1 = tileElev(x + dx, y + dy);
+      if (e1 <= e0 || !(baseGrid[y + dy] && (baseGrid[y + dy][x + dx] === 0 || baseGrid[y + dy][x + dx] === 2))) continue;
+      const ex = dx ? (x + far) * TS : (x + .5) * TS, ez = dy ? (y + far) * TS : (y + .5) * TS;
+      if (walk) ramps.push([ex, e0, ez, rot, e1 - e0]);
+      edges.push([ex, e1, ez, dx ? 0 : 1]);
+    }
+  }
+  if (ramps.length) {
+    const rm = new T3.MeshStandardMaterial({ map: rampTex, roughness: .55, metalness: .5 });
+    const im = new T3.InstancedMesh(wedgeGeo, rm, ramps.length);
+    ramps.forEach(([x, y, z, rot, h], k) => im.setMatrixAt(k, m4.compose(ps.set(x, y, z), q.setFromAxisAngle(UPV, rot), sc.set(1, h, 1))));
+    im.receiveShadow = true; addLevel(im);
+  }
+  if (edges.length) {
+    const im = new T3.InstancedMesh(box(TS, 1.6, 1.6), neon(T.top), edges.length);
+    edges.forEach(([x, y, z, rz], k) => im.setMatrixAt(k, m4.compose(ps.set(x, y + .4, z), q.setFromAxisAngle(UPV, rz ? 0 : Math.PI / 2), sc.set(1, 1, 1))));
+    addLevel(im);
+  }
+}
+
+// ---------- Kulisse um die Karte, passend zu den Missionsbildern ----------
+let sceneAnim = [];
+const CRATE_PAL = { harbor: [0xd9622b, 0x1f9aa6, 0xc23a8f, 0x2f5fd1, 0xd6a531, 0x8a3fd0, 0x2fae6a], factory: [0x6f8a78, 0x55705e, 0x8a8a60], core: [0x9a3040, 0x6a2a40], rain: [0x7a5ab0, 0x5a4a90, 0xa04a80], sky: [0xdfe6f2, 0xb8c2d8, 0xe0c060] };
+let crateCols = null;
+const _crc = new T3.Color();
+function crateColor(x, y) { const p = crateCols || [0xffffff]; return _crc.setHex(p[Math.floor(hash2(x * 5 + level, y * 7) * p.length)]); }
+const contSide = canvasTex(64, 56, (g, w, h) => { g.fillStyle = '#bfc5cf'; g.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? 'rgba(0,0,0,.22)' : 'rgba(255,255,255,.12)'; g.fillRect(i * 4, 3, 2, h - 6); } g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, w, 3); g.fillRect(0, h - 3, w, 3); g.fillRect(0, 0, 3, h); g.fillRect(w - 3, 0, 3, h); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(8, 8, 14, 4); });
+const contTop = canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#aeb4be'; g.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(4, 4 + i * 8, w - 8, 3); } g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 3; g.strokeRect(1, 1, w - 2, h - 2); });
+const crateSideN = canvasTex(64, 56, (g, w, h) => { g.fillStyle = '#8c93a6'; g.fillRect(0, 0, w, h); g.fillStyle = '#a3aabd'; g.fillRect(4, 4, w - 8, h - 14); g.fillStyle = 'rgba(0,0,0,.4)'; for (let i = 0; i < 4; i++) g.fillRect(10, 10 + i * 7, w - 26, 3); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#141029' : '#ffd23d'; g.fillRect(i * 8, h - 8, 8, 6); } });
+const crateTopN = canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#8a91a4'; g.fillRect(0, 0, w, h); g.fillStyle = '#9ca3b6'; g.fillRect(5, 5, w - 10, h - 10); g.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 5; i++) g.fillRect(12, 14 + i * 8, w - 24, 3); });
+const contMats = (() => { const s = new T3.MeshStandardMaterial({ map: contSide, roughness: .6, metalness: .45 }), t = new T3.MeshStandardMaterial({ map: contTop, roughness: .6, metalness: .45 }); return [s, s, t, t, s, s]; })();
+const crateMatsN = (() => { const s = new T3.MeshStandardMaterial({ map: crateSideN, emissiveMap: crateGlow, emissive: 0xffffff, emissiveIntensity: 1.4, roughness: .55, metalness: .4 }), t = new T3.MeshStandardMaterial({ map: crateTopN, roughness: .55, metalness: .4 }); return [s, s, t, t, s, s]; })();
+const STYLE_LIGHT = {
+  harbor:  { hemi: [0x9aa8ff, 0x2a1640], sun: 0xd6e2ff, fog: [1300, 3000] },
+  factory: { hemi: [0x9affd0, 0x0a2a18], sun: 0xd0ffe4, fog: [1200, 2800] },
+  core:    { hemi: [0xffa0b4, 0x40101a], sun: 0xffd0d8, fog: [1200, 2800] },
+  rain:    { hemi: [0xb8a0ff, 0x24103a], sun: 0xc8c0ff, fog: [1000, 2600] },
+  sky:     { hemi: [0xb0dcff, 0x10203a], sun: 0xffffff, fog: [1800, 5200] },
+};
+const texCache = {};
+const cachedTex = (k, w, h, paint, rep) => { if (!texCache[k]) { const t = canvasTex(w, h, paint); if (rep) t.wrapS = t.wrapT = T3.RepeatWrapping; texCache[k] = t; } return texCache[k]; };
+function winTex(cols, seed) {
+  return cachedTex('win' + cols.join() + seed, 64, 128, (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+    for (let y = 6; y < h - 4; y += 8) for (let x = 4; x < w - 4; x += 8) { const r = hash2(x + seed * 17, y * 1.7 + seed); if (r < .4) { g.globalAlpha = .3 + r * 1.7; g.fillStyle = cols[Math.floor(hash2(y + seed, x) * cols.length)]; g.fillRect(x, y, 4, 5); } }
+    g.globalAlpha = 1;
+  }, true);
+}
+const roofTex = canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#0c0f1c'; g.fillRect(0, 0, w, h); g.fillStyle = '#141a2e'; g.fillRect(5, 5, w - 10, h - 10); g.fillStyle = '#080a14'; g.fillRect(12, 14, 14, 10); g.fillRect(36, 34, 16, 12); g.fillStyle = 'rgba(255,60,90,.9)'; g.fillRect(50, 8, 3, 3); });
+// Hochhäuser: drei Höhenklassen, je eine instanzierte Form (wenige Zeichenaufrufe)
+function towers(sc, list, cols) {
+  const m4 = new T3.Matrix4(), classes = [180, 320, 520];
+  classes.forEach((h, ci) => {
+    const items = list.filter(t => t.c === ci); if (!items.length) return;
+    const t = winTex(cols, ci).clone(); t.needsUpdate = true; t.repeat.set(2, Math.round(h / 70));
+    const side = new T3.MeshStandardMaterial({ color: 0x0b0e1c, roughness: .6, metalness: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 1.25 });
+    const roof = new T3.MeshStandardMaterial({ map: roofTex, roughness: .8, metalness: .3 });
+    const im = new T3.InstancedMesh(box(90, h, 90), [side, side, roof, roof, side, side], items.length);
+    const rim = new T3.InstancedMesh(box(94, 3, 94), neon(cols[ci % cols.length]), items.length);
+    items.forEach((it, k) => {
+      im.setMatrixAt(k, m4.compose(new T3.Vector3(it.x, (it.y0 || 0) + h / 2, it.z), new T3.Quaternion(), new T3.Vector3(it.s, 1, it.s)));
+      rim.setMatrixAt(k, m4.compose(new T3.Vector3(it.x, (it.y0 || 0) + h, it.z), new T3.Quaternion(), new T3.Vector3(it.s, 1, it.s)));
+    });
+    sc.add(im, rim);
+  });
+}
+function cityRing(inner, outer, step, density, y0 = 0, minC = 0) {
+  const list = [], MW = W * TS, MH = H * TS;
+  for (let z = -outer; z < MH + outer; z += step) for (let x = -outer; x < MW + outer; x += step) {
+    if (!(x < -inner || x > MW + inner || z < -inner || z > MH + inner)) continue;
+    if (z > MH - 200) continue;   // Kameraseite (Süden) frei lassen: sonst ragen Türme ins Bild
+    const r = hash2(x * .013 + level * 3, z * .017);
+    if (r > density) continue;
+    const far = Math.max(-x - inner, x - MW - inner, -z - inner, z - MH - inner) / Math.max(1, outer - inner);
+    list.push({ x: x + (hash2(z, x) - .5) * step * .3, z: z + (hash2(x, z) - .5) * step * .3, s: .8 + hash2(x + 1, z) * .5, y0, c: Math.min(2, minC + Math.floor(hash2(x, z + 3) * 2 + far * 1.5)) });
+  }
+  return list;
+}
+function neonSign(sc, x, y, z, w, h, col, flick) {
+  const m = new T3.Mesh(geo(`pl${w},${h}`, () => new T3.PlaneGeometry(w, h)), new T3.MeshBasicMaterial({ color: col, toneMapped: false, side: T3.DoubleSide }));
+  m.position.set(x, y, z); sc.add(m);
+  if (flick) { const ph = hash2(x, z) * 9; sceneAnim.push(() => { m.visible = Math.sin(now * 13 + ph) > -.85 || Math.sin(now * 51 + ph) > 0; }); }
+  return m;
+}
+const rippleTex = () => cachedTex('ripple', 128, 128, (g, w, h) => {
+  g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 46; i++) { const y = hash2(i, 1) * h, x = hash2(1, i) * w, L = 10 + hash2(i, i) * 34; g.strokeStyle = i % 3 ? 'rgba(80,190,255,.75)' : 'rgba(255,80,220,.7)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + L / 2, y - 2, x + L, y); g.stroke(); if (x + L > w) { g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x - w + L / 2, y - 2, x - w + L, y); g.stroke(); } }
+}, true);
+function bigPlane(sc, w, h, y, mat) { const m = new T3.Mesh(new T3.PlaneGeometry(w, h), mat); m.rotation.x = -Math.PI / 2; m.position.set(W * TS / 2, y, H * TS / 2); sc.add(m); return m; }
+function blinkLight(sc, x, y, z, col, size, speed = 2) { const s = glowSprite(col, size); s.position.set(x, y, z); sc.add(s); const ph = hash2(x, z) * 6; sceneAnim.push(() => { s.material.opacity = Math.sin(now * speed + ph) > .2 ? 1 : .15; }); return s; }
+function flyers(sc, n, y, R, cols, speed) {
+  for (let i = 0; i < n; i++) {
+    const s = glowSprite(cols[i % cols.length], 26), t = glowSprite(0xffffff, 8); sc.add(s, t);
+    const cx = W * TS / 2 + (hash2(i, 5) - .5) * 1400, cz = H * TS / 2 + (hash2(5, i) - .5) * 2600, r = R * (.5 + hash2(i, i)), ph = i * 2.1, h = y + hash2(i, 9) * 160;
+    sceneAnim.push(() => { const a = now * speed * (.6 + hash2(i, 3)) + ph; s.position.set(cx + Math.cos(a) * r, h, cz + Math.sin(a) * r * 1.6); t.position.copy(s.position); });
+  }
+}
+function particles(sc, n, col, size, box3, vy, follow) {
+  const pos = new Float32Array(n * 3), base = [];
+  for (let i = 0; i < n; i++) base.push([hash2(i, 1) * box3[0] - box3[0] / 2, hash2(1, i) * box3[1], hash2(i, 7) * box3[2] - box3[2] / 2]);
+  const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3));
+  const pts = new T3.Points(g, new T3.PointsMaterial({ color: col, size, transparent: true, opacity: .8, depthWrite: false, blending: T3.AdditiveBlending, toneMapped: false, map: glowTex }));
+  pts.frustumCulled = false; sc.add(pts);
+  sceneAnim.push(() => {
+    const cx = follow ? cam.x : W * TS / 2, cz = follow ? cam.y : H * TS / 2;
+    for (let i = 0; i < n; i++) { const b = base[i]; let y = (b[1] + now * vy) % box3[1]; if (y < 0) y += box3[1]; pos[i * 3] = cx + b[0] + Math.sin(now + i) * 6; pos[i * 3 + 1] = y + (box3[3] || 0); pos[i * 3 + 2] = cz + b[2]; }
+    g.attributes.position.needsUpdate = true;
+  });
+}
+function rain(sc) {
+  const N = 700, pos = new Float32Array(N * 6), base = [];
+  for (let i = 0; i < N; i++) base.push([hash2(i, 2) * 1600 - 800, hash2(3, i) * 700, hash2(i, 9) * 1500 - 900]);
+  const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3));
+  const ln = new T3.LineSegments(g, new T3.LineBasicMaterial({ color: 0xb8c4ff, transparent: true, opacity: .35, depthWrite: false, toneMapped: false }));
+  ln.frustumCulled = false; sc.add(ln);
+  sceneAnim.push(() => {
+    for (let i = 0; i < N; i++) {
+      const b = base[i]; let y = (b[1] - now * 1300) % 700; if (y < 0) y += 700;
+      const x = cam.x + b[0], z = cam.y + b[2];
+      pos.set([x, y, z, x - 4, y + 30, z - 3], i * 6);
+    }
+    g.attributes.position.needsUpdate = true;
+  });
+}
+function crane(sc, x, z, dir, col) {
+  const steel = std(0x2a3150, { metalness: .8, roughness: .35 }), g = new T3.Group(); g.position.set(x, 0, z); sc.add(g);
+  for (const dz of [-55, 55]) for (const dx of [-30, 30]) part(box(10, 300, 10), steel, dx, 150, dz, g, false);
+  part(box(520, 18, 18), steel, dir * 170, 300, -55, g, false); part(box(520, 18, 18), steel, dir * 170, 300, 55, g, false);
+  part(box(70, 40, 130), std(0x3a2a60), 0, 280, 0, g, false);
+  part(box(520, 3, 3), neon(col), dir * 170, 311, -55, g, false); part(box(520, 3, 3), neon(col), dir * 170, 311, 55, g, false);
+  part(box(4, 160, 4), std(0x111522), dir * 300, 220, 0, g, false);
+  const sp = part(box(60, 30, 70), std(0xd9622b), dir * 300, 140, 0, g, false);
+  blinkLight(sc, x + dir * 430, 320, z, 0xff2b55, 34, 3); blinkLight(sc, x, 330, z, 0xff2b55, 28, 2.4);
+  const ph = hash2(x, z) * 6; sceneAnim.push(() => { sp.position.y = 120 + Math.sin(now * .5 + ph) * 60; });
+}
+function buildScenery() {
+  const T = LV.theme, st = T.style, MW = W * TS, MH = H * TS, sc = new T3.Group();
+  sceneAnim = []; addLevel(sc);
+  const L = STYLE_LIGHT[st] || STYLE_LIGHT.harbor;
+  hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); sun.color.set(L.sun); scene.fog.near = L.fog[0]; scene.fog.far = L.fog[1];
+  pitMat.map = null; pitMat.opacity = .2;
+  if (st === 'sky') pitMat.opacity = .03;
+  if (st === 'harbor' || st === 'rain') { const t = rippleTex(); pitMat.map = t; pitMat.opacity = .55; pitMat.needsUpdate = true; t.repeat.set(1, 1); sceneAnim.push(dt => { t.offset.x = (now * .03) % 1; t.offset.y = (now * .012) % 1; }); }
+  if (st === 'harbor') {
+    const wt = rippleTex().clone(); wt.needsUpdate = true; wt.repeat.set(30, 40);
+    const water = new T3.MeshStandardMaterial({ color: 0x040a1c, roughness: .18, metalness: .9, emissive: 0xffffff, emissiveMap: wt, emissiveIntensity: .55 });
+    bigPlane(sc, 7000, 9000, -14, water);
+    sceneAnim.push(() => { wt.offset.x = (now * .02) % 1; wt.offset.y = (now * .008) % 1; });
+    // Kaimauer rechts mit Containerstapeln, links Schiffe
+    const quay = new T3.Mesh(box(700, 14, MH + 600), std(0x1a1d30, { roughness: .8 })); quay.position.set(MW + 350, -7, MH / 2); sc.add(quay);
+    const stacks = [], m4 = new T3.Matrix4();
+    for (let z = -200; z < MH + 200; z += 46) for (let x = MW + 70; x < MW + 640; x += 84) if (hash2(x * .1, z * .1) > .35) { const hgt = 1 + Math.floor(hash2(z, x) * 4); for (let k = 0; k < hgt; k++) stacks.push([x, 17 + k * 34, z]); }
+    for (let z = 180; z < MH - 100; z += 620) for (let x = -520; x < -240; x += 84) for (let zz = z - 230; zz < z + 230; zz += 46) if (hash2(x, zz) > .3) { const hgt = 1 + Math.floor(hash2(zz, x) * 3); for (let k = 0; k < hgt; k++) stacks.push([x, 12 + 17 + k * 34, zz]); }
+    const ci = new T3.InstancedMesh(box(80, 34, 42), contMats, stacks.length), cc = new T3.Color();
+    stacks.forEach(([x, y, z], k) => { ci.setMatrixAt(k, m4.makeTranslation(x, y, z)); ci.setColorAt(k, cc.setHex(CRATE_PAL.harbor[Math.floor(hash2(x + y, z) * CRATE_PAL.harbor.length)])); });
+    sc.add(ci);
+    for (let z = 180; z < MH - 100; z += 620) { const hull = part(box(340, 30, 560), std(0x10142a, { metalness: .7 }), -380, -2, z, sc, false); part(box(344, 3, 3), neon(0x00e5ff), -380, 14, z - 280, sc, false); part(box(344, 3, 3), neon(0x00e5ff), -380, 14, z + 280, sc, false); part(box(60, 70, 120), std(0x1c2340), -380, 40, z + 300, sc, false); blinkLight(sc, -380, 90, z + 300, 0xff2bd6, 30, 1.5); }
+    for (let z = 260; z < MH; z += 560) crane(sc, MW + 120, z, -1, z % 1120 < 560 ? 0x00e5ff : 0xff2bd6);
+    for (let z = 520; z < MH; z += 900) crane(sc, -140, z, 1, 0xff2bd6);
+    towers(sc, cityRing(900, 1700, 170, .55, 0, 1), ['#00e5ff', '#ff2bd6', '#ffd24a', '#8a5bff']);
+    flyers(sc, 7, 320, 500, [0x00e5ff, 0xff2bd6], .25);
+  } else if (st === 'factory') {
+    const ct = cachedTex('circuit', 256, 256, (g, w, h) => {
+      g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.lineWidth = 2;
+      for (let i = 0; i < 40; i++) { let x = Math.floor(hash2(i, 2) * 16) * 16 + 8, y = Math.floor(hash2(2, i) * 16) * 16 + 8; g.strokeStyle = i % 4 ? 'rgba(60,255,122,.8)' : 'rgba(255,176,32,.8)'; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 3; k++) { const L = (2 + Math.floor(hash2(k, i) * 5)) * 16; if (hash2(i, k) > .5) x = (x + L) % w; else y = (y + L) % h; g.lineTo(x, y); } g.stroke(); g.fillStyle = g.strokeStyle; g.fillRect(x - 3, y - 3, 6, 6); }
+    }, true);
+    const gt = ct.clone(); gt.needsUpdate = true; gt.repeat.set(24, 32);
+    bigPlane(sc, 6000, 8000, -1, new T3.MeshStandardMaterial({ color: 0x07120c, roughness: .7, metalness: .5, emissive: 0xffffff, emissiveMap: gt, emissiveIntensity: .7 }));
+    // Serverschränke mit blinkenden LEDs
+    const led = cachedTex('led', 64, 128, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let y = 4; y < h; y += 6) for (let x = 6; x < w - 4; x += 10) if (hash2(x, y) < .5) { g.fillStyle = hash2(y, x) < .75 ? '#3cff7a' : '#ffb020'; g.fillRect(x, y, 4, 2); } }, true);
+    const rackM = new T3.MeshStandardMaterial({ color: 0x0d1612, roughness: .5, metalness: .6, emissive: 0xffffff, emissiveMap: led, emissiveIntensity: 1.3 });
+    const racks = [], m4 = new T3.Matrix4();
+    for (let z = -300; z < MH + 300; z += 70) for (const x of [-170, -260, -350, MW + 170, MW + 260, MW + 350]) if (hash2(x * .3, z * .3) > .15) racks.push([x, z]);
+    const ri = new T3.InstancedMesh(box(50, 150, 60), rackM, racks.length); racks.forEach(([x, z], k) => ri.setMatrixAt(k, m4.makeTranslation(x, 75, z))); sc.add(ri);
+    sceneAnim.push(() => { led.offset.y = Math.floor(now * 3) * .37 % 1; });
+    // Förderbänder mit wandernden Kisten
+    const belt = cachedTex('belt', 32, 64, (g, w, h) => { g.fillStyle = '#15181c'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2f36'; for (let y = 0; y < h; y += 8) g.fillRect(0, y, w, 3); }, true);
+    for (const bx of [-80, MW + 80]) {
+      const bt = belt.clone(); bt.needsUpdate = true; bt.repeat.set(1, 60);
+      part(box(60, 12, MH + 400), new T3.MeshStandardMaterial({ map: bt, roughness: .6, metalness: .6 }), bx, 6, MH / 2, sc, false);
+      part(box(64, 2, MH + 400), neon(0xffb020), bx, 13, MH / 2, sc, false);
+      const dir = bx < 0 ? 1 : -1;
+      sceneAnim.push(() => { bt.offset.y = (now * .8 * dir) % 1; });
+      for (let i = 0; i < 9; i++) { const c = part(box(34, 26, 34), std(CRATE_PAL.factory[i % 3]), bx, 25, 0, sc, false); const o = i / 9; sceneAnim.push(() => { c.position.z = -200 + (((o + now * .02 * dir) % 1 + 1) % 1) * (MH + 400); }); }
+    }
+    // Abgründe außen und Rohre
+    for (let z = 300; z < MH; z += 700) for (const x of [-520, MW + 520]) { const s = part(box(220, 2, 300), new T3.MeshBasicMaterial({ color: 0x000000 }), x, 0, z, sc, false); part(box(224, 3, 3), neon(0x3cff7a), x, 1, z - 150, sc, false); part(box(224, 3, 3), neon(0x3cff7a), x, 1, z + 150, sc, false); const g = glowSprite(0x3cff7a, 220); g.position.set(x, -30, z); g.material.opacity = .5; sc.add(g); }
+    for (const x of [-430, MW + 430]) { part(cyl(14, 14, MH + 600, 12).clone().rotateX(Math.PI / 2), std(0x2a3a32, { metalness: .8 }), x, 120, MH / 2, sc, false); }
+    towers(sc, cityRing(700, 1500, 180, .5, 0, 1), ['#3cff7a', '#ffb020', '#00e5ff']);
+    particles(sc, 160, 0x3cff7a, 6, [1600, 300, 1600], 40, true);
+  } else if (st === 'core') {
+    const deep = new T3.MeshBasicMaterial({ map: glowTex, color: 0xff1a3c, transparent: true, opacity: .9, blending: T3.AdditiveBlending, depthWrite: false, toneMapped: false });
+    bigPlane(sc, 5000, 7000, -700, deep);
+    // Säulen in den Abgrund, mit leuchtenden Ringen
+    const m4 = new T3.Matrix4(), cols = [], rings = [];
+    for (let z = -400; z < MH + 400; z += 330) for (const x of [-260, -620, MW + 260, MW + 620]) { cols.push([x, z]); for (let y = -600; y < 260; y += 160) rings.push([x, y, z]); }
+    const ci = new T3.InstancedMesh(cyl(34, 34, 1000, 12), std(0x1a0c14, { metalness: .8, roughness: .4 }), cols.length); cols.forEach(([x, z], k) => ci.setMatrixAt(k, m4.makeTranslation(x, -240, z))); sc.add(ci);
+    const ringG = geo('ringC', () => new T3.TorusGeometry(38, 2.5, 6, 24).rotateX(Math.PI / 2));
+    const ri = new T3.InstancedMesh(ringG, neon(0xff2b4d), rings.length); rings.forEach(([x, y, z], k) => ri.setMatrixAt(k, m4.makeTranslation(x, y, z))); sc.add(ri);
+    // Laufstege von der Plattform zu den Säulen
+    for (let z = -70; z < MH; z += 330) for (const [x0, x1] of [[-260, 0], [MW, MW + 260]]) { const w = x1 - x0; part(box(w, 6, 34), std(0x22141c, { metalness: .7 }), x0 + w / 2, -4, z + 70, sc, false); part(box(w, 2, 2), neon(0xff2bd6), x0 + w / 2, 14, z + 54, sc, false); part(box(w, 2, 2), neon(0xff2bd6), x0 + w / 2, 14, z + 86, sc, false); }
+    // Der Reaktor hinter der Boss-Arena
+    const rg = new T3.Group(); rg.position.set(MW / 2, 0, -430); sc.add(rg);
+    const coreM = new T3.MeshBasicMaterial({ color: 0xff1a3c, toneMapped: false });
+    part(cyl(120, 120, 1400, 32), coreM, 0, -400, 0, rg, false);
+    part(cyl(150, 170, 120, 24), std(0x2a1018, { metalness: .9 }), 0, 330, 0, rg, false);
+    part(cyl(150, 170, 120, 24), std(0x2a1018, { metalness: .9 }), 0, -120, 0, rg, false);
+    const halo = glowSprite(0xff2b4d, 900); halo.position.set(0, 200, 0); rg.add(halo);
+    const tori = [0, 1, 2].map(i => { const t = part(geo('rt' + i, () => new T3.TorusGeometry(190 + i * 40, 5, 8, 48)), neon(i === 1 ? 0xff2bd6 : 0xff3b6b), 0, 140 + i * 70, 0, rg, false); return t; });
+    sceneAnim.push(() => { const p = .75 + .25 * Math.sin(now * 2.2); coreM.color.setRGB(p, .1 * p, .24 * p); halo.material.opacity = .55 + .35 * Math.sin(now * 2.2); tori.forEach((t, i) => { t.rotation.x = Math.PI / 2 + Math.sin(now * .7 + i) * .4; t.rotation.y = now * (.4 + i * .2); }); });
+    part(box(MW + 40, 40, MH + 40), std(0x140a10, { metalness: .8 }), MW / 2, -21, MH / 2, sc, false);
+    particles(sc, 220, 0xff5a3c, 7, [1800, 500, 1800, -200], 60, true);
+    towers(sc, cityRing(1100, 1700, 200, .35, -500, 2), ['#ff2b4d', '#ff2bd6']);
+  } else if (st === 'rain') {
+    const street = cachedTex('street', 128, 128, (g, w, h) => { g.fillStyle = '#0b0a14'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd24a'; for (let y = 0; y < h; y += 32) g.fillRect(w / 2 - 2, y, 4, 16); g.fillStyle = 'rgba(166,107,255,.25)'; for (let i = 0; i < 6; i++) g.fillRect(hash2(i, 4) * w, hash2(4, i) * h, 18, 3); }, true);
+    const stt = street.clone(); stt.needsUpdate = true; stt.repeat.set(20, 28);
+    bigPlane(sc, 6000, 8000, -1, new T3.MeshStandardMaterial({ map: stt, roughness: .22, metalness: .85, emissive: 0xffffff, emissiveMap: stt, emissiveIntensity: .25 }));
+    towers(sc, cityRing(90, 1400, 150, .7, 0, 0), ['#a66bff', '#ffd24a', '#ff2bd6', '#00e5ff']);
+    const cols = [0xff2bd6, 0x00e5ff, 0xffd24a, 0xa66bff, 0x3cff7a];
+    for (let z = 0; z < MH; z += 210) for (const x of [-62, MW + 62]) { const c = cols[Math.floor(hash2(z, x) * cols.length)]; neonSign(sc, x, 60 + hash2(x, z) * 160, z + 40, 14, 60 + hash2(z, 2) * 60, c, hash2(z, x) > .7); }
+    for (let x = 100; x < MW; x += 260) neonSign(sc, x, 120, -62, 90, 22, cols[Math.floor(hash2(x, 1) * cols.length)], true);
+    rain(sc);
+    flyers(sc, 10, 260, 600, [0xffd24a, 0xff2b55, 0xffffff], .35);
+  } else if (st === 'sky') {
+    const city = cachedTex('city', 256, 256, (g, w, h) => {
+      g.fillStyle = '#02040a'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 9; i++) { g.fillStyle = 'rgba(255,190,90,.45)'; g.fillRect(0, i * 29, w, 2); g.fillRect(i * 29, 0, 2, h); }
+      for (let i = 0; i < 900; i++) { g.fillStyle = ['#ffd24a', '#00e5ff', '#ff2bd6', '#ffffff'][i % 4]; g.globalAlpha = .3 + hash2(i, 3) * .7; g.fillRect(hash2(i, 1) * w, hash2(1, i) * h, 1.5, 1.5); }
+      g.globalAlpha = 1;
+    }, true);
+    const ctt = city.clone(); ctt.needsUpdate = true; ctt.repeat.set(10, 14);
+    bigPlane(sc, 14000, 18000, -1400, new T3.MeshBasicMaterial({ map: ctt, toneMapped: false }));
+    const cloud = cachedTex('cloud', 256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 26; i++) { const x = hash2(i, 2) * w, y = hash2(2, i) * h, r = 20 + hash2(i, i) * 50, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(170,200,255,.35)'); gr.addColorStop(1, 'rgba(170,200,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } }, true);
+    for (const [y, sp, op] of [[-380, .006, .8], [-800, .003, .6]]) { const ctx2 = cloud.clone(); ctx2.needsUpdate = true; ctx2.repeat.set(4, 6); const cm = bigPlane(sc, 9000, 12000, y, new T3.MeshBasicMaterial({ map: ctx2, transparent: true, opacity: op, depthWrite: false })); sceneAnim.push(() => { ctx2.offset.x = (now * sp) % 1; }); }
+    // Aufzugskabel mit aufsteigenden Lichtpulsen, Stationsring
+    const ex = MW / 2, ez = -520;
+    part(cyl(30, 30, 6000, 16), new T3.MeshBasicMaterial({ color: 0x0a3a5a, toneMapped: false }), ex, 1200, ez, sc, false);
+    part(cyl(8, 8, 6000, 8), neon(0x7defff), ex, 1200, ez, sc, false);
+    const ring = part(geo('skyring', () => new T3.TorusGeometry(330, 14, 10, 64).rotateX(Math.PI / 2)), std(0x2a3550, { metalness: .9 }), ex, -40, ez, sc, false);
+    part(geo('skyring2', () => new T3.TorusGeometry(330, 3, 6, 64).rotateX(Math.PI / 2)), neon(0xffd24a), ex, -26, ez, sc, false);
+    for (let i = 0; i < 8; i++) { const s = glowSprite(0x7defff, 70); sc.add(s); const o = i / 8; sceneAnim.push(() => { s.position.set(ex, -1400 + ((o + now * .05) % 1) * 4200, ez); }); }
+    part(box(80, 10, 420), std(0x1c2438, { metalness: .8 }), ex, -6, -210, sc, false);
+    // Unterseite und Ränder der Plattform
+    part(box(MW + 40, 60, MH + 40), std(0x0c1220, { metalness: .8 }), MW / 2, -32, MH / 2, sc, false);
+    for (const [x, z] of [[0, 0], [MW, 0], [0, MH], [MW, MH], [0, MH / 2], [MW, MH / 2]]) blinkLight(sc, x, 30, z, 0xff2b55, 40, 2);
+    flyers(sc, 6, -200, 900, [0x7defff, 0xffd24a], .15);
+  }
 }
 // Deko aus dem Cyberpunk-Paket auf den Mauerkronen
 function buildProps() {
@@ -1883,8 +2424,8 @@ function syncGrid() {
   if (gridSeen === gridVer || !crates) return;
   gridSeen = gridVer;
   const m4 = new T3.Matrix4(); let n = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (grid[y][x] === 2) crates.setMatrixAt(n++, m4.makeTranslation((x + .5) * TS, CRATE3 / 2, (y + .5) * TS));
-  crates.count = n; crates.instanceMatrix.needsUpdate = true;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (grid[y][x] === 2) { crates.setMatrixAt(n, m4.makeTranslation((x + .5) * TS, CRATE3 / 2 + tileElev(x, y), (y + .5) * TS)); if (crates.instanceColor || crateCols) crates.setColorAt(n, crateColor(x, y)); n++; }
+  crates.count = n; crates.instanceMatrix.needsUpdate = true; if (crates.instanceColor) crates.instanceColor.needsUpdate = true;
 }
 
 // ---------- Figuren ----------
@@ -1963,7 +2504,7 @@ function buildEnemy(u) {
 // Figuren aus dem Cyberpunk Game Kit und den Ultimate Modular Men/Women Packs, Endbosse aus Mech Pack und Cyberpunk Kit,
 // Waffen aus dem Sci-Fi Modular Gun Pack. Geladen wird erst, was ein Einsatz braucht.
 const fileOf = u => u.kind === 'hero' ? u.c.model : u.e.file;
-const heightOf = u => u.kind === 'hero' ? 66 : u.e.h;
+const heightOf = u => u.kind === 'hero' ? 66 : u.e.h * (u.elite ? 1.2 : 1);
 // Waffenmodell in Waffenfarbe, Griff im Ursprung, Lauf zeigt nach +x. lvl: Upgrade-Stufen als Leuchtringe am Lauf
 function makeGun(id, lvl = 0) {
   const k = WEAPONS[id], gm = models[k.model]; if (!gm) return null;
@@ -2088,7 +2629,12 @@ function buildModel(u) {
     if (u.kind === 'drone') v.hover = 22;
     if (u.kind === 'sprengling') v.hover = 18;
     if (u.kind !== 'boss') { const ring = flat('ring', u.team === 'A' ? 0xff7a1a : 0xff2b6b, .35, true); ring.scale.setScalar(u.r + 6); ring.position.y = 1; root.add(ring); }
-    else { v.core = glowSprite(u.e.tint || 0xff2bd6, Hh * .6); v.core.position.set(0, Hh * .62, 0); root.add(v.core); }
+    if (u.elite) {
+      const g = flat('ring', 0xffd24a, .95, true); g.scale.setScalar(u.r + 12); g.position.y = 1.4; root.add(g);
+      const g2 = flat('ring', 0xffd24a, .45, true); g2.scale.setScalar(u.r + 20); g2.position.y = 1.2; root.add(g2); v.eliteRing = g2;
+      for (const m of mats) { m.emissive.set(0xffa020); m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, .55); }
+    }
+    if (u.kind === 'boss') { v.core = glowSprite(u.e.tint || 0xff2bd6, Hh * .6); v.core.position.set(0, Hh * .62, 0); root.add(v.core); }
     v.warn = flat('rect', 0xff2b55, .3, true); v.warn.visible = false; root.add(v.warn);
   }
   return finish(v);
@@ -2255,7 +2801,7 @@ function syncUnit(u, dt) {
   let v = u.vis;
   if (v && !v.model && models[fileOf(u)]) { dropUnit(u); v = null; }   // echtes Modell ist inzwischen geladen
   if (!v) { v = u.vis = buildModel(u) || (u.kind === 'hero' ? buildHero(u) : buildEnemy(u)); scene.add(v.root); visUnits.add(u); }
-  v.root.position.set(u.x, 0, u.y);
+  v.root.position.set(u.x, elevAt(u.x, u.y), u.y);
   v.body.rotation.y = -u.a;
   const cloaked = u.cloak > 0;
   v.root.visible = u.downed || !(u.prot > 0 && !u.roll && Math.sin(now * 30) > 0);
@@ -2333,7 +2879,7 @@ addEventListener('resize', resize); resize();
 const TILT = .98;
 let camZoom = 1, camLead = null;   // etwa 56° von oben
 const _v3 = new T3.Vector3();
-function toScreen(x, h, y) { _v3.set(x, h, y).project(camera); return { x: (_v3.x + 1) / 2 * cw, y: (1 - _v3.y) / 2 * ch, ok: _v3.z < 1 }; }
+function toScreen(x, h, y) { _v3.set(x, h + elevAt(x, y), y).project(camera); return { x: (_v3.x + 1) / 2 * cw, y: (1 - _v3.y) / 2 * ch, ok: _v3.z < 1 }; }
 const ray = new T3.Raycaster(), aimPlane = new T3.Plane(new T3.Vector3(0, 1, 0), -24), _hit = new T3.Vector3();
 function cursorWorld() {
   ray.setFromCamera(new T3.Vector2(mouse.x / cw * 2 - 1, -(mouse.y / ch) * 2 + 1), camera);
@@ -2388,6 +2934,7 @@ function draw(dt) {
   if (v) { playerLight.position.set(v.x, 40, v.y); playerLight.color.set(muzzleT > 0 && v === player ? muzzleCol : v.c.accent); playerLight.intensity = muzzleT > 0 && v === player ? 9 : 2.5; playerLight.visible = true; } else playerLight.visible = false;
 
   syncGrid();
+  for (const f of sceneAnim) f(dt);
   for (const g of gateMeshes) {
     const closed = grid[g.y][g.x] === 4, fl = .55 + .25 * Math.sin(now * 9 + g.x * 1.7);
     g.field.visible = closed; g.field.material.opacity = .22 * fl + .1;
@@ -2458,7 +3005,7 @@ function draw(dt) {
     const r = P.ringA.next(); setCol(r, k.col, .7); r.scale.setScalar(22 + Math.sin(now * 5) * 2); r.position.set(d.x, 1.4, d.y);
     const g = P.glow.next(); g.material.color.set(k.col); g.scale.setScalar(70); g.position.set(d.x, y, d.y);
     if (!d.vis) { d.vis = makeGun(d.id); if (d.vis) { d.vis.scale.setScalar(1.3); scene.add(d.vis); dropVis.add(d); } }
-    if (d.vis) { d.vis.position.set(d.x, y, d.y); d.vis.rotation.y = now * 1.6; }
+    if (d.vis) { d.vis.position.set(d.x, y + elevAt(d.x, d.y), d.y); d.vis.rotation.y = now * 1.6; }
     else { const m = P.gem.next(); m.material.color.set(k.col); m.material.emissive.set(k.col); m.position.set(d.x, y, d.y); m.rotation.y = now * 2; }
     if (player && player.pickP > 0 && Math.hypot(d.x - player.x, d.y - player.y) < R + 18) { const q = P.ringA.next(); setCol(q, 0xffffff, .9); q.scale.setScalar(14 + 16 * player.pickP); q.position.set(d.x, 1.6, d.y); }
   }
@@ -2692,7 +3239,43 @@ function showMsg(t, dur, team) {
   m.textContent = t; m.style.color = team === 'A' ? '#7defff' : team === 'B' ? '#ff6b9a' : '#e6f1ff';
   m.classList.add('on'); clearTimeout(msgTimer); msgTimer = setTimeout(() => m.classList.remove('on'), dur * 1000);
 }
-let hudT = 0, feedKey = '';
+let hudT = 0, feedKey = '', paused = false, buffKey = '';
+// Aktive Power-ups oben unter der Statusleiste: Name und Restzeit
+function buffHud() {
+  const box = $('buffs'); if (!box || !player) return;
+  const items = [];
+  for (const k of ['dmg', 'speed', 'rapid']) if (player.buffs[k] > 0) items.push({ k, n: POWERS[k].name, c: POWERS[k].col, f: player.buffs[k] / POWERS[k].dur });
+  if (player.shield > 0) items.push({ k: 'shield', n: `Schild ${Math.round(player.shield)}`, c: POWERS.shield.col, f: player.shieldT / POWERS.shield.dur });
+  if (player.cloak > 0) items.push({ k: 'cloak', n: 'Getarnt', c: '#b6a4ff', f: Math.min(1, player.cloak / 4) });
+  if (player.alive && hasElev && elevAt(player.x, player.y) > 8) items.push({ k: 'high', n: 'Anhöhe +15 %', c: '#9fe8ff', f: 1 });
+  if (now - streakT < 3 && streak >= 2) items.push({ k: 'streak', n: `Serie ×${streak}`, c: '#ffd24a', f: 1 - (now - streakT) / 3 });
+  const key = items.map(i => i.k).join();
+  if (key !== buffKey) {
+    buffKey = key; box.textContent = '';
+    for (const i of items) { const d = document.createElement('div'); d.style.color = i.c; d.dataset.k = i.k; d.innerHTML = '<b></b><i><u></u></i>'; box.append(d); }
+  }
+  items.forEach((i, n) => { const d = box.children[n]; if (!d) return; d.firstChild.textContent = i.n; d.lastChild.firstChild.style.width = `${Math.max(0, Math.min(1, i.f)) * 100}%`; });
+}
+// Ausrüstungsübersicht (Taste I oder ⚙-Knopf), pausiert das Spiel
+function gearList() {
+  const box = $('gearList'); if (!box || !player) return;
+  const row = (icon, col, name, desc) => `<div class="gi"><i style="color:${col}">${icon}</i><b>${name}</b><span>${desc}</span></div>`;
+  let h = '<h3>Waffen</h3>' + player.ws.filter(Boolean).map((w, i) => row(i === player.wi ? '▶' : '·', '#00e5ff', WEAPONS[w].name, i === player.wi ? 'in der Hand' : 'zweite Waffe')).join('');
+  h += `<h3>Cyborg</h3>${row('◆', player.c.accent, player.c.name, `${Math.round(player.hp)}/${player.max} Leben · Super: ${player.c.sup.name || ''} ${Math.round(player.sup * 100)} %`)}`;
+  const ups = UPGRADE_IDS.filter(k => player.up[k]);
+  h += '<h3>Upgrades (bleiben für den Einsatz)</h3>' + (ups.length ? ups.map(k => { const U = UPGRADES[k]; return row(U.icon, U.col, `${U.name} ${'▮'.repeat(player.up[k])}${'▯'.repeat(U.max - player.up[k])}`, U.desc); }).join('') : '<p>Noch keine. Nach jedem gesicherten Sektor wählst du eins.</p>');
+  const act = [];
+  for (const k of ['dmg', 'speed', 'rapid']) if (player.buffs[k] > 0) act.push(row('●', POWERS[k].col, POWERS[k].name, `noch ${Math.ceil(player.buffs[k])} s`));
+  if (player.shield > 0) act.push(row('●', POWERS.shield.col, 'Schild', `${Math.round(player.shield)} Punkte, noch ${Math.ceil(player.shieldT)} s`));
+  h += '<h3>Aktive Power-ups</h3>' + (act.join('') || '<p>Keine. Power-ups fallen von Gegnern, Elite-Gegnern und zerstörten Kisten.</p>');
+  h += `<h3>Punkte</h3><p>${score.toLocaleString('de-DE')} Punkte · ${player.kills} Abschüsse</p>`;
+  box.innerHTML = h;
+}
+function toggleGear(on = !paused) {
+  if (!player || phase === 'menu' || phase === 'over') return;
+  paused = on; $('gear').classList.toggle('on', on);
+  if (on) { gearList(); for (const k in keys) keys[k] = false; sticks.move = sticks.atk = sticks.sup = null; }
+}
 const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function hud(dt) {
   hudT -= dt; if (hudT > 0) return; hudT = .1;
@@ -2707,11 +3290,14 @@ function hud(dt) {
       d.append(a, ' › ', b); box.append(d);
     }
   }
+  const gb = $('bGear'); if (gb) gb.hidden = !player || phase === 'menu' || phase === 'over';
   if (!player) return;
   $('sec').textContent = `${LV.name} ${sector + 1}/3`;
   const left = foes().length;
   $('foes').textContent = phase === 'start' ? 'Bereit machen' : sectorActive ? (sector === 2 ? 'Endboss' : `Welle ${Math.max(1, waveIdx)}/${LV.waves[sector].length} · ${left} Gegner`) : sector < 2 ? 'Tor offen ↑' : 'Geschafft';
   $('timer').textContent = fmt(now - missionStart);
+  $('score').textContent = score.toLocaleString('de-DE');
+  buffHud();
   const b = $('boss');
   if (boss && boss.alive) { b.classList.add('on'); $('bossN').textContent = boss.name; $('bossB').style.width = `${Math.max(0, boss.hp / boss.max * 100)}%`; }
   else b.classList.remove('on');
@@ -2732,7 +3318,9 @@ $('bStart').addEventListener('click', () => { initAudio(); playMusic(); $('menu'
   }).join('');
   const lv = $('levels');
   let done = []; try { done = JSON.parse(localStorage.getItem('grenzposten-done') || '[]'); } catch {}
-  if (lv) lv.innerHTML = LEVELS.map((L, i) => `<button data-l="${i}" style="background-image:linear-gradient(rgba(4,5,12,.15),rgba(4,5,12,.85)),url(img/m${i + 1}.jpg?v=1)">${i + 1}. ${L.name}${done.includes(i) ? ' ✓' : ''}<small>Boss: ${L.boss.name}</small></button>`).join('');
+  let best = {}; try { best = JSON.parse(localStorage.getItem('grenzposten-best') || '{}'); } catch {}
+  if (lv) lv.innerHTML = LEVELS.map((L, i) => { const b = best[i], st = b ? `<em>${'★'.repeat(b.st)}${'☆'.repeat(3 - b.st)} ${b.s.toLocaleString('de-DE')}</em>` : done.includes(i) ? '<em>✓</em>' : '';
+    return `<button data-l="${i}" style="background-image:linear-gradient(rgba(4,5,12,.15),rgba(4,5,12,.85)),url(img/m${i + 1}.jpg?v=2)">${st}${i + 1}. ${L.name}<small>Boss: ${L.boss.name}</small></button>`; }).join('');
   const mark = () => {
     document.querySelectorAll('#classes [data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === myClass));
     document.querySelectorAll('#diffs [data-d]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === diff));
@@ -2756,7 +3344,7 @@ function missionOver(won) {
   $('overT').textContent = won ? 'Einsatz erfolgreich' : 'Einsatz gescheitert';
   const team = heroes(), score = h => h.kills * 800 + h.dealt + h.revives * 1500;
   const mvp = team.slice().sort((a, b) => score(b) - score(a))[0];
-  $('overP').textContent = (won ? `Alle Einsätze geschafft, der KERN-Koloss ist zerstört. Zeit ${fmt(now - missionStart)} auf ${DIFF[diff].name}. ` : `Euer Team ist in ${LV.name}, Sektor ${sector + 1} gefallen. `)
+  $('overP').textContent = (won ? `Alle Einsätze geschafft, ${LV.boss.name} ist zerstört. Zeit ${fmt(now - missionStart)} auf ${DIFF[diff].name}, ${score.toLocaleString('de-DE')} Punkte. ` : `Euer Team ist in ${LV.name}, Sektor ${sector + 1} gefallen. ${score.toLocaleString('de-DE')} Punkte. `)
     + `Du: ${player.kills} Abschüsse, ${player.dealt} Schaden, ${player.revives}× wiederbelebt, ${player.downs}× ausgeschaltet. Bester im Team: ${mvp.name}.`;
   $('bRetry').hidden = won;
   $('bRetry').textContent = `Ab Sektor ${checkpoint + 1} wiederholen`;
@@ -2993,6 +3581,7 @@ function sound(type, src) {
 // ---------- Musik (Hardstyle-Track, erzeugt mit Lyria) ----------
 let musicOn = true, musicSrc = null, musicGain = null, musicTrack = null, wantTrack = 'main';
 const TRACKS = { main: 'music.mp3', boss: 'music_boss.mp3?v=1' }, musicBufs = {}, musicLoad = {};
+LEVELS.forEach((L, i) => { TRACKS['lv' + i] = L.track || 'music.mp3'; });
 try { musicOn = localStorage.getItem('grenzposten-musik') !== 'aus'; } catch {}
 function markMusic() {
   const b = $('bMusic'); if (!b) return;
@@ -3000,9 +3589,13 @@ function markMusic() {
 }
 async function loadMusic(t = wantTrack) {
   if (musicBufs[t] || musicLoad[t] || !ac) return;
+  const same = Object.keys(TRACKS).find(k => k !== t && TRACKS[k] === TRACKS[t] && musicBufs[k]);
+  if (same) { musicBufs[t] = musicBufs[same]; if (musicOn && t === wantTrack) playMusic(); return; }
   musicLoad[t] = true;
   try {
-    const ab = await (await fetch(TRACKS[t])).arrayBuffer();
+    let r = await fetch(TRACKS[t]);
+    if (!r.ok) r = await fetch('music.mp3');   // Track fehlt: Haupttrack
+    const ab = await r.arrayBuffer();
     musicBufs[t] = await new Promise((res, rej) => ac.decodeAudioData(ab, res, rej));
   } catch { musicLoad[t] = false; return; }
   if (musicOn && t === wantTrack) playMusic();
@@ -3017,7 +3610,7 @@ function playMusic() {
   musicSrc = ac.createBufferSource(); musicSrc.buffer = buf; musicSrc.loop = true;
   musicSrc.loopStart = .05; musicSrc.loopEnd = buf.duration - .05;
   musicSrc.connect(musicGain); musicSrc.start(); musicTrack = wantTrack;
-  if (wantTrack === 'main') loadMusic('boss');   // Boss-Track im Hintergrund vorladen
+  if (wantTrack !== 'boss') loadMusic('boss');   // Boss-Track im Hintergrund vorladen
 }
 function stopMusic(fade = 0) {
   if (!musicSrc) return;
@@ -3025,13 +3618,20 @@ function stopMusic(fade = 0) {
   if (fade && ac) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setValueAtTime(g.gain.value, ac.currentTime); g.gain.linearRampToValueAtTime(0, ac.currentTime + fade); setTimeout(() => { try { src.stop(); } catch {} src.disconnect(); g.disconnect(); }, fade * 1000 + 50); }
   else { try { src.stop(); } catch {} src.disconnect(); if (g) g.disconnect(); }
 }
-function setTrack(t) { wantTrack = t; if (musicOn && musicSrc && musicTrack !== t) playMusic(); }
+function setTrack(t) {
+  wantTrack = t;
+  if (musicSrc && musicTrack && TRACKS[musicTrack] === TRACKS[t]) { musicTrack = t; return; }   // gleicher Track: weiterlaufen lassen
+  if (musicOn && musicSrc && musicTrack !== t) playMusic();
+}
 function toggleMusic() {
   initAudio(); musicOn = !musicOn;
   try { localStorage.setItem('grenzposten-musik', musicOn ? 'an' : 'aus'); } catch {}
   markMusic(); musicOn ? playMusic() : stopMusic();
 }
 $('bMusic').addEventListener('click', e => { toggleMusic(); e.currentTarget.blur(); });
+$('bGear').addEventListener('click', e => { toggleGear(); e.currentTarget.blur(); });
+$('bGearX').addEventListener('click', () => toggleGear(false));
+$('buffs').addEventListener('click', () => toggleGear(true));
 addEventListener('keydown', e => { if (e.key.toLowerCase() === 'm' && !e.repeat) toggleMusic(); });
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
 markMusic();
@@ -3049,7 +3649,7 @@ function start(data) {
   let last = performance.now();
   function frame(t) {
     const raw = (t - last) / 1000, dt = Math.min(.05, raw); last = t;
-    perfWatch(raw);
+    if (!paused) perfWatch(raw);
     if (!document.hidden) update(dt);
     draw(dt); hud(dt);
     requestAnimationFrame(frame);
@@ -3064,7 +3664,7 @@ window.__grenzposten = {
   get units() { return units; }, get boss() { return boss; }, get player() { return player; },
   get music() { return { playing: !!musicSrc, track: musicTrack, sec: musicBufs[musicTrack] ? Math.round(musicBufs[musicTrack].duration) : 0, state: ac && ac.state }; },
   findPath, startSector, enemyPts, turretPts, set zoom(z) { camZoom = z; }, set lead(l) { camLead = l; }, get modelsReady() { return modelsReady; }, get sfxLoaded() { return Object.keys(sfxBuf).length; },
-  get level() { return level; }, loadLevel, newMission, applyUpgrade, openUpgradeMenu, dodge, get models() { return models; }, get shots() { return shots; }, spawnEnemy,
+  get level() { return level; }, get score() { return score; }, get paused() { return paused; }, toggleGear, loadLevel, newMission, applyUpgrade, openUpgradeMenu, dodge, get models() { return models; }, get shots() { return shots; }, spawnEnemy,
   setPhase(p) { phase = p; }, set gfx(g) { gfx = g; applyGfx(); },
 };
 }
