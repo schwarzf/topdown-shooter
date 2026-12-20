@@ -1280,12 +1280,14 @@ const models = {};
 let modelsReady = false;
 if (renderer) {
   const loader = new T3.GLTFLoader();
-  Promise.all(Object.entries(MODEL_FILES).map(([k, f]) => new Promise(res => loader.load(`models/${f}.glb?v=1`, g => {
+  // .glb zuerst; wo der Server keine .glb ausliefert, dieselben Modelle als glTF-JSON
+  const loadAny = (f, ok, fail) => loader.load(`models/${f}.glb?v=1`, ok, undefined, () => loader.load(`models/${f}.json?v=1`, ok, undefined, fail));
+  Promise.all(Object.entries(MODEL_FILES).map(([k, f]) => new Promise(res => loadAny(f, g => {
     const lights = []; g.scene.traverse(o => { if (o.isLight) lights.push(o); }); lights.forEach(l => l.parent.remove(l));
     const b = new T3.Box3().setFromObject(g.scene), size = b.getSize(new T3.Vector3()), c = b.getCenter(new T3.Vector3());
     g.norm = { size, c, min: b.min.clone() };
     models[k] = g; res();
-  }, undefined, () => res())))).then(() => {
+  }, () => res())))).then(() => {
     if (!models.hero) return;
     modelsReady = true;
     for (const u of [...visUnits]) dropUnit(u);   // mit den echten Modellen neu aufbauen
