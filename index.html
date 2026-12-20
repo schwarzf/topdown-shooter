@@ -4,56 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Grenzposten</title>
-<meta name="claude:search" content="Grenzposten ist ein taktischer 3-gegen-3-Arena-Shooter im Browser in schräger Draufsicht: Klasse wählen, mit Feuer- und Super-Stick kämpfen, in Büschen verstecken, vor dem Giftgas fliehen. Gespielt wird am Handy oder Tablet mit virtuellen Joysticks und Auto-Zielen per Tipp, am Computer mit Tastatur und Maus. Sandfarbene Karte mit Mauern und zerstörbaren Kisten, Knockout-Runden ohne Respawn, ähnlich mobilen Team-Arena-Shootern.">
+<meta name="claude:search" content="Grenzposten ist ein Koop-Cyberpunk-Shooter im Browser in schräger Draufsicht: Du spielst einen Cyborg, halb Mensch, halb Maschine, und kämpfst mit zwei Bot-Verbündeten durch drei Sektoren voller Drohnen, Androiden und Geschütze bis zum Endboss. Gesteuert wird am Handy oder Tablet mit virtuellen Joysticks und Auto-Zielen per Tipp, am Computer mit Tastatur und Maus. Dunkle Metallkarte mit Neonkanten, leuchtenden Projektilen und Energietoren, ähnlich mobilen Arena-Shootern.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--blue:#3b7ddd;--red:#d8453a;--sand:#e2c98f;--ink:#f3ead6;--panel:rgba(18,16,13,.82)}
+:root{color-scheme:dark;--cyan:#00e5ff;--pink:#ff2bd6;--ink:#e6f1ff;--panel:rgba(8,10,22,.84);--line:#243052}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#15120e;color:var(--ink);font:16px/1.4 "Chakra Petch",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#070812;color:var(--ink);font:16px/1.4 "Chakra Petch",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.hud{position:fixed;pointer-events:none;text-shadow:0 1px 2px #000a}
-#top{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--panel);padding:6px 14px;border-radius:10px;font-weight:700;font-size:17px;white-space:nowrap}
-#top .a{color:#6fa3ec}#top .b{color:#ec7b70}
-.pips{letter-spacing:2px;font-size:15px}
-#timer{min-width:74px;text-align:center;color:var(--sand)}
-#timer.gas{color:#b9e05a}
+.hud{position:fixed;pointer-events:none;text-shadow:0 0 6px #000}
+#top{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);padding:6px 14px;border-radius:10px;font-weight:700;font-size:16px;white-space:nowrap}
+#sec{color:var(--cyan)}#foes{color:#ff6b9a}#timer{color:#9aa8c7;min-width:44px;text-align:right}
+#boss{top:calc(52px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(520px,70vw);display:none;text-align:center;font-weight:700;font-size:14px;color:#ff6b9a;letter-spacing:.5px}
+#boss.on{display:block}
+#boss div{height:10px;margin-top:3px;background:#1a0f22;border:1px solid #ff2b55;border-radius:5px;overflow:hidden}
+#boss i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff2b55,#ff2bd6);transition:width .15s}
 #feed{top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));font-size:14px;display:grid;gap:3px}
 #feed div{background:var(--panel);padding:2px 8px;border-radius:6px}
-#feed .a{color:#8db8f5}#feed .b{color:#f29a91}
-@media(max-width:720px){#feed{top:calc(54px + env(safe-area-inset-top))}}
-#bMusic{position:fixed;z-index:5;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:40px;padding:6px 12px;font-size:14px;background:rgba(18,16,13,.82)}
-#bMusic[aria-pressed=false]{opacity:.65}
+#feed .a{color:#7defff}#feed .b{color:#ff8fb1}
+@media(max-width:720px){#feed{top:calc(54px + env(safe-area-inset-top))}#boss{top:calc(96px + env(safe-area-inset-top))}}
+#bMusic{position:fixed;z-index:5;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:40px;padding:6px 12px;font-size:14px;background:var(--panel)}
+#bMusic[aria-pressed=false]{opacity:.6}
 @media(max-width:720px){#bMusic{top:calc(54px + env(safe-area-inset-top))}}
-#msg{top:28%;left:50%;transform:translate(-50%,-50%);font-size:clamp(22px,5vw,40px);font-weight:700;text-align:center;opacity:0;transition:opacity .3s;width:90%}
+#msg{top:30%;left:50%;transform:translate(-50%,-50%);font-size:clamp(22px,5vw,40px);font-weight:700;text-align:center;opacity:0;transition:opacity .3s;width:90%;text-shadow:0 0 14px currentColor,0 2px 2px #000}
 #msg.on{opacity:1}
-button{font:600 16px "Chakra Petch",system-ui,sans-serif;color:var(--ink);background:#2b261f;border:2px solid #5b5040;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
-button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
-button[aria-pressed=true]{border-color:var(--sand);background:#3a3226}
-.ov{position:fixed;inset:0;display:none;padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:rgba(12,10,8,.55);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+button{font:600 16px "Chakra Petch",system-ui,sans-serif;color:var(--ink);background:#101528;border:2px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--cyan);background:#0d2233;box-shadow:0 0 12px rgba(0,229,255,.35)}
+.ov{position:fixed;inset:0;display:none;padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:rgba(4,5,12,.6);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .ov.on{display:flex}
-.card{margin:auto;background:#1d1914;border:2px solid #4a4033;border-radius:16px;padding:18px;max-width:720px;width:100%;box-shadow:0 20px 60px #000a}
-h1{font-size:clamp(32px,7vw,50px);line-height:1.05;margin:0 0 6px;color:var(--sand)}
-h2{margin:0 0 10px;font-size:24px;color:var(--sand)}
+.card{margin:auto;background:#0b0e1d;border:1px solid var(--line);border-radius:16px;padding:18px;max-width:720px;width:100%;box-shadow:0 0 0 1px rgba(0,229,255,.08),0 20px 60px #000c}
+h1{font-size:clamp(32px,7vw,50px);line-height:1.05;margin:0 0 6px;color:var(--cyan);text-shadow:0 0 18px rgba(0,229,255,.55)}
+h1 span{color:var(--pink);text-shadow:0 0 18px rgba(255,43,214,.55)}
+h2{margin:0 0 10px;font-size:24px;color:var(--cyan)}
 h3{margin:14px 0 6px;font-size:15px;opacity:.8;font-weight:600}
 .card p{margin:0 0 10px;opacity:.85}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-.row button{flex:1 1 110px}
+.row button{flex:1 1 110px;min-width:0}
 #classes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media(max-width:520px){#classes{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#classes button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:8px 10px}
+#classes button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:8px 10px;border-left-width:4px}
 #classes b{font-size:16px;line-height:1.2}
-#classes .role{color:var(--sand);font-size:13px}
-#err{color:#ff9a8a;font-size:13px;margin:8px 0 0}
-#cdesc,#mdesc{font-size:14px;opacity:.8;margin:6px 0 0;min-height:1.4em}
-.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 14px}
-.row button{min-width:0}
-.prim{background:var(--sand);color:#1d1914;border-color:var(--sand);width:100%;margin-top:12px;font-size:18px}
-#bStart{position:sticky;bottom:6px;z-index:2;box-shadow:0 6px 18px #000c}
-@media(max-height:520px){#mdesc{display:none}}
+#classes .role{font-size:13px;opacity:.85}
+#err{color:#ff8fb1;font-size:13px;margin:8px 0 0}
+#cdesc{font-size:14px;opacity:.8;margin:6px 0 0;min-height:1.4em}
+.prim{background:var(--cyan);color:#041018;border-color:var(--cyan);width:100%;margin-top:12px;font-size:18px;box-shadow:0 0 18px rgba(0,229,255,.4)}
+#bStart{position:sticky;bottom:6px;z-index:2}
 details{margin-top:10px;font-size:14px}
 summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.8}
 .help{font-size:13px;opacity:.75;display:grid;gap:3px;margin-top:4px}
+#bRetry[hidden]{display:none}
 @media(max-height:520px){.card{padding:12px 14px}h1{font-size:30px;margin:0}.intro{display:none}h3{margin:8px 0 4px}.prim{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){#msg{transition:none}}
 </style>
@@ -62,42 +62,36 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
 <canvas id="cv"></canvas>
 <script>addEventListener("error",e=>{const p=document.getElementById("err");if(p){p.hidden=false;p.textContent="Fehler: "+(e.message||"Skript konnte nicht geladen werden")+". Seite bitte neu laden."}},true)</script>
 
-<div class="hud" id="top"><span class="a">Blau</span><span class="a pips" id="sa">○○</span><span id="timer">Knockout</span><span class="b pips" id="sb">○○</span><span class="b">Rot</span></div>
+<div class="hud" id="top"><span id="sec">Sektor 1/3</span><span id="foes">Koop-Einsatz</span><span id="timer">0:00</span></div>
+<div class="hud" id="boss"><span id="bossN">KERN-Koloss</span><div><i id="bossB"></i></div></div>
 <div class="hud" id="feed"></div>
 <div class="hud" id="msg"></div>
 <button id="bMusic" aria-pressed="true">♪ Musik an</button>
 
 <div class="ov on" id="menu"><div class="card">
-  <h1>Grenzposten</h1>
-  <p class="intro">3 gegen 3 in der Arena. Sammle Power-ups, versteck dich in Büschen und weich den Kugeln aus.</p>
-  <h3>Klasse</h3>
+  <h1>Grenz<span>posten</span></h1>
+  <p class="intro">Koop-Einsatz: Du und zwei Cyborg-Bots kämpft euch durch drei Sektoren bis zum KERN-Koloss. Ausgeschaltete Teammitglieder belebt ihr wieder, indem ihr euch neben sie stellt.</p>
+  <h3>Dein Cyborg</h3>
   <div id="classes"></div>
   <p id="cdesc"></p>
-  <div class="split">
-    <div><h3>Modus</h3>
-      <div class="row" id="modes"><button data-m="supply">Nachschub</button><button data-m="knockout">Knockout</button></div>
-    </div>
-    <div><h3>Gegner</h3>
-      <div class="row" id="diffs"><button data-d="0">Leicht</button><button data-d="1">Normal</button><button data-d="2">Schwer</button></div>
-    </div>
-  </div>
-  <p id="mdesc"></p>
-  <button class="prim" id="bStart">Los geht’s</button>
+  <h3>Schwierigkeit</h3>
+  <div class="row" id="diffs"><button data-d="0">Leicht</button><button data-d="1">Normal</button><button data-d="2">Schwer</button></div>
+  <button class="prim" id="bStart">Einsatz starten</button>
   <p id="err" hidden></p>
   <details><summary>Steuerung und Tipps</summary><div class="help">
     <span><b>Handy und Tablet:</b> Links laufen. Rechts den roten Feuerstick antippen, um automatisch zu zielen, oder ziehen und loslassen, um gezielt zu schießen. Der gelbe Stick löst den Super aus, sobald er geladen ist.</span>
-    <span><b>Computer:</b> WASD laufen, Linksklick schießt zum Mauszeiger, Leertaste zielt automatisch. Rechtsklick oder E halten zeigt die Super-Zielhilfe, loslassen löst sie aus.</span>
-    <span>Im Busch bist du unsichtbar, solange kein Gegner ganz nah ist und du nicht schießt. Außerhalb des Kampfs heilst du dich nach drei Sekunden selbst.</span>
-    <span>Power-ups auf der Karte: rot mehr Schaden, blau mehr Tempo, gelb ein Schild. Kugeln fliegen sichtbar, du kannst ihnen ausweichen.</span>
+    <span><b>Computer:</b> WASD laufen, Linksklick schießt zum Mauszeiger, Leertaste zielt automatisch. Rechtsklick oder E halten zeigt die Super-Zielhilfe, loslassen löst sie aus. M schaltet die Musik.</span>
+    <span>Wer ausgeschaltet ist, wird wiederbelebt, wenn ein Teammitglied 2,5 Sekunden daneben steht. Das Nanofeld belebt sofort. Fällt das ganze Team, startet ihr den Sektor neu.</span>
+    <span>Gegner lassen manchmal Power-ups fallen: rot mehr Schaden, blau mehr Tempo, gelb ein Schild. Ein roter Streifen am Boden kündigt den Sturmangriff eines Brechers an: ausweichen!</span>
   </div></details>
 </div></div>
 
 <div class="ov" id="over"><div class="card">
-  <h2 id="overT">Sieg</h2>
+  <h2 id="overT">Einsatz erfolgreich</h2>
   <p id="overP"></p>
-  <div class="row"><button class="prim" id="bAgain">Nochmal</button><button id="bMenu">Zum Menü</button></div>
+  <div class="row"><button class="prim" id="bRetry" hidden>Sektor wiederholen</button><button class="prim" id="bAgain">Neuer Einsatz</button><button id="bMenu">Zum Menü</button></div>
 </div></div>
 
-<script src="game.js?v=6"></script>
+<script src="game.js?v=8"></script>
 </body>
 </html>

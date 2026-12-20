@@ -1,71 +1,67 @@
 # topdown-shooter: Grenzposten
 
-Ein taktischer 3-gegen-3-Arena-Shooter für den Browser in schräger Draufsicht, spielbar auf Handy, Tablet und Computer. Du und zwei Bots (Blau) kämpft gegen drei Bots (Rot), im Modus Nachschub oder Knockout.
+Koop-Cyberpunk-Shooter für den Browser, in schräger Draufsicht. Du spielst einen Cyborg, halb Mensch, halb Maschine, und kämpfst dich mit zwei verbündeten Bot-Cyborgs durch ein Level aus drei Sektoren bis zum Endboss. Läuft auf Handy, Tablet und Computer, ohne Installation.
 
-## Spielen
-
-`index.html` im Browser öffnen. Es braucht keinen Build-Schritt und keine Abhängigkeiten, nur `index.html` und `game.js`.
-
-Lokal mit einem kleinen Server, damit es auch das Handy im selben WLAN erreicht:
-
-```bash
-python3 -m http.server 8000
-```
+**Spielen:** https://schwarzf.github.io/topdown-shooter/
 
 ## Steuerung
 
-| | Handy / Tablet | Computer |
-|---|---|---|
-| Laufen | linker Daumen (virtueller Joystick) | WASD oder Pfeiltasten |
-| Angriff, automatisch zielen | roten Feuerstick antippen | Leertaste |
-| Angriff, gezielt | Feuerstick ziehen (Zielhilfe erscheint), loslassen | Linksklick zum Mauszeiger |
-| Super | gelben Super-Stick antippen oder ziehen und loslassen | Rechtsklick oder E halten, loslassen |
+**Touch**
+- Linker Daumen: laufen
+- Roter Feuerstick: antippen zielt automatisch, ziehen zeigt die Zielhilfe, loslassen schießt. Zurück in die Mitte ziehen bricht ab.
+- Gelber Super-Stick: füllt sich durch Treffer und funktioniert genauso.
 
-Wer einen gezogenen Stick zurück in die Mitte führt und dann loslässt, bricht den Angriff ab.
+**Computer**
+- WASD oder Pfeiltasten: laufen
+- Linksklick: zum Mauszeiger schießen, Leertaste: automatisch zielen
+- Rechtsklick oder E halten: Super-Zielhilfe, loslassen löst aus
+- M: Musik an oder aus
 
-## Modi
+## Ablauf
 
-- **Nachschub** (Standard): Wiedereinstieg 3 Sekunden nach dem Ausschalten. In der Kartenmitte erscheinen laufend Nachschubkisten. Wer ausgeschaltet wird, lässt alle seine Kisten fallen. Hält ein Team mindestens 10 Kisten und mehr als der Gegner 15 Sekunden lang, gewinnt es das Match.
-- **Knockout:** ohne Wiedereinstieg. Das Team, das übrig bleibt, holt die Runde, zwei Runden gewinnen. Nach 40 Sekunden zieht Giftgas von den Rändern heran und kostet 900 Leben pro Sekunde.
+1. **Sektor 1: Zugang.** Drei Gegnerwellen.
+2. **Sektor 2: Anlage.** Drei Wellen plus fest eingebaute Geschütztürme.
+3. **Sektor 3: Der Kern.** Endboss KERN-Koloss.
 
-## Regeln
+Ist ein Sektor gesäubert, öffnet sich das Energietor zum nächsten. Ein Pfeil zeigt den Weg. Der nächste Sektor startet, sobald jemand aus dem Team durchs Tor geht.
 
-- **Munition:** drei Ladungen, die sich laufend wieder auffüllen. Es gibt kein Magazin und kein Nachladen per Taste.
-- **Projektile** fliegen sichtbar und so langsam, dass man ihnen ausweichen kann. Auf Distanz muss man vorhalten.
-- **Heilung:** Wer drei Sekunden weder schießt noch getroffen wird, heilt sich selbst.
-- **Super:** lädt sich durch Treffer auf und wird dann über den Super-Stick ausgelöst.
-- **Power-ups** erscheinen alle 12 Sekunden an festen Plätzen: rot Schaden +35 %, blau Tempo +30 % (je 8 Sekunden), gelb ein Schild über 1500 Leben (10 Sekunden).
-- **Büsche:** Im Busch bist du für Gegner unsichtbar, außer einer steht ganz nah oder du hast gerade geschossen.
-- **Kisten aus Holz:** Granate und Sturmangriff zerstören sie. Zu jeder Runde stehen sie wieder.
-- **Schwierigkeit:** Leicht, Normal und Schwer bestimmen Reaktionszeit, Treffsicherheit, Vorhalt und wie taktisch die Gegner-Bots spielen.
+## Koop
 
-## Bots
+- Wer keine Lebenspunkte mehr hat, ist **ausgeschaltet**, nicht tot. Bleibt ein Teammitglied 2,5 Sekunden daneben stehen, ist er mit 40 % Leben wieder dabei. Die Bots machen das von selbst, wenn kein Gegner zu nah ist.
+- Das Nanofeld des Supports belebt Ausgeschaltete darin sofort.
+- Sind alle drei gleichzeitig ausgeschaltet, ist der Einsatz gescheitert. Dann kannst du ab dem letzten Sektor wiederholen.
+- Wer drei Sekunden nicht kämpft, heilt sich selbst. Munition lädt laufend nach (3 Balken).
+- Besiegte Gegner lassen manchmal Power-ups fallen: rot Schaden, blau Tempo, gelb Schild.
 
-Die Bots nehmen geschwächte Gegner und Kistenträger bevorzugt und gemeinsam ins Visier, verfolgen fast besiegte Gegner, suchen ohne Munition oder mit wenig Leben Deckung, lauern in Büschen, holen sich Power-ups und sammeln Kisten. Mit vielen Kisten ziehen sie sich zurück.
+## Cyborgs
 
-## Spielgefühl
+| Cyborg | Rolle | Leben | Angriff | Super |
+|---|---|---|---|---|
+| Vektor | Sturm | 3600 | Pulsgewehr, Dreierstoß | EMP-Granate: fliegt über Deckung, lähmt Maschinen, sprengt Container |
+| Bollwerk | Tank | 5400 | Plasma-Schrot | Rammstoß durch Gegner und Container |
+| Optik | Präzision | 2800 | Railgun | Durchschlag durch Wände und Gegner |
+| Nano | Support | 3300 | Doppelschuss | Nanofeld: heilt und belebt wieder |
 
-Treffer-Blitz und Rückstoß, Treffersounds, Bildschirmwackeln (aus bei „Bewegung reduzieren“), Mündungsfeuer, Patronenhülsen, Splitter und Staub, kurze Zeitlupe beim eigenen Super, roter Bildrand bei wenig Leben und eine Statistik am Ende des Matches.
+Deine beiden Mitstreiter Echo und Kobalt bekommen zufällig zwei der anderen Klassen.
 
-## Klassen
+## Gegner
 
-| Klasse | Leben | Angriff | Super |
-|---|---|---|---|
-| Sturmschütze | 3600 | Feuerstoß, 3 Kugeln | Granate, fliegt über Mauern |
-| Breacher | 5000 | Schrotladung, 6 Kugeln, kurze Reichweite | Sturmangriff, rammt Gegner und Kisten |
-| Scharfschütze | 2700 | einzelner harter Schuss, große Reichweite | Durchschlag, geht durch Mauern und Gegner |
-| Sanitäter | 3200 | Doppelschuss | Heilfeld für das eigene Team |
+- **Drohne:** schnell, schwach, einzelne Schüsse
+- **Wächter:** Feuerstöße aus drei Schüssen, hält Abstand
+- **Brecher:** schwerer Nahkämpfer. Vor seinem Sturmangriff leuchtet ein roter Streifen auf dem Boden: rechtzeitig zur Seite!
+- **Geschütz:** fest eingebaut, schießt Salven und braucht danach eine Pause
+- **KERN-Koloss:** Endboss mit drei Phasen. Gezielte Salven und Kugelringe, ab Phase 2 Spiralen und Verstärkung, in Phase 3 zusätzlich ein Sturmangriff.
 
-Die verbündeten und gegnerischen Bots bekommen zufällige Klassen.
+Die Schwierigkeit verändert Leben, Schaden und Anzahl der Gegner sowie deren Zielgenauigkeit.
 
 ## Musik
 
-Der Hardstyle-Track „Relentless Drive“ (`music.mp3`, 150 BPM, instrumental, rund 68 Sekunden) wurde mit Googles Musikmodell Lyria 4 erzeugt. Er startet mit dem Match, läuft nahtlos in Schleife und lässt sich oben rechts über „Musik“ oder am Computer mit der Taste M ein- und ausschalten. Die Einstellung bleibt gespeichert.
+„Relentless Drive“, ein Hardstyle-Track mit 150 BPM, erzeugt mit Lyria (`music.mp3`). Läuft in Schleife über WebAudio.
 
 ## Aufbau
 
-- `index.html`: Oberfläche (Punktestand, Menü mit Klassen-, Modus- und Gegnerwahl, Endbildschirm) und Styles
-- `music.mp3`: Hintergrundmusik
-- `game.js`: das ganze Spiel. Karte (obere Hälfte, um 180° gespiegelt), Kollision, Projektile, Klassen und Supers, Wegfindung per Breitensuche, Bot-KI, zeilenweises Rendering auf Canvas für die 3/4-Perspektive, Touch- und Maussteuerung, Sound per WebAudio.
+- `index.html`: Oberfläche, Menü, HUD, Stile
+- `game.js`: das ganze Spiel. Die Karte ist das Array `MAP` am Anfang, Wellen stehen in `WAVES`, Werte in `CLASSES`, `ENEMIES` und `DIFF`.
+- `music.mp3`: Musik
 
-Die Karte ist das Array `TOP` am Anfang von `game.js`: `#` Mauer, `x` Kiste, `b` Busch, `B` Spawn Rot, `.` Boden. Die untere Hälfte und der blaue Spawn entstehen automatisch. Klassenwerte stehen im Objekt `CLASSES`, Power-ups in `POWERS`, Modi in `MODES`. Wird `game.js` geändert, muss die Versionsnummer in `index.html` (`game.js?v=…`) erhöht werden, damit Browser keine alte Fassung aus dem Cache laden.
+Nach jeder Änderung an `game.js` die Zahl in `<script src="game.js?v=…">` in `index.html` erhöhen, sonst laden Browser womöglich eine alte Version aus dem Zwischenspeicher.
