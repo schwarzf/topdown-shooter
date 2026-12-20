@@ -191,6 +191,23 @@ const CLASSES = {
   },
 };
 const CLASS_IDS = Object.keys(CLASSES);
+// ---------- Waffen ----------
+// fx: Aussehen der Geschosse, snd: Klang. Jede Klasse startet mit ihrer Waffe, eine zweite lässt sich aufheben.
+const WEAPONS = {
+  puls:     { name: 'Pulsgewehr', model: 'AR_1', len: 34, col: 0x00e5ff, snd: 'rifle', fx: 'tracer', reload: 1.3, cd: .42, type: 'burst', n: 3, gap: .08, dmg: 400, range: 620, speed: 820, spread: .045, kick: 2 },
+  schrot:   { name: 'Plasma-Schrot', model: 'AR_4', len: 32, col: 0xffb020, snd: 'shotgun', fx: 'plasma', reload: 1.6, cd: .5, type: 'spread', n: 6, cone: .42, dmg: 330, range: 340, speed: 760, kick: 5 },
+  rail:     { name: 'Railgun', model: 'Sniper_1', len: 42, col: 0xb6ff3b, snd: 'rail', fx: 'rail', reload: 1.9, cd: .6, type: 'single', dmg: 1400, range: 980, speed: 1150, spread: 0, kick: 6 },
+  zwilling: { name: 'Zwillingsblaster', model: 'SMG_1', len: 26, col: 0xff5fd2, snd: 'laser', fx: 'bolt', reload: 1.2, cd: .42, type: 'burst', n: 2, gap: .09, dmg: 420, range: 560, speed: 780, spread: .05, kick: 2 },
+  gatling:  { name: 'Gatling', model: 'AR_6', len: 36, col: 0xffd24a, snd: 'gatling', fx: 'tracer', reload: 1.5, cd: .55, type: 'burst', n: 8, gap: .055, dmg: 190, range: 560, speed: 900, spread: .11, kick: 1.5 },
+  lanze:    { name: 'Laserlanze', model: 'Sniper_3', len: 40, col: 0xff2b6b, snd: 'beam', fx: 'beam', reload: 1.7, cd: .55, type: 'beam', dmg: 1050, range: 760, kick: 3 },
+  rakete:   { name: 'Raketenwerfer', model: 'Grenade_1', len: 34, col: 0xff7a1a, snd: 'rocket', fx: 'rocket', reload: 2.2, cd: .7, type: 'rocket', dmg: 950, splash: 100, range: 720, speed: 540, spread: 0, kick: 7 },
+  tesla:    { name: 'Tesla-Bogen', model: 'Pistol_3', len: 24, col: 0x8fa8ff, snd: 'tesla', fx: 'arc', reload: 1.4, cd: .45, type: 'chain', dmg: 620, range: 430, jumps: 3, hop: 200, kick: 2 },
+};
+const WEAPON_IDS = Object.keys(WEAPONS);
+const CLASS_WEAPON = { vektor: 'puls', bollwerk: 'schrot', optik: 'rail', nano: 'zwilling' };
+const wpn = u => WEAPONS[u.ws[u.wi]];
+const hexCss = c => '#' + c.toString(16).padStart(6, '0');
+const rgbStr = c => `${c >> 16 & 255},${c >> 8 & 255},${c & 255}`;
 const MAX_AMMO = 3;
 const POWERS = {
   dmg:    { name: 'Schaden +35 %', col: '#ff3b6b', dur: 10 },
@@ -223,14 +240,14 @@ const ALLY_NAMES = ['Echo', 'Kobalt'];
 let units = [], player = null, diff = 1, myClass = 'vektor';
 let phase = 'menu', phaseT = 0, now = 0, missionStart = 0;
 let sector = 0, sectorActive = false, waveIdx = 0, waveDelay = 0, checkpoint = 0, boss = null, failT = 0;
-let shots = [], lobs = [], zones = [], fx = [], parts = [], nums = [], decals = [], feed = [], powerups = [];
+let shots = [], lobs = [], zones = [], fx = [], parts = [], nums = [], decals = [], feed = [], powerups = [], beams = [], drops = [];
 let cam = { x: W * TS / 2, y: H * TS - 300 };
 let shake = 0, slowT = 0, hurtT = 0;
 
 function makeHero(cls, name, isPlayer) {
   const c = CLASSES[cls];
   return { team: 'A', kind: 'hero', name, cls, c, isPlayer, r: R, x: 0, y: 0, a: -Math.PI / 2, hp: c.hp, max: c.hp, alive: true, downed: false, reviveP: 0,
-    ammo: MAX_AMMO, ammoP: 0, cd: 0, sup: 0, lastCombat: -9, faceT: 0, burst: null, dash: null, vx: 0, vy: 0,
+    ammo: MAX_AMMO, ammoP: 0, cd: 0, sup: 0, lastCombat: -9, faceT: 0, burst: null, dash: null, vx: 0, vy: 0, ws: [CLASS_WEAPON[cls], null], wi: 0, kick: 0, pickP: 0,
     kills: 0, downs: 0, dealt: 0, revives: 0, flashT: 0, prot: 0, buffs: { dmg: 0, speed: 0 }, shield: 0, shieldT: 0,
     bot: isPlayer ? null : { path: [], repath: 0, see: null, react: 0, strafe: 1, strafeT: 0, cover: null, slot: 0 } };
 }
@@ -256,7 +273,7 @@ function newMission(from = 0) {
 function startSector(s) {
   sector = s; checkpoint = s; sectorActive = false; boss = null; failT = 0;
   units = heroes();
-  shots = []; lobs = []; zones = []; fx = []; parts = []; nums = []; decals = []; powerups = [];
+  shots = []; lobs = []; zones = []; fx = []; parts = []; nums = []; decals = []; powerups = []; beams = []; drops = [];
   grid = baseGrid.map(r => r.slice()); gridVer++;
   for (let i = 0; i < s; i++) openGate(i, true);
   const st = SECTOR_START[s];
@@ -265,9 +282,16 @@ function startSector(s) {
       ammo: MAX_AMMO, ammoP: 0, cd: 0, burst: null, dash: null, vx: 0, vy: 0, flashT: 0, prot: 0, buffs: { dmg: 0, speed: 0 }, shield: 0, shieldT: 0, lastCombat: -9 });
     if (u.bot) Object.assign(u.bot, { path: [], repath: 0, see: null, cover: null });
   });
+  // zwei Waffen liegen am Sektoranfang bereit
+  const wl = WEAPON_IDS.filter(w => !units.some(u => u.ws.includes(w))).sort(() => Math.random() - .5);
+  [-1, 1].forEach((side, i) => { const p = freeSpot(st.x + side * 110, st.y - 150); if (p && wl[i]) drops.push({ x: p.x, y: p.y, id: wl[i], t0: now }); });
   cam.x = player.x; cam.y = player.y;
   phase = 'start'; phaseT = 2;
   showMsg(['Sektor 1: Zugang', 'Sektor 2: Anlage', 'Sektor 3: Der Kern'][s], 1.8);
+}
+function freeSpot(x, y) {
+  for (let r = 0; r < 200; r += 20) for (let a = 0; a < 6.28; a += .8) { const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; if (!hitsWall(px, py, 18)) return { x: px, y: py }; }
+  return null;
 }
 function activateSector(s) {
   sector = s; checkpoint = s; sectorActive = true; waveIdx = 0; waveDelay = 1.2;
@@ -333,23 +357,111 @@ function addShake(amount, x, y) {
 function spawnShot(u, ang, k, pierce, opts = {}) {
   u.shotT = now;
   const dx = Math.cos(ang), dy = Math.sin(ang), off = u.r + 4;
-  shots.push({ x: u.x + dx * off, y: u.y + dy * off, dx, dy, speed: k.speed, dmg: k.dmg, range: k.range,
-    d: 0, team: u.team, owner: u, pierce: !!pierce, hits: pierce ? new Set() : null, r: opts.r || (pierce ? 9 : 5), big: opts.big });
-  if (u.kind === 'hero') {
-    const mx = u.x + dx * (R + u.c.gun * .6), my = u.y + dy * (R + u.c.gun * .6);
-    fx.push({ x: mx, y: my, r: pierce ? 16 : 10, t: .06, T: .06, col: '120,240,255', flash: true });
+  shots.push({ x: u.x + dx * off, y: u.y + dy * off, dx, dy, speed: k.speed, dmg: k.dmg, range: k.range, k: k.fx ? k : null, splash: k.splash || 0,
+    d: 0, team: u.team, owner: u, pierce: !!pierce, hits: pierce ? new Set() : null, r: opts.r || (pierce ? 9 : k.type === 'rocket' ? 8 : 5), big: opts.big });
+}
+// Mündungsfeuer, Hülsen, Rückstoß
+function muzzle(u, ang, k) {
+  const dx = Math.cos(ang), dy = Math.sin(ang), L = R + k.len * .8, mx = u.x + dx * L, my = u.y + dy * L, c = rgbStr(k.col);
+  const big = k.type === 'spread' || k.type === 'rocket' || k.fx === 'rail';
+  fx.push({ x: mx, y: my, r: big ? 22 : 14, t: .07, T: .07, col: '255,255,255', flash: true, h: 32 });
+  fx.push({ x: mx, y: my, r: big ? 34 : 22, t: .1, T: .1, col: c, flash: true, h: 32 });
+  if (k.snd === 'rifle' || k.snd === 'gatling') {
+    const s = Math.random() < .5 ? 1 : -1;
+    parts.push({ x: u.x + dx * 10, y: u.y + dy * 10, z: 18, vx: -dy * s * rnd(70, 130) - dx * 20, vy: dx * s * rnd(70, 130) - dy * 20, vz: rnd(90, 170), t: .6, T: .6, col: '#ffcf6a', size: 2.6 });
   }
+  if (k.type === 'spread' || k.type === 'rocket') for (let i = 0; i < 5; i++) parts.push({ x: mx, y: my, z: 16, vx: dx * rnd(40, 120) + rnd(-40, 40), vy: dy * rnd(40, 120) + rnd(-40, 40), vz: rnd(10, 60), t: .5, T: .5, col: '#5b6178', size: 5 });
+  u.kick = Math.max(u.kick || 0, k.kick);
+  if (u.isPlayer) { muzzleT = .06; muzzleCol = k.col; }
+}
+let muzzleT = 0, muzzleCol = 0xffffff;
+// Laserlanze: sofortiger Strahl, durchschlägt Gegner, stoppt an Wänden
+function fireBeam(u, ang, k) {
+  const dx = Math.cos(ang), dy = Math.sin(ang), L = cast(u.x, u.y, dx, dy, k.range), x0 = u.x + dx * (R + k.len * .8), y0 = u.y + dy * (R + k.len * .8);
+  for (const o of units) {
+    if (!o.alive || o.team === u.team) continue;
+    const t = (o.x - u.x) * dx + (o.y - u.y) * dy; if (t < 0 || t > L + o.r) continue;
+    if (Math.abs((o.y - u.y) * dx - (o.x - u.x) * dy) < o.r + 7) { damage(o, k.dmg, u, dx, dy); burst(o.x, o.y - 6, 8, hexCss(k.col), 220, 3, .4); }
+  }
+  const x1 = u.x + dx * L, y1 = u.y + dy * L;
+  beams.push({ x0, y0, x1, y1, t: .2, T: .2, col: k.col, w: 9 });
+  burst(x1, y1, 10, hexCss(k.col), 200, 3, .45);
+  fx.push({ x: x1, y: y1, r: 16, t: .25, T: .25, col: rgbStr(k.col) });
+}
+// Tesla-Bogen: springt vom ersten Ziel auf weitere Gegner in der Nähe
+function fireChain(u, ang, k) {
+  const dx = Math.cos(ang), dy = Math.sin(ang), x0 = u.x + dx * (R + k.len * .8), y0 = u.y + dy * (R + k.len * .8);
+  let first = null, bs = 1e9;
+  for (const o of units) {
+    if (!o.alive || o.team === u.team) continue;
+    const d = dist(u, o), da = Math.abs(angDiff(ang, Math.atan2(o.y - u.y, o.x - u.x)));
+    if (d > k.range + o.r || da > .5 || !los(u, o)) continue;
+    const sc = d * (1 + da * 2); if (sc < bs) { bs = sc; first = o; }
+  }
+  if (!first) {
+    const L = Math.min(k.range * .6, cast(u.x, u.y, dx, dy, k.range * .6));
+    beams.push({ x0, y0, x1: u.x + dx * L, y1: u.y + dy * L, t: .15, T: .15, col: k.col, w: 3, arc: true });
+    return;
+  }
+  const hit = new Set(); let cur = first, from = { x: x0, y: y0 }, dmg = k.dmg;
+  for (let j = 0; j <= k.jumps && cur; j++) {
+    hit.add(cur);
+    beams.push({ x0: from.x, y0: from.y, x1: cur.x, y1: cur.y, t: .22, T: .22, col: k.col, w: 3.5, arc: true });
+    damage(cur, Math.round(dmg), u, (cur.x - from.x) / (dist(cur, from) || 1), (cur.y - from.y) / (dist(cur, from) || 1));
+    burst(cur.x, cur.y - 8, 7, '#cfe0ff', 240, 3, .35);
+    if (cur.ai && cur.kind !== 'boss') cur.ai.stun = Math.max(cur.ai.stun, .25);
+    from = cur; dmg *= .7;
+    let nx = null, nd = k.hop;
+    for (const o of units) if (o.alive && o.team !== u.team && !hit.has(o)) { const d = dist(o, cur); if (d < nd && los(cur, o)) { nd = d; nx = o; } }
+    cur = nx;
+  }
+}
+// Raketen und andere Flächentreffer
+function splashAt(x, y, s) {
+  const r = s.splash;
+  fx.push({ x, y, r, t: .4, T: .4, col: '255,140,40' });
+  fx.push({ x, y, r: r * 1.25, t: .45, T: .45, col: '255,220,160', ring: true });
+  burst(x, y, 22, '#ff8a2a', 300, 5, .7); burst(x, y, 10, '#ffe2a0', 240, 3, .45); burst(x, y, 8, '#4a4f63', 120, 8, .9);
+  for (const o of units) if (o.alive && o.team !== s.team && Math.hypot(o.x - x, o.y - y) < r + o.r) {
+    const a = Math.atan2(o.y - y, o.x - x), f = 1 - .4 * Math.min(1, Math.hypot(o.x - x, o.y - y) / r);
+    damage(o, s.dmg * f, s.owner, Math.cos(a) * 2, Math.sin(a) * 2);
+  }
+  destroyCrates(x, y, r * .6);
+  decals.push({ x, y, r: r * .45, t: now });
+  addShake(9, x, y);
+  gunSound('boom', { x, y });
 }
 function attack(u, ang) {
   if (phase !== 'live' || !u.alive || u.cd > 0 || u.ammo < 1 || u.dash) return false;
-  const c = u.c, k = c.atk;
-  u.ammo--; u.cd = c.cd; u.a = ang; u.faceT = .45; u.lastCombat = now;
-  if (k.type === 'burst') u.burst = { n: k.n, t: 0, ang };
-  else if (k.type === 'spread') for (let i = 0; i < k.n; i++) spawnShot(u, ang + (i / (k.n - 1) - .5) * k.cone + rnd(-.03, .03), k);
+  const k = wpn(u);
+  u.ammo--; u.cd = k.cd; u.a = ang; u.faceT = .45; u.lastCombat = now; u.shotT = now;
+  if (k.type === 'burst') { u.burst = { n: k.n, t: 0, ang, k }; return true; }
+  if (k.type === 'spread') for (let i = 0; i < k.n; i++) spawnShot(u, ang + (i / (k.n - 1) - .5) * k.cone + rnd(-.03, .03), k);
+  else if (k.type === 'beam') fireBeam(u, ang, k);
+  else if (k.type === 'chain') fireChain(u, ang, k);
   else spawnShot(u, ang, k);
-  sound(k.type === 'spread' ? 3 : k.type === 'single' ? 5 : 1, u);
-  if (u.isPlayer) addShake(k.type === 'spread' || k.type === 'single' ? 3 : 1);
+  muzzle(u, ang, k); gunSound(k.snd, u);
+  if (u.isPlayer) addShake(k.kick * .7);
   return true;
+}
+function switchWeapon(u) {
+  if (!u || !u.alive || !u.ws[1] || u.dash || now - (u.swT || -9) < .25) return false;
+  u.swT = now;
+  u.wi = 1 - u.wi; u.burst = null; u.cd = Math.max(u.cd, .22);
+  if (u.isPlayer) nums.push({ x: u.x, y: u.y, h: 92, txt: wpn(u).name, t: .9, col: hexCss(wpn(u).col) });
+  gunSound('switch', u);
+  return true;
+}
+function takeDrop(u, d) {
+  const free = u.ws[1] ? -1 : 1;
+  if (free === 1) { u.ws[1] = d.id; u.wi = 1; }
+  else { const old = u.ws[u.wi]; u.ws[u.wi] = d.id; drops.push({ x: d.x + rnd(-6, 6), y: d.y + rnd(-6, 6), id: old, t0: now }); }
+  d.taken = true; u.pickP = 0; u.burst = null; u.cd = Math.max(u.cd, .2);
+  const k = WEAPONS[d.id];
+  nums.push({ x: u.x, y: u.y, h: 92, txt: k.name, t: 1.2, col: hexCss(k.col) });
+  fx.push({ x: u.x, y: u.y, r: 55, t: .4, T: .4, col: rgbStr(k.col), ring: true });
+  burst(u.x, u.y - 10, 12, hexCss(k.col), 200, 4, .6);
+  gunSound('switch', u);
 }
 function useSuper(u, ang, d) {
   if (phase !== 'live' || !u.alive || u.sup < 1 || u.dash) return false;
@@ -399,6 +511,7 @@ function kill(o, by) {
   } else {
     decals.push({ x: o.x, y: o.y, r: o.r, t: now });
     if (o.kind !== 'turret' && o.kind !== 'boss' && Math.random() < .2) powerups.push({ x: o.x, y: o.y, type: pick(POWER_IDS) });
+    else if (drops.length < 5 && (o.kind === 'brute' ? Math.random() < .45 : o.kind === 'guard' && Math.random() < .12)) drops.push({ x: o.x, y: o.y, id: pick(WEAPON_IDS), t0: now });
     if (o.kind === 'boss') {
       slowT = 1.2;
       for (let i = 0; i < 5; i++) burst(o.x + rnd(-40, 40), o.y + rnd(-40, 40), 20, pick(['#ff2bd6', '#00e5ff', '#ffe14d']), 360, 6, 1.2);
@@ -530,7 +643,8 @@ function allyUpdate(u, dt) {
     const clear = los(u, target), ang = Math.atan2(target.y - u.y, target.x - u.x);
     if (!moved) {
       const low = u.hp < u.max * .35 && u.sup < 1;
-      const want = c.atk.type === 'spread' ? 170 : c.atk.range * .7;
+      botWeapon(u, best);
+      const K = wpn(u), want = K.type === 'spread' ? 170 : K.type === 'chain' ? K.range * .6 : K.range * .7;
       if (u.ammo < 1 || low) {
         if (!b.cover || los(b.cover, target) || b.repath <= 0) {
           b.cover = findCover(u, target); b.repath = .6;
@@ -542,21 +656,22 @@ function allyUpdate(u, dt) {
       } else {
         b.cover = null; b.strafeT -= dt;
         if (b.strafeT <= 0) { b.strafe = Math.random() < .5 ? -1 : 1; b.strafeT = rnd(.35, 1); }
-        const back = best < want * .5 && c.atk.type !== 'spread' ? -.6 : 0;
+        const back = best < want * .5 && K.type !== 'spread' ? -.6 : 0;
         const sx = (-Math.sin(ang) * b.strafe + Math.cos(ang) * back) * speed * .85, sy = (Math.cos(ang) * b.strafe + Math.sin(ang) * back) * speed * .85;
         if (hitsWall(u.x + sx * .15, u.y + sy * .15, u.r)) b.strafe *= -1;
         moveUnit(u, sx, sy, dt);
       }
     }
-    if (b.react <= 0 && clear && best < c.atk.range * .97 + target.r && (u.ammo >= 2 || best < c.atk.range * .6 || Math.random() < dt * 2)) {
-      const aim = autoAim(u, c.atk.range, c.atk.speed, p.lead, target);
+    const K2 = wpn(u);
+    if (b.react <= 0 && clear && best < K2.range * .97 + target.r && (u.ammo >= 2 || best < K2.range * .6 || Math.random() < dt * 2)) {
+      const aim = autoAim(u, K2.range, K2.speed || 0, p.lead, target);
       attack(u, aim.a + rnd(-p.aim, p.aim));
     }
     if (u.sup >= 1 && b.react <= 0 && Math.random() < p.super * dt * 3) allySuper(u, target, best, clear);
   } else {
     b.see = null; b.cover = null;
     if (!moved) {
-      const pw = nearest(powerups, u, 420);
+      const pw = nearest(powerups, u, 420) || (!u.ws[1] && nearest(drops.filter(d => !d.taken), u, 380));
       const gx = leader.x + b.slot * 60, gy = leader.y + 50;
       if (pw) { pathTo(b, u, pw.x, pw.y, .5); followPath(u, speed, dt, b.path); }
       else if (Math.hypot(u.x - gx, u.y - gy) > 110 && !solidAt(gx, gy)) { pathTo(b, u, gx, gy, .6); followPath(u, speed, dt, b.path); }
@@ -570,6 +685,13 @@ function allyUpdate(u, dt) {
     if (target) turnTo(u, Math.atan2(target.y - u.y, target.x - u.x), 9, dt);
     else if (m > 5) turnTo(u, Math.atan2(u.vy, u.vx), 9, dt);
   }
+}
+// Bots nehmen die Waffe, die auf diese Entfernung am meisten Schaden macht
+function botWeapon(u, d) {
+  if (!u.ws[1] || u.burst || u.cd > .1) return;
+  const score = id => { const k = WEAPONS[id]; if (d > k.range * .95) return 0; const per = (k.n || 1) * k.dmg * (k.type === 'spread' && d > 220 ? .4 : 1) * (k.type === 'chain' ? 1.6 : 1); return per / k.reload; };
+  const other = 1 - u.wi;
+  if (score(u.ws[other]) > score(u.ws[u.wi]) * 1.25) switchWeapon(u);
 }
 function allySuper(u, target, d, clear) {
   const s = u.c.sup;
@@ -736,6 +858,7 @@ let touchMode = matchMedia('(pointer: coarse)').matches;
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const atkPos = () => ({ x: cw - 105, y: ch - 100 });
 const supPos = () => cw < 560 ? { x: cw - 105, y: ch - 215 } : { x: cw - 225, y: ch - 62 };
+const swPos = () => cw < 560 ? { x: cw / 2, y: ch - 205 } : { x: cw - 215, y: ch - 168 };
 
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
@@ -743,7 +866,9 @@ addEventListener('keydown', e => {
   keys[k] = true;
   if (!player || phase === 'menu' || phase === 'over') return;
   if (k === ' ') { e.preventDefault(); playerAuto(); }
+  if (k === 'q' || k === 'tab' || k === '1' || k === '2') { e.preventDefault(); if (k === '1' ? player.wi !== 0 : k === '2' ? player.wi !== 1 : true) switchWeapon(player); }
 });
+addEventListener('wheel', () => { if (player && phase !== 'menu' && phase !== 'over') switchWeapon(player); }, { passive: true });
 addEventListener('keyup', e => {
   const k = e.key.toLowerCase(); keys[k] = false;
   if (k === 'e' && player && !touchMode) playerSuperAtCursor();
@@ -755,7 +880,8 @@ cv.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch') {
     touchMode = true;
     const sp = supPos(), x = e.clientX, y = e.clientY;
-    const st = { id: e.pointerId, ox: x, oy: y, x, y, max: 0 };
+    const st = { id: e.pointerId, ox: x, oy: y, x, y, max: 0 }, sw = swPos();
+    if (player && Math.hypot(x - sw.x, y - sw.y) < 34) { switchWeapon(player); return; }
     if (!sticks.sup && Math.hypot(x - sp.x, y - sp.y) < 52) sticks.sup = st;
     else if (!sticks.atk && x > cw * .5) sticks.atk = st;
     else if (!sticks.move && x <= cw * .5) sticks.move = st;
@@ -782,7 +908,7 @@ const release = e => {
     sticks[k] = null;
     if (cancel || !player) continue;
     const v = stickVec(s);
-    const range = k === 'atk' ? player.c.atk.range : player.c.sup.range;
+    const range = k === 'atk' ? wpn(player).range : player.c.sup.range;
     if (s.max < DEAD) k === 'atk' ? playerAuto() : playerSuperAuto();
     else if (v.m >= DEAD) k === 'atk' ? attack(player, Math.atan2(v.y, v.x)) : useSuper(player, Math.atan2(v.y, v.x), v.m * range);
   }
@@ -805,7 +931,7 @@ function stickVec(s) {
 }
 function playerAuto() {
   if (!player.alive) return;
-  const k = player.c.atk, aim = autoAim(player, k.range, k.speed);
+  const k = wpn(player), aim = autoAim(player, k.range, k.speed || 0);
   attack(player, aim ? aim.a : player.a);
 }
 function playerSuperAuto() {
@@ -834,7 +960,7 @@ function playerUpdate(dt) {
   if (keys.a || keys.arrowleft) mx -= 1;
   if (keys.d || keys.arrowright) mx += 1;
   const L = stickVec(sticks.move);
-  if (L.m > .12) { mx = L.x; my = L.y; }
+  if (L.m > .12) { const f = Math.min(1, (L.m - .12) / .38); mx = L.x / L.m * f; my = L.y / L.m * f; }   // voller Lauf ab halbem Weg, auch am Bildschirmrand
   const m = Math.hypot(mx, my);
   if (m > 1) { mx /= m; my /= m; }
   if (phase === 'start') { mx = 0; my = 0; }
@@ -860,11 +986,16 @@ function update(dt) {
     if (u.shieldT > 0) { u.shieldT -= dt; if (u.shieldT <= 0) u.shield = 0; }
     if (u.kind !== 'hero') continue;
     u.cd = Math.max(0, u.cd - dt);
-    if (u.ammo < MAX_AMMO) { u.ammoP += dt / u.c.reload; if (u.ammoP >= 1) { u.ammo++; u.ammoP = 0; } } else u.ammoP = 0;
+    u.kick = Math.max(0, u.kick - dt * 30);
+    if (u.ammo < MAX_AMMO) { u.ammoP += dt / wpn(u).reload; if (u.ammoP >= 1) { u.ammo++; u.ammoP = 0; } } else u.ammoP = 0;
     if (now - u.lastCombat > 3 && phase === 'live') heal(u, u.max * .13 * dt);
     if (u.burst) {
       u.burst.t -= dt;
-      if (u.burst.t <= 0) { spawnShot(u, u.burst.ang + rnd(-u.c.atk.spread, u.c.atk.spread), u.c.atk); u.burst.n--; u.burst.t = u.c.atk.gap; if (u.burst.n <= 0) u.burst = null; }
+      if (u.burst.t <= 0) {
+        const k = u.burst.k, a = u.burst.ang + rnd(-k.spread, k.spread);
+        spawnShot(u, a, k); muzzle(u, a, k); gunSound(k.snd, u); if (u.isPlayer) addShake(k.kick * .5);
+        u.burst.n--; u.burst.t = k.gap; if (u.burst.n <= 0) u.burst = null;
+      }
     }
     if (u.dash) {
       const step = Math.min(u.dash.left, 950 * dt);
@@ -889,6 +1020,18 @@ function update(dt) {
     }
   }
   powerups = powerups.filter(p => !p.taken);
+  // Waffen aufheben: freier Platz sofort, sonst kurz draufstehen (tauscht die gehaltene Waffe)
+  for (const u of heroes()) {
+    if (!u.alive) continue;
+    const d = drops.find(o => !o.taken && now - o.t0 > .8 && Math.hypot(o.x - u.x, o.y - u.y) < R + 18 && !u.ws.includes(o.id));
+    if (!d) { u.pickP = 0; continue; }
+    if (!u.ws[1]) takeDrop(u, d);
+    else if (u.isPlayer) { u.pickP += dt / .7; if (u.pickP >= 1) takeDrop(u, d); }
+  }
+  drops = drops.filter(d => !d.taken);
+  for (const b of beams) b.t -= dt;
+  beams = beams.filter(b => b.t > 0);
+  muzzleT -= dt;
   // Wiederbeleben: ein Teammitglied steht 2,5 s daneben
   for (const d of heroes()) {
     if (!d.downed) continue;
@@ -919,21 +1062,25 @@ function update(dt) {
     const len = s.speed * dt, n = Math.ceil(len / 8);
     for (let i = 0; i < n && !s.dead; i++) {
       s.x += s.dx * len / n; s.y += s.dy * len / n; s.d += len / n;
-      if (s.d > s.range) { s.dead = true; break; }
+      if (s.d > s.range) { s.dead = true; if (s.splash) splashAt(s.x, s.y, s); break; }
       if (!s.pierce && solidAt(s.x, s.y)) {
         s.dead = true;
-        fx.push({ x: s.x, y: s.y, r: 8, t: .15, T: .15, col: s.team === 'A' ? '120,240,255' : '255,80,200' });
-        burst(s.x - s.dx * 4, s.y - s.dy * 4, 4, s.team === 'A' ? '#7defff' : '#ff6bd6', 120, 3, .35);
+        if (s.splash) { splashAt(s.x - s.dx * 6, s.y - s.dy * 6, s); break; }
+        const hc = s.k ? hexCss(s.k.col) : s.team === 'A' ? '#7defff' : '#ff6bd6';
+        fx.push({ x: s.x, y: s.y, r: s.k && s.k.fx === 'plasma' ? 14 : 9, t: .18, T: .18, col: s.k ? rgbStr(s.k.col) : s.team === 'A' ? '120,240,255' : '255,80,200' });
+        burst(s.x - s.dx * 4, s.y - s.dy * 4, s.k ? 7 : 4, hc, 160, 3, .4);
+        if (s.k && s.k.fx === 'tracer') burst(s.x - s.dx * 4, s.y - s.dy * 4, 3, '#fff2c0', 260, 2, .25);
         break;
       }
       for (const o of units) {
         if (!o.alive || o.team === s.team) continue;
         if (Math.hypot(o.x - s.x, o.y - s.y) > o.r + s.r) continue;
         if (s.pierce) { if (s.hits.has(o)) continue; s.hits.add(o); damage(o, s.dmg, s.owner, s.dx, s.dy); }
-        else { damage(o, s.dmg, s.owner, s.dx, s.dy); s.dead = true; break; }
+        else { s.dead = true; if (s.splash) splashAt(s.x, s.y, s); else damage(o, s.dmg, s.owner, s.dx, s.dy); break; }
       }
     }
   }
+  for (const s of shots) if (s.splash && !s.dead && Math.random() < .9) parts.push({ x: s.x - s.dx * 12, y: s.y - s.dy * 12, z: 12, vx: rnd(-20, 20), vy: rnd(-20, 20), vz: rnd(20, 50), t: .55, T: .55, col: Math.random() < .3 ? '#ff9a3a' : '#5b6178', size: rnd(4, 7) });
   shots = shots.filter(s => !s.dead);
   for (const l of lobs) { l.t += dt; if (l.t >= l.T) { l.dead = true; explode(l); } }
   lobs = lobs.filter(l => !l.dead);
@@ -1101,6 +1248,7 @@ const P = {
   discA: pool(() => flat('disc', 0xffffff, 1, true)),
   discN: pool(() => flat('disc', 0x000000, 1, false)),
   rectN: pool(() => flat('rect', 0xffffff, 1, false)),
+  rectA: pool(() => flat('rect', 0xffffff, 1, true)),
   sector: pool(() => { const m = new T3.Mesh(sectorGeo(.5), flatMat(0xffffff, 1, false)); m.renderOrder = 2; return m; }),
   gem: pool(() => { const m = new T3.Mesh(geo('oct', () => new T3.OctahedronGeometry(9)), std(0xffffff, { emissive: 0xffffff, emissiveIntensity: 1.2 })); m.castShadow = true; return m; }),
 };
@@ -1272,10 +1420,18 @@ function buildEnemy(u) {
 // ---------- Quaternius-Modelle (CC0) ----------
 // Held, Gegner und Türme aus dem Cyberpunk Game Kit, der Endboss aus dem Mech Pack, Waffen aus dem Sci-Fi Gun Pack.
 // Bis sie geladen sind (oder falls das Laden scheitert), stehen die einfachen Ersatzfiguren oben im Spiel.
-const MODEL_FILES = { hero: 'Character', drone: 'Enemy_Flying_Gun', guard: 'Enemy_2Legs_Gun', brute: 'Enemy_Large', turret: 'Turret_GunDouble', boss: 'Stan',
-  gun_vektor: 'AR_1', gun_bollwerk: 'AR_4', gun_optik: 'Sniper_1', gun_nano: 'SMG_1' };
+const MODEL_FILES = { hero: 'Character', drone: 'Enemy_Flying_Gun', guard: 'Enemy_2Legs_Gun', brute: 'Enemy_Large', turret: 'Turret_GunDouble', boss: 'Stan' };
+for (const id of WEAPON_IDS) MODEL_FILES['w_' + id] = WEAPONS[id].model;
 const MODEL_H = { hero: 66, drone: 40, guard: 50, brute: 78, turret: 36, boss: 175 };
-const GUN_LEN = { vektor: 34, bollwerk: 32, optik: 42, nano: 26 };
+// Waffenmodell in Waffenfarbe, Lauf zeigt nach +x
+function makeGun(id) {
+  const k = WEAPONS[id], gm = models['w_' + id]; if (!gm) return null;
+  const gun = gm.scene.clone(), gs = k.len / gm.norm.size.x;
+  gun.scale.setScalar(gs);
+  gun.traverse(o => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); if (o.material.name === 'Main' && o.material.emissive) { o.material.color.set(k.col); o.material.emissive.set(k.col); o.material.emissiveIntensity = .7; } } });
+  gun.position.set(-gm.norm.c.x * gs + k.len * .3, -gm.norm.c.y * gs, -gm.norm.c.z * gs);
+  const g = new T3.Group(); g.add(gun); return g;
+}
 const models = {};
 let modelsReady = false;
 if (renderer) {
@@ -1354,15 +1510,7 @@ function buildModel(u) {
   }
   if (key === 'hero') {
     v.hand = (obj.getObjectByName('HandR') || obj.getObjectByName('Hand.R'));
-    const gm = models['gun_' + u.cls];
-    if (gm && v.hand) {
-      const gun = gm.scene.clone(), gs = GUN_LEN[u.cls] / gm.norm.size.x;
-      gun.scale.setScalar(gs);
-      gun.traverse(o => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); if (o.material.name === 'Main' && o.material.emissive) { o.material.color.set(u.c.accent); o.material.emissive.set(u.c.accent); o.material.emissiveIntensity = .6; } if (o.material.emissive) mats.push(o.material); } });
-      const wrap = new T3.Group(); wrap.add(gun);
-      gun.position.set(-gm.norm.c.x * gs + GUN_LEN[u.cls] * .3, -gm.norm.c.y * gs, -gm.norm.c.z * gs);
-      body.add(wrap); v.gun = wrap;
-    }
+    if (v.hand) { v.gun = new T3.Group(); body.add(v.gun); }
     v.ring = flat('ring', u.isPlayer ? 0xb6ff3b : 0x00e5ff, u.isPlayer ? .9 : .55, true); v.ring.scale.setScalar(20); v.ring.position.y = 1; root.add(v.ring);
     v.eye = glowSprite(u.c.accent, 18); root.add(v.eye); v.eye.visible = false;
   } else {
@@ -1390,16 +1538,19 @@ function animateModel(u, v, dt, move) {
   }
   v.mixer.update(dt);
   if (v.gun) {
+    const id = u.ws[u.wi];
+    if (v.gunId !== id) { if (v.gunMesh) v.gun.remove(v.gunMesh); v.gunMesh = makeGun(id); if (v.gunMesh) v.gun.add(v.gunMesh); v.gunId = id; }
     v.gun.visible = !u.downed;
     if (v.hand && !u.downed) {
       v.root.updateMatrixWorld(true);
       v.hand.getWorldPosition(_wp); v.body.worldToLocal(_wp);
-      v.gun.position.set(Math.max(4, _wp.x), 34, Math.max(-16, Math.min(-6, _wp.z)));
+      v.gun.position.set(Math.max(4, _wp.x) - (u.kick || 0) * 1.6, 34 + (u.kick || 0) * .4, Math.max(-16, Math.min(-6, _wp.z)));
+      v.gun.rotation.z = (u.kick || 0) * .03;
     }
   }
 }
 
-const visUnits = new Set();
+const visUnits = new Set(), dropVis = new Set();
 function syncUnit(u, dt) {
   let v = u.vis;
   if (!v) { v = u.vis = (modelsReady && buildModel(u)) || (u.kind === 'hero' ? buildHero(u) : buildEnemy(u)); scene.add(v.root); visUnits.add(u); }
@@ -1484,8 +1635,8 @@ function viewUnit() {
   return heroes().find(u => u.alive) || player;
 }
 function aim3(u, kind, ang, m) {
-  const k = kind === 'atk' ? u.c.atk : u.c.sup, dx = Math.cos(ang), dy = Math.sin(ang);
-  const col = kind === 'atk' ? 0x00e5ff : 0xffe14d, op = kind === 'atk' ? .22 : .3;
+  const k = kind === 'atk' ? wpn(u) : u.c.sup, dx = Math.cos(ang), dy = Math.sin(ang);
+  const col = kind === 'atk' ? k.col : 0xffe14d, op = kind === 'atk' ? .22 : .3;
   if (k.type === 'grenade' || k.type === 'heal') {
     const L = Math.max(60, k.range * m), tx = u.x + dx * L, ty = u.y + dy * L;
     const line = P.rectN.next(); setCol(line, col, op); line.scale.set(L, 1, 3); line.rotation.y = -ang; line.position.set(u.x, 1.2, u.y);
@@ -1514,7 +1665,7 @@ function draw(dt) {
   scene.fog.near = D * .9; scene.fog.far = D * 2.3;
   sun.position.set(cam.x - 380, 760, cam.y + 260); sun.target.position.set(cam.x, 0, cam.y);
   const sc = sun.shadow.camera, ext = D * .75; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 10; sc.far = 2200; sc.updateProjectionMatrix();
-  if (v) { playerLight.position.set(v.x, 40, v.y); playerLight.color.set(v.c.accent); playerLight.visible = true; } else playerLight.visible = false;
+  if (v) { playerLight.position.set(v.x, 40, v.y); playerLight.color.set(muzzleT > 0 && v === player ? muzzleCol : v.c.accent); playerLight.intensity = muzzleT > 0 && v === player ? 9 : 2.5; playerLight.visible = true; } else playerLight.visible = false;
 
   syncGrid();
   for (const g of gateMeshes) {
@@ -1531,11 +1682,60 @@ function draw(dt) {
   for (const p of pools) p.begin();
   // Projektile
   for (const s of shots) {
-    const A = s.team === 'A', col = s.pierce ? 0xffe14d : A ? 0x00e5ff : 0xff2b96, r = s.big ? 8 : s.pierce ? 7 : 4.5;
+    const A = s.team === 'A', f = s.k && !s.pierce ? s.k.fx : null;
+    const col = s.pierce ? 0xffe14d : s.k ? s.k.col : A ? 0x00e5ff : 0xff2b96, ang = Math.atan2(s.dy, s.dx);
+    let r = s.big ? 8 : s.pierce ? 7 : 4.5, tail = 0, tw = 0, tcol = col;
+    if (f === 'tracer') { r = 3; tail = 46; tw = 3; tcol = 0xfff0b0; }
+    else if (f === 'bolt') { r = 4; tail = 34; tw = 5; }
+    else if (f === 'rail') { r = 6; tail = 150; tw = 7; }
+    else if (f === 'plasma') { r = 6.5; tail = 18; tw = 9; }
+    else if (f === 'rocket') { r = 5; }
+    else if (s.pierce) { tail = 120; tw = 10; }
+    if (tail) {
+      const L = Math.min(tail, s.d), t1 = P.rectA.next(); setCol(t1, tcol, .55); t1.scale.set(L, 1, tw); t1.rotation.y = -ang + Math.PI; t1.position.set(s.x, 26, s.y);
+      const t2 = P.rectA.next(); setCol(t2, 0xffffff, .7); t2.scale.set(L * .6, 1, Math.max(1.2, tw * .3)); t2.rotation.y = -ang + Math.PI; t2.position.set(s.x, 26.2, s.y);
+    }
+    if (f === 'rocket') {
+      const b = P.rectN.next(); setCol(b, 0x2a2f40, 1); b.scale.set(18, 1, 6); b.rotation.y = -ang + Math.PI; b.position.set(s.x + s.dx * 6, 26, s.y + s.dy * 6);
+      const fl = P.glow.next(); fl.material.color.set(0xff8a2a); fl.scale.setScalar(30 + Math.random() * 14); fl.position.set(s.x - s.dx * 14, 26, s.y - s.dy * 14);
+    }
     const g = P.glow.next(); g.material.color.set(col); g.scale.setScalar(r * 6); g.position.set(s.x, 26, s.y);
     const c = P.glow.next(); c.material.color.set(0xffffff); c.scale.setScalar(r * 2.2); c.position.set(s.x, 26, s.y);
-    const t = P.glow.next(); t.material.color.set(col); t.scale.setScalar(r * 3.5); t.position.set(s.x - s.dx * 14, 26, s.y - s.dy * 14);
+    if (!f) { const t = P.glow.next(); t.material.color.set(col); t.scale.setScalar(r * 3.5); t.position.set(s.x - s.dx * 14, 26, s.y - s.dy * 14); }
   }
+  // Strahlen und Blitzbögen
+  for (const b of beams) {
+    const a = b.t / b.T, dx = b.x1 - b.x0, dy = b.y1 - b.y0, L = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+    if (L < 1) continue;
+    if (b.arc) {
+      const n = Math.max(3, Math.round(L / 28)), nx = -dy / L, ny = dx / L;
+      let px = b.x0, py = b.y0;
+      for (let i = 1; i <= n; i++) {
+        const o = i === n ? 0 : rnd(-14, 14), qx = b.x0 + dx * i / n + nx * o, qy = b.y0 + dy * i / n + ny * o;
+        const sl = Math.hypot(qx - px, qy - py), sa = Math.atan2(qy - py, qx - px);
+        const m1 = P.rectA.next(); setCol(m1, b.col, .8 * a); m1.scale.set(sl, 1, b.w * 2.4); m1.rotation.y = -sa; m1.position.set(px, 28, py);
+        const m2 = P.rectA.next(); setCol(m2, 0xffffff, a); m2.scale.set(sl, 1, b.w * .6); m2.rotation.y = -sa; m2.position.set(px, 28.2, py);
+        px = qx; py = qy;
+      }
+    } else {
+      const w = b.w * (.5 + a * .8);
+      const m1 = P.rectA.next(); setCol(m1, b.col, .75 * a); m1.scale.set(L, 1, w * 2.2); m1.rotation.y = -ang; m1.position.set(b.x0, 28, b.y0);
+      const m2 = P.rectA.next(); setCol(m2, 0xffffff, a); m2.scale.set(L, 1, w * .5); m2.rotation.y = -ang; m2.position.set(b.x0, 28.2, b.y0);
+    }
+    const g0 = P.glow.next(); g0.material.color.set(b.col); g0.scale.setScalar(40 * a); g0.position.set(b.x0, 28, b.y0);
+    const g1 = P.glow.next(); g1.material.color.set(b.col); g1.scale.setScalar(50 * a); g1.position.set(b.x1, 28, b.y1);
+  }
+  // Waffen zum Aufheben
+  for (const d of drops) {
+    const k = WEAPONS[d.id], y = 22 + Math.sin(now * 3 + d.x) * 4;
+    const r = P.ringA.next(); setCol(r, k.col, .7); r.scale.setScalar(22 + Math.sin(now * 5) * 2); r.position.set(d.x, 1.4, d.y);
+    const g = P.glow.next(); g.material.color.set(k.col); g.scale.setScalar(70); g.position.set(d.x, y, d.y);
+    if (!d.vis && modelsReady) { d.vis = makeGun(d.id); if (d.vis) { d.vis.scale.setScalar(1.3); scene.add(d.vis); dropVis.add(d); } }
+    if (d.vis) { d.vis.position.set(d.x, y, d.y); d.vis.rotation.y = now * 1.6; }
+    else { const m = P.gem.next(); m.material.color.set(k.col); m.material.emissive.set(k.col); m.position.set(d.x, y, d.y); m.rotation.y = now * 2; }
+    if (player && player.pickP > 0 && Math.hypot(d.x - player.x, d.y - player.y) < R + 18) { const q = P.ringA.next(); setCol(q, 0xffffff, .9); q.scale.setScalar(14 + 16 * player.pickP); q.position.set(d.x, 1.6, d.y); }
+  }
+  for (const d of [...dropVis]) if (!drops.includes(d)) { scene.remove(d.vis); dropVis.delete(d); }
   // Wurfgeschosse
   for (const l of lobs) {
     const f = l.t / l.T, x = l.x0 + (l.x1 - l.x0) * f, y = l.y0 + (l.y1 - l.y0) * f, h = 30 + Math.sin(Math.PI * f) * 110;
@@ -1559,7 +1759,7 @@ function draw(dt) {
   for (const f of fx) {
     const p = 1 - f.t / f.T, col = `rgb(${f.col})`;
     if (f.ring) { const r = P.ringA.next(); setCol(r, colOf(col), 1 - p); r.scale.setScalar(f.r * (.3 + .7 * p)); r.position.set(f.x, 2, f.y); continue; }
-    if (f.flash) { const g = P.glow.next(); g.material.color.copy(colOf(col)); g.scale.setScalar(f.r * 3); g.position.set(f.x, 28, f.y); continue; }
+    if (f.flash) { const g = P.glow.next(); g.material.color.copy(colOf(col)); g.scale.setScalar(f.r * 3 * (1 - p * .5)); g.position.set(f.x, f.h || 28, f.y); continue; }
     const d = P.discA.next(); setCol(d, colOf(col), .5 * (1 - p)); d.scale.setScalar(f.r * (.4 + .6 * p)); d.position.set(f.x, 1.5, f.y);
     const g = P.glow.next(); g.material.color.copy(colOf(col)).multiplyScalar(1 - p); g.scale.setScalar(f.r * 2.5 * (.5 + p)); g.position.set(f.x, 24, f.y);
   }
@@ -1577,7 +1777,7 @@ function draw(dt) {
     if (!touchMode && mouse.seen) {
       const w = cursorWorld(), ang = Math.atan2(w.y - player.y, w.x - player.x);
       const sup = (mouse.right || keys.e) && player.sup >= 1;
-      aim3(player, sup ? 'sup' : 'atk', ang, Math.min(1, Math.hypot(w.x - player.x, w.y - player.y) / (sup ? player.c.sup.range : player.c.atk.range)));
+      aim3(player, sup ? 'sup' : 'atk', ang, Math.min(1, Math.hypot(w.x - player.x, w.y - player.y) / (sup ? player.c.sup.range : wpn(player).range)));
     }
     if (player.buffs.dmg > 0 || player.buffs.speed > 0) { const r = P.ringA.next(); setCol(r, player.buffs.dmg > 0 ? 0xff3b6b : 0x00e5ff, .9); r.scale.setScalar(25 + Math.sin(now * 10) * 1.5); r.position.set(player.x, 1.6, player.y); }
     if (player.sup >= 1) { const r = P.ringA.next(); setCol(r, 0xffe14d, .5 + .4 * Math.sin(now * 8)); r.scale.setScalar(28); r.position.set(player.x, 1.8, player.y); }
@@ -1665,6 +1865,13 @@ function drawOverlay() {
       }
     }
   }
+  if (phase !== 'menu') for (const d of drops) {
+    const k = WEAPONS[d.id], q = toScreen(d.x, 58, d.y);
+    ctx.font = `700 ${Math.round(12 * us)}px "Chakra Petch",sans-serif`; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(5,6,13,.7)'; const w = ctx.measureText(k.name).width + 10 * us; ctx.fillRect(q.x - w / 2, q.y - 12 * us, w, 17 * us);
+    ctx.fillStyle = hexCss(k.col); ctx.fillText(k.name, q.x, q.y);
+    if (player && player.ws[1] && Math.hypot(d.x - player.x, d.y - player.y) < 80 && !player.ws.includes(d.id)) { ctx.fillStyle = '#e6f1ff'; ctx.font = `600 ${Math.round(10 * us)}px "Chakra Petch",sans-serif`; ctx.fillText('draufstellen zum Tauschen', q.x, q.y + 15 * us); }
+  }
   ctx.globalAlpha = .45; ctx.fillStyle = scanPat; ctx.fillRect(0, 0, cw, ch); ctx.globalAlpha = 1;
   if (player && phase !== 'menu') {
     const low = player.alive && player.hp < player.max * .3;
@@ -1690,12 +1897,23 @@ function drawOverlay() {
       ctx.globalAlpha = 1;
       ctx.fillStyle = '#05060d'; ctx.font = '700 12px "Chakra Petch",sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('SUPER', sp.x + sv.x * 36, sp.y + sv.y * 36 + 4);
+      // Waffenwechsel
+      const sw = swPos(), k0 = wpn(player), k1 = player.ws[1] ? WEAPONS[player.ws[1 - player.wi]] : null;
+      ctx.globalAlpha = k1 ? .9 : .35; ctx.fillStyle = '#0b0f20'; ctx.beginPath(); ctx.arc(sw.x, sw.y, 26, 0, 7); ctx.fill();
+      ctx.strokeStyle = hexCss(k0.col); ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#e6f1ff'; ctx.font = '700 20px "Chakra Petch",sans-serif'; ctx.fillText('⇄', sw.x, sw.y + 7);
+      ctx.globalAlpha = 1; ctx.font = '700 11px "Chakra Petch",sans-serif'; ctx.fillStyle = hexCss(k0.col);
+      ctx.fillText(k0.name, sw.x, sw.y - 34);
+      if (k1) { ctx.fillStyle = 'rgba(230,241,255,.55)'; ctx.fillText(k1.name, sw.x, sw.y + 42); }
     } else {
       const bx = cw / 2, by = ch - 26;
       ctx.fillStyle = 'rgba(8,10,22,.85)'; ctx.fillRect(bx - 110, by - 12, 220, 22);
       ctx.fillStyle = '#ffe14d'; ctx.fillRect(bx - 106, by - 8, 212 * player.sup, 14);
       ctx.fillStyle = player.sup >= 1 ? '#05060d' : '#e6f1ff'; ctx.font = '700 13px "Chakra Petch",sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(player.sup >= 1 ? 'Super bereit · Rechtsklick oder E' : `Super ${Math.floor(player.sup * 100)} %`, bx, by + 4);
+      const k0 = wpn(player), k1 = player.ws[1] ? WEAPONS[player.ws[1 - player.wi]] : null;
+      ctx.font = '700 14px "Chakra Petch",sans-serif'; ctx.fillStyle = hexCss(k0.col);
+      ctx.fillText(k1 ? `${k0.name}   ⇄ ${k1.name} (Q / Mausrad)` : k0.name, bx, by - 22);
     }
   }
 }
@@ -1777,43 +1995,139 @@ $('bAgain').addEventListener('click', () => { initAudio(); playMusic(); $('over'
 $('bMenu').addEventListener('click', () => { $('over').classList.remove('on'); phase = 'menu'; player = null; units = []; boss = null; $('boss').classList.remove('on'); $('menu').classList.add('on'); });
 
 // ---------- Klang ----------
-let ac = null, noise = null;
+let ac = null, noise = null, master = null, rev = null;
 function initAudio() {
   try {
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
-      noise = ac.createBuffer(1, ac.sampleRate * .6, ac.sampleRate);
+      noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      // Kompressor gegen Übersteuern, kurzer Hall für Raumklang
+      master = ac.createDynamicsCompressor(); master.threshold.value = -14; master.knee.value = 10; master.ratio.value = 5;
+      master.attack.value = .002; master.release.value = .15; master.connect(ac.destination);
+      const L = Math.floor(ac.sampleRate * 1.1), ir = ac.createBuffer(2, L, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let i = 0; i < L; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 4); }
+      rev = ac.createConvolver(); rev.buffer = ir; const rg = ac.createGain(); rg.gain.value = .5; rev.connect(rg).connect(master);
     }
     if (ac.state === 'suspended') ac.resume().catch(() => {});
   } catch { ac = null; }
 }
-function tone(type, f0, f1, len, vol) {
-  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
+// Ausgang mit Lautstärke und Hallanteil
+function bus(vol, wet) {
+  const g = ac.createGain(); g.gain.value = vol; g.connect(master);
+  if (wet) { const w = ac.createGain(); w.gain.value = wet; g.connect(w).connect(rev); }
+  return g;
+}
+function nz(t, len, type, f0, f1, q, vol, dest) {
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  n.buffer = noise; f.type = type; f.Q.value = q;
+  f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
-  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + .02);
+  n.connect(f).connect(g).connect(dest); n.start(t, Math.random() * 1.2); n.stop(t + len + .02);
+  return g;
+}
+function osc(t, type, f0, f1, len, vol, dest, att = .002, lp = 0) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  let src = o;
+  if (lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; o.connect(f); src = f; }
+  src.connect(g).connect(dest); o.start(t); o.stop(t + len + .02);
+  return o;
+}
+function tone(type, f0, f1, len, vol) { osc(ac.currentTime, type, f0, f1, len, vol, bus(1, 0)); }
+function vol3(src, base) {
+  const v = viewUnit(), d = v ? Math.hypot(src.x - v.x, src.y - v.y) : 0;
+  return Math.max(0, 1 - d / 1300) * base;
+}
+// Waffenklänge: Schusswaffen mit Knall, Körper und Bass; Laser mit Frequenz-Sweep
+function gunSound(kind, src) {
+  if (!ac || ac.state !== 'running') return;
+  const own = src && src.isPlayer, v = vol3(src, own ? .5 : .32);
+  if (v < .01) return;
+  const t = ac.currentTime + .005, r = rnd(.94, 1.06);
+  if (kind === 'rifle') {
+    const o = bus(v, .3);
+    nz(t, .045, 'highpass', 4200, 1800, .8, 1.1, o);           // Knall
+    nz(t, .16, 'lowpass', 3000 * r, 260, 1.2, .9, o);          // Körper
+    osc(t, 'sine', 170 * r, 48, .13, 1.2, o);                  // Druck
+    osc(t, 'sawtooth', 1300 * r, 300, .05, .12, o, .001, 3000); // Puls-Anteil
+  } else if (kind === 'gatling') {
+    const o = bus(v * .7, .2);
+    nz(t, .03, 'highpass', 4500, 2000, .8, 1, o);
+    nz(t, .09, 'lowpass', 2600 * r, 300, 1, .8, o);
+    osc(t, 'sine', 140 * r, 55, .08, 1, o);
+  } else if (kind === 'shotgun') {
+    const o = bus(v * 1.1, .4);
+    nz(t, .06, 'highpass', 3500, 1200, .7, 1.2, o);
+    nz(t, .38, 'lowpass', 2200 * r, 120, 1, 1.2, o);
+    osc(t, 'sine', 115 * r, 34, .3, 1.6, o);
+    osc(t, 'sawtooth', 700, 90, .18, .2, o, .001, 1500);       // Plasma-Zischen
+    nz(t + .3, .025, 'highpass', 5000, 3000, 2, .35, o);       // Nachladen: klick
+    nz(t + .4, .03, 'bandpass', 2500, 1800, 3, .4, o);         // ... klack
+  } else if (kind === 'rail') {
+    const o = bus(v * 1.05, .5);
+    osc(t, 'sine', 500, 2600, .07, .25, o, .03);               // Aufladen
+    nz(t + .06, .09, 'highpass', 7000, 2200, .8, 1.2, o);      // Knall
+    osc(t + .06, 'sawtooth', 2600 * r, 70, .45, .45, o, .001, 5000);
+    osc(t + .06, 'square', 1300 * r, 40, .3, .15, o, .001, 2500);
+    osc(t + .06, 'sine', 95, 28, .35, 1.3, o);
+  } else if (kind === 'laser') {
+    const o = bus(v * .9, .25);
+    osc(t, 'square', 1900 * r, 240, .14, .35, o, .001, 4500);
+    osc(t, 'sawtooth', 1950 * r, 250, .14, .2, o, .001, 4500);
+    osc(t, 'sine', 3800 * r, 900, .08, .25, o);
+    nz(t, .02, 'highpass', 6000, 4000, 1, .3, o);
+  } else if (kind === 'beam') {
+    const o = bus(v * .9, .35);
+    osc(t, 'sawtooth', 165, 120, .32, .35, o, .01, 2400);
+    osc(t, 'sawtooth', 168, 122, .32, .35, o, .01, 2400);
+    osc(t, 'sine', 3200 * r, 1300, .28, .25, o, .005);
+    osc(t, 'square', 640 * r, 520, .3, .12, o, .005, 1800);
+    nz(t, .05, 'highpass', 6000, 3000, 1, .5, o);
+  } else if (kind === 'rocket') {
+    const o = bus(v, .35);
+    osc(t, 'sine', 130, 40, .22, 1.3, o);
+    nz(t, .12, 'lowpass', 1600, 200, 1, .9, o);
+    nz(t + .02, .5, 'bandpass', 500, 2600, 1.4, .9, o);        // Zischen
+  } else if (kind === 'boom') {
+    const o = bus(vol3(src, .55), .55);
+    nz(t, .05, 'highpass', 3000, 1000, .7, 1, o);
+    nz(t, .9, 'lowpass', 2200, 60, .8, 1.5, o);
+    osc(t, 'sine', 95, 26, .8, 1.8, o);
+  } else if (kind === 'tesla') {
+    const o = bus(v * .9, .3), g = ac.createGain(); g.connect(o);
+    for (let i = 0; i < 16; i++) g.gain.setValueAtTime(Math.random() < .55 ? rnd(.4, 1) : 0, t + i * .016);
+    g.gain.setValueAtTime(0, t + .27);
+    nz(t, .28, 'bandpass', 3800, 2400, 1.5, 1.4, g);           // Knistern
+    osc(t, 'sawtooth', 110, 95, .26, .3, o, .005, 1200);       // Brummen
+    osc(t, 'sine', 5200, 700, .07, .3, o);
+  } else if (kind === 'switch') {
+    const o = bus(v * .8, .1);
+    nz(t, .02, 'highpass', 3500, 2500, 2, .6, o);
+    nz(t + .07, .03, 'bandpass', 1800, 1400, 4, .7, o);
+    osc(t + .07, 'sine', 900, 1500, .06, .15, o);
+  }
 }
 function sound(type, src) {
   if (!ac || ac.state !== 'running') return;
-  const v = viewUnit();
-  const d = v ? Math.hypot(src.x - v.x, src.y - v.y) : 0;
-  const vol = Math.max(0, 1 - d / 1300) * .3;
+  const vol = vol3(src, .3);
   if (vol < .01) return;
+  const t = ac.currentTime;
   if (type === 0) { tone('sine', 660, 1320, .25, vol * .5); return; }          // Heilen, Power-up, Tor
   if (type === 6) { tone('square', 220, 880, .3, vol * .45); return; }         // Super
   if (type === 8) { tone('square', 1500, 900, .06, .07); return; }             // eigener Treffer
   if (type === 9) { tone('sawtooth', 220, 90, .15, .12); return; }             // selbst getroffen
-  if (type === 11) { tone('square', 900, 300, .08, vol * .2); return; }        // Gegnerschuss
+  if (type === 11) {                                                           // Gegnerschuss: tiefer Laser
+    const o = bus(vol * .8, .2);
+    osc(t, 'square', 760, 170, .12, .3, o, .001, 2600); osc(t, 'sawtooth', 380, 90, .12, .2, o, .001, 1500);
+    return;
+  }
   if (type === 12) { tone('sawtooth', 90, 420, .6, vol * .6); return; }        // Sturmangriff kündigt sich an
-  const t = ac.currentTime, g = ac.createGain(), f = ac.createBiquadFilter();
-  const len = { 1: .1, 3: .28, 5: .4, 7: .6 }[type], freq = { 1: 3200, 3: 1500, 5: 1100, 7: 500 }[type];
-  const n = ac.createBufferSource(); n.buffer = noise;
-  f.type = 'lowpass'; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(150, t + len);
-  g.gain.setValueAtTime(vol * (type === 7 ? 1.6 : 1), t); g.gain.exponentialRampToValueAtTime(.001, t + len);
-  n.connect(f).connect(g).connect(ac.destination); n.start(t); n.stop(t + len + .02);
-  if (type === 1 || type === 5) tone('sawtooth', type === 5 ? 1800 : 1200, 200, type === 5 ? .25 : .08, vol * .15);   // Laser-Anteil
+  if (type === 7) { gunSound('boom', src); return; }                           // Explosion
+  const o = bus(vol, .3);
+  nz(t, .2, 'lowpass', 1500, 150, 1, 1, o);
 }
 
 // ---------- Musik (Hardstyle-Track, erzeugt mit Lyria) ----------

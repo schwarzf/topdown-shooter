@@ -10,11 +10,13 @@ Koop-Cyberpunk-Shooter in 3D für den Browser, mit schräger Kamera von oben. Du
 - Linker Daumen: laufen
 - Roter Feuerstick: antippen zielt automatisch, ziehen zeigt die Zielhilfe, loslassen schießt. Zurück in die Mitte ziehen bricht ab.
 - Gelber Super-Stick: füllt sich durch Treffer und funktioniert genauso.
+- ⇄-Knopf: zwischen deinen zwei Waffen wechseln
 
 **Computer**
 - WASD oder Pfeiltasten: laufen
 - Linksklick: zum Mauszeiger schießen, Leertaste: automatisch zielen
 - Rechtsklick oder E halten: Super-Zielhilfe, loslassen löst aus
+- Q, Tab, Mausrad oder 1/2: Waffe wechseln
 - M: Musik an oder aus
 
 ## Ablauf
@@ -44,6 +46,26 @@ Ist ein Sektor gesäubert, öffnet sich das Energietor zum nächsten. Ein Pfeil 
 
 Deine beiden Mitstreiter Echo und Kobalt bekommen zufällig zwei der anderen Klassen.
 
+## Waffen
+
+Jeder Cyborg trägt bis zu zwei Waffen: die seiner Klasse und eine aufgehobene. Am Anfang jedes Sektors liegen zwei Waffen bereit, Brecher und manchmal Wächter lassen welche fallen.
+
+- **Aufheben:** Ist der zweite Platz frei, drüberlaufen. Sind beide belegt, kurz draufstehen bleiben: Dann tauschst du die Waffe in der Hand und lässt die alte liegen.
+- **Wechseln:** ⇄-Knopf, Q, Tab, Mausrad oder 1/2. Die Bots wechseln selbst auf die Waffe, die zur Entfernung passt.
+
+| Waffe | Art |
+|---|---|
+| Pulsgewehr | Dreierstoß mit Leuchtspur |
+| Plasma-Schrot | sechs Plasmakugeln im Fächer, stark auf kurze Distanz |
+| Railgun | ein schwerer, schneller Schuss auf große Distanz |
+| Zwillingsblaster | zwei Laserbolzen |
+| Gatling | acht schnelle Schüsse mit Streuung |
+| Laserlanze | sofortiger Strahl, durchschlägt alle Gegner in der Linie |
+| Raketenwerfer | Rakete mit Rauchspur, explodiert mit Flächenschaden und sprengt Container |
+| Tesla-Bogen | Blitz springt auf bis zu drei weitere Gegner und lähmt Maschinen kurz |
+
+Alle Waffenklänge werden im Browser erzeugt (WebAudio): Schusswaffen mit Knall, Körper und Bass, Laser mit Frequenz-Sweep, dazu ein kurzer Hall.
+
 ## Gegner
 
 - **Drohne:** schnell, schwach, einzelne Schüsse
@@ -70,7 +92,7 @@ Alle Modelle in `models/` stammen von [Quaternius](https://quaternius.com) und s
 | `Enemy_Large.glb` | Brecher | Cyberpunk Game Kit |
 | `Turret_GunDouble.glb` | Geschützturm | Cyberpunk Game Kit |
 | `Stan.glb` | Endboss KERN-Koloss | Animated Mech Pack |
-| `AR_1.glb`, `AR_4.glb`, `Sniper_1.glb`, `SMG_1.glb` | Waffen der vier Klassen | Sci-Fi Modular Gun Pack |
+| `AR_1.glb`, `AR_4.glb`, `AR_6.glb`, `Sniper_1.glb`, `Sniper_3.glb`, `SMG_1.glb`, `Grenade_1.glb`, `Pistol_3.glb` | die acht Waffen | Sci-Fi Modular Gun Pack |
 
 Bezogen über die Sammlung [trebeljahr/quaternius-showcase](https://github.com/trebeljahr/quaternius-showcase). Die Farben werden im Spiel per Code auf den Neon-Stil umgefärbt.
 
