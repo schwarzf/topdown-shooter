@@ -22,6 +22,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #feed div{background:var(--panel);padding:2px 8px;border-radius:6px}
 #feed .a{color:#8db8f5}#feed .b{color:#f29a91}
 @media(max-width:720px){#feed{top:calc(54px + env(safe-area-inset-top))}}
+#bMusic{position:fixed;z-index:5;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-height:40px;padding:6px 12px;font-size:14px;background:rgba(18,16,13,.82)}
+#bMusic[aria-pressed=false]{opacity:.65}
+@media(max-width:720px){#bMusic{top:calc(54px + env(safe-area-inset-top))}}
 #msg{top:28%;left:50%;transform:translate(-50%,-50%);font-size:clamp(22px,5vw,40px);font-weight:700;text-align:center;opacity:0;transition:opacity .3s;width:90%}
 #msg.on{opacity:1}
 button{font:600 16px "Chakra Petch",system-ui,sans-serif;color:var(--ink);background:#2b261f;border:2px solid #5b5040;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
@@ -62,6 +65,7 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
 <div class="hud" id="top"><span class="a">Blau</span><span class="a pips" id="sa">○○</span><span id="timer">Knockout</span><span class="b pips" id="sb">○○</span><span class="b">Rot</span></div>
 <div class="hud" id="feed"></div>
 <div class="hud" id="msg"></div>
+<button id="bMusic" aria-pressed="true">♪ Musik an</button>
 
 <div class="ov on" id="menu"><div class="card">
   <h1>Grenzposten</h1>
@@ -94,6 +98,6 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
   <div class="row"><button class="prim" id="bAgain">Nochmal</button><button id="bMenu">Zum Menü</button></div>
 </div></div>
 
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

@@ -58,9 +58,14 @@ Treffer-Blitz und Rückstoß, Treffersounds, Bildschirmwackeln (aus bei „Beweg
 
 Die verbündeten und gegnerischen Bots bekommen zufällige Klassen.
 
+## Musik
+
+Der Hardstyle-Track „Relentless Drive“ (`music.mp3`, 150 BPM, instrumental, rund 68 Sekunden) wurde mit Googles Musikmodell Lyria 4 erzeugt. Er startet mit dem Match, läuft nahtlos in Schleife und lässt sich oben rechts über „Musik“ oder am Computer mit der Taste M ein- und ausschalten. Die Einstellung bleibt gespeichert.
+
 ## Aufbau
 
 - `index.html`: Oberfläche (Punktestand, Menü mit Klassen-, Modus- und Gegnerwahl, Endbildschirm) und Styles
+- `music.mp3`: Hintergrundmusik
 - `game.js`: das ganze Spiel. Karte (obere Hälfte, um 180° gespiegelt), Kollision, Projektile, Klassen und Supers, Wegfindung per Breitensuche, Bot-KI, zeilenweises Rendering auf Canvas für die 3/4-Perspektive, Touch- und Maussteuerung, Sound per WebAudio.
 
 Die Karte ist das Array `TOP` am Anfang von `game.js`: `#` Mauer, `x` Kiste, `b` Busch, `B` Spawn Rot, `.` Boden. Die untere Hälfte und der blaue Spawn entstehen automatisch. Klassenwerte stehen im Objekt `CLASSES`, Power-ups in `POWERS`, Modi in `MODES`. Wird `game.js` geändert, muss die Versionsnummer in `index.html` (`game.js?v=…`) erhöht werden, damit Browser keine alte Fassung aus dem Cache laden.

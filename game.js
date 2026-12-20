@@ -560,7 +560,7 @@ const STICK = 60, DEAD = .28;
 let touchMode = matchMedia('(pointer: coarse)').matches;
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const atkPos = () => ({ x: cw - 105, y: ch - 100 });
-const supPos = () => ({ x: cw - 225, y: ch - 62 });
+const supPos = () => cw < 560 ? { x: cw - 105, y: ch - 215 } : { x: cw - 225, y: ch - 62 };
 
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
@@ -1004,12 +1004,15 @@ function viewUnit() {
 function draw() {
   const v = player ? viewUnit() : null;
   let tx = W * TS / 2 + Math.cos(now * .1) * 300, ty = H * TS / 2 + Math.sin(now * .13) * 160;
-  if (v) { tx = v.x; ty = v.y - 20; }
+  if (v) { tx = v.x; ty = v.y + (touchMode ? 50 / scale : -20); }
   const k = phase === 'menu' ? .02 : .14;
   cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
   const hw = cw / 2 / scale, hh = ch / 2 / scale, mw = W * TS, mh = H * TS;
-  cam.x = hw * 2 < mw ? Math.max(hw, Math.min(mw - hw, cam.x)) : mw / 2;
-  cam.y = hh * 2 < mh + WALL_H ? Math.max(hh - WALL_H, Math.min(mh - hh, cam.y)) : mh / 2;
+  // Auf Touchgeräten darf die Kamera über den Rand schwenken, damit die eigene Figur nicht unter den Sticks verschwindet
+  const ex = touchMode ? hw * .5 : 0, ey = touchMode ? hh * .6 : 0;
+  const xl = hw - ex, xh = mw - hw + ex, yl = hh - WALL_H - ey * .4, yh = mh - hh + ey;
+  cam.x = xl <= xh ? Math.max(xl, Math.min(xh, cam.x)) : mw / 2;
+  cam.y = yl <= yh ? Math.max(yl, Math.min(yh, cam.y)) : mh / 2;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sx = reduce ? 0 : (Math.random() - .5) * shake, sy = reduce ? 0 : (Math.random() - .5) * shake;
 
@@ -1200,7 +1203,7 @@ function hud(dt) {
 }
 
 // Menü: Modus, Klasse und Schwierigkeit
-$('bStart').addEventListener('click', () => { initAudio(); $('menu').classList.remove('on'); newMatch(); });
+$('bStart').addEventListener('click', () => { initAudio(); playMusic(); $('menu').classList.remove('on'); newMatch(); });
 {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('grenzposten') || '{}'); } catch {}
@@ -1238,7 +1241,7 @@ function gameOver() {
   $('overP').textContent = `${res}Du: ${player.kills} Abschüsse, ${player.deaths} mal ausgeschaltet, ${player.dealt} Schaden. Bester Spieler: ${mvp.name}.`;
   $('over').classList.add('on');
 }
-$('bAgain').addEventListener('click', () => { $('over').classList.remove('on'); newMatch(); });
+$('bAgain').addEventListener('click', () => { initAudio(); playMusic(); $('over').classList.remove('on'); newMatch(); });
 $('bMenu').addEventListener('click', () => { $('over').classList.remove('on'); phase = 'menu'; player = null; units = []; $('menu').classList.add('on'); });
 
 // ---------- Klang ----------
@@ -1279,6 +1282,45 @@ function sound(type, src) {
   n.connect(f).connect(g).connect(ac.destination); n.start(t); n.stop(t + len + .02);
 }
 
+// ---------- Musik (Hardstyle-Track, erzeugt mit Lyria) ----------
+let musicOn = true, musicBuf = null, musicSrc = null, musicGain = null, musicLoading = false;
+try { musicOn = localStorage.getItem('grenzposten-musik') !== 'aus'; } catch {}
+function markMusic() {
+  const b = $('bMusic'); if (!b) return;
+  b.setAttribute('aria-pressed', musicOn); b.textContent = musicOn ? '♪ Musik an' : '♪ Musik aus';
+}
+async function loadMusic() {
+  if (musicBuf || musicLoading || !ac) return;
+  musicLoading = true;
+  try {
+    const r = await fetch('music.mp3');
+    const ab = await r.arrayBuffer();
+    musicBuf = await new Promise((res, rej) => ac.decodeAudioData(ab, res, rej));
+  } catch { musicLoading = false; return; }
+  musicLoading = false;
+  if (musicOn) playMusic();
+}
+function playMusic() {
+  if (!ac || !musicOn || musicSrc) return;
+  if (!musicBuf) { loadMusic(); return; }
+  if (!musicGain) { musicGain = ac.createGain(); musicGain.connect(ac.destination); }
+  musicGain.gain.setValueAtTime(0, ac.currentTime); musicGain.gain.linearRampToValueAtTime(.42, ac.currentTime + 1.2);
+  musicSrc = ac.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.loop = true;
+  musicSrc.loopStart = .05; musicSrc.loopEnd = musicBuf.duration - .05;
+  musicSrc.connect(musicGain); musicSrc.start();
+}
+function stopMusic() { if (musicSrc) { try { musicSrc.stop(); } catch {} musicSrc.disconnect(); musicSrc = null; } }
+function toggleMusic() {
+  initAudio(); musicOn = !musicOn;
+  try { localStorage.setItem('grenzposten-musik', musicOn ? 'an' : 'aus'); } catch {}
+  markMusic(); musicOn ? playMusic() : stopMusic();
+}
+$('bMusic').addEventListener('click', e => { toggleMusic(); e.currentTarget.blur(); });
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'm' && !e.repeat) toggleMusic(); });
+// Im Hintergrund-Tab verstummen
+document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
+markMusic();
+
 // ---------- Neuladen der Seite überstehen ----------
 const hot = window.claude && window.claude.hot;
 if (hot) hot.snapshot(() => (player && phase !== 'menu' && phase !== 'over') ? { diff, cls: myClass, mode, score } : {});
@@ -1302,5 +1344,5 @@ function start(data) {
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 
 // Für automatische Tests
-window.__grenzposten = { get phase() { return phase; }, get score() { return score; }, get units() { return units; }, get drops() { return drops; }, get powerups() { return powerups; }, findPath, spawns, floors };
+window.__grenzposten = { get phase() { return phase; }, get score() { return score; }, get units() { return units; }, get drops() { return drops; }, get powerups() { return powerups; }, get music() { return { playing: !!musicSrc, sec: musicBuf ? Math.round(musicBuf.duration) : 0, state: ac && ac.state }; }, findPath, spawns, floors };
 }
