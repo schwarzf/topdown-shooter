@@ -64,7 +64,11 @@ Jeder Cyborg trägt bis zu zwei Waffen: die seiner Klasse und eine aufgehobene. 
 | Raketenwerfer | Rakete mit Rauchspur, explodiert mit Flächenschaden und sprengt Container |
 | Tesla-Bogen | Blitz springt auf bis zu drei weitere Gegner und lähmt Maschinen kurz |
 
-Alle Waffenklänge werden im Browser erzeugt (WebAudio): Schusswaffen mit Knall, Körper und Bass, Laser mit Frequenz-Sweep, dazu ein kurzer Hall.
+## Klänge
+
+Die Waffenklänge werden im Browser erzeugt (WebAudio): Schusswaffen mit Knall, Körper und Bass, Laser mit Frequenz-Sweep, dazu ein kurzer Hall. Darunter liegen aufgenommene Samples aus `sfx/` für Wucht, Explosionen, Zerstörung, Waffenwechsel, Nachladen und Power-ups.
+
+Die Samples stammen aus dem [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit) (**CC0**), bezogen über das npm-Paket `@fastmotion/sfx`, umgewandelt in MP3 (mono, 96 kbit/s).
 
 ## Gegner
 
@@ -102,6 +106,7 @@ Bezogen über die Sammlung [trebeljahr/quaternius-showcase](https://github.com/t
 - `vendor/three.min.js`: [three.js](https://threejs.org) 0.187 (MIT-Lizenz, siehe `vendor/three-LICENSE.txt`) samt GLTFLoader, für die 3D-Darstellung
 - `game.js`: das ganze Spiel. Die Karte ist das Array `MAP` am Anfang, Wellen stehen in `WAVES`, Werte in `CLASSES`, `ENEMIES` und `DIFF`. Welche Modelldatei zu welcher Figur gehört, steht in `MODEL_FILES`. Bis die Modelle geladen sind (oder falls das Laden scheitert), zeigt das Spiel einfache Ersatzfiguren aus Grundformen (`buildHero`, `buildEnemy`).
 - `models/`: 3D-Modelle im glTF-Format (siehe unten)
+- `sfx/`: aufgenommene Soundeffekte (siehe Klänge)
 - `music.mp3`: Musik
 
 Nach jeder Änderung an `game.js` die Zahl in `<script src="game.js?v=…">` in `index.html` erhöhen, sonst laden Browser womöglich eine alte Version aus dem Zwischenspeicher.

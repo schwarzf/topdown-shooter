@@ -2011,7 +2011,24 @@ function initAudio() {
       rev = ac.createConvolver(); rev.buffer = ir; const rg = ac.createGain(); rg.gain.value = .5; rev.connect(rg).connect(master);
     }
     if (ac.state === 'suspended') ac.resume().catch(() => {});
+    loadSfx();
   } catch { ac = null; }
+}
+// Aufgenommene Klänge (CC0, SFX Kit by Wyzowl), liegen in sfx/
+const SFX = ['boom', 'boom2', 'slam', 'kill', 'thump', 'punch', 'tick', 'whoosh', 'slide', 'latch', 'ratchet', 'lock', 'static', 'interf', 'thunder', 'powerup'];
+const sfxBuf = {};
+let sfxLoading = false;
+function loadSfx() {
+  if (sfxLoading || !ac) return; sfxLoading = true;
+  for (const n of SFX) fetch(`sfx/${n}.mp3?v=1`).then(r => r.arrayBuffer()).then(ab => new Promise((res, rej) => ac.decodeAudioData(ab, res, rej))).then(b => { sfxBuf[n] = b; }).catch(() => {});
+}
+function smp(name, t, vol, dest, rate = 1, len = 0) {
+  const b = sfxBuf[name]; if (!b) return false;
+  const n = ac.createBufferSource(), g = ac.createGain();
+  n.buffer = b; n.playbackRate.value = rate; g.gain.value = vol;
+  if (len) { g.gain.setValueAtTime(vol, t + len * .7); g.gain.linearRampToValueAtTime(0, t + len); }
+  n.connect(g).connect(dest); n.start(t); if (len) n.stop(t + len + .02);
+  return true;
 }
 // Ausgang mit Lautstärke und Hallanteil
 function bus(vol, wet) {
@@ -2051,12 +2068,14 @@ function gunSound(kind, src) {
     const o = bus(v, .3);
     nz(t, .045, 'highpass', 4200, 1800, .8, 1.1, o);           // Knall
     nz(t, .16, 'lowpass', 3000 * r, 260, 1.2, .9, o);          // Körper
+    smp('thump', t, 1.1, o, 1.25 * r, .22);                    // aufgenommener Schlag
     osc(t, 'sine', 170 * r, 48, .13, 1.2, o);                  // Druck
     osc(t, 'sawtooth', 1300 * r, 300, .05, .12, o, .001, 3000); // Puls-Anteil
   } else if (kind === 'gatling') {
     const o = bus(v * .7, .2);
     nz(t, .03, 'highpass', 4500, 2000, .8, 1, o);
     nz(t, .09, 'lowpass', 2600 * r, 300, 1, .8, o);
+    smp('punch', t, .9, o, 1.3 * r, .12);
     osc(t, 'sine', 140 * r, 55, .08, 1, o);
   } else if (kind === 'shotgun') {
     const o = bus(v * 1.1, .4);
@@ -2064,12 +2083,13 @@ function gunSound(kind, src) {
     nz(t, .38, 'lowpass', 2200 * r, 120, 1, 1.2, o);
     osc(t, 'sine', 115 * r, 34, .3, 1.6, o);
     osc(t, 'sawtooth', 700, 90, .18, .2, o, .001, 1500);       // Plasma-Zischen
-    nz(t + .3, .025, 'highpass', 5000, 3000, 2, .35, o);       // Nachladen: klick
-    nz(t + .4, .03, 'bandpass', 2500, 1800, 3, .4, o);         // ... klack
+    smp('thump', t, 1.4, o, .85 * r, .3);
+    if (!smp('ratchet', t + .28, .7, o, 1.1)) { nz(t + .3, .025, 'highpass', 5000, 3000, 2, .35, o); nz(t + .4, .03, 'bandpass', 2500, 1800, 3, .4, o); }
   } else if (kind === 'rail') {
     const o = bus(v * 1.05, .5);
     osc(t, 'sine', 500, 2600, .07, .25, o, .03);               // Aufladen
     nz(t + .06, .09, 'highpass', 7000, 2200, .8, 1.2, o);      // Knall
+    smp('punch', t + .06, 1.2, o, .9);
     osc(t + .06, 'sawtooth', 2600 * r, 70, .45, .45, o, .001, 5000);
     osc(t + .06, 'square', 1300 * r, 40, .3, .15, o, .001, 2500);
     osc(t + .06, 'sine', 95, 28, .35, 1.3, o);
@@ -2090,24 +2110,24 @@ function gunSound(kind, src) {
     const o = bus(v, .35);
     osc(t, 'sine', 130, 40, .22, 1.3, o);
     nz(t, .12, 'lowpass', 1600, 200, 1, .9, o);
-    nz(t + .02, .5, 'bandpass', 500, 2600, 1.4, .9, o);        // Zischen
+    smp('thump', t, 1, o, .8);
+    if (!smp('whoosh', t + .02, 1.2, o, .9)) nz(t + .02, .5, 'bandpass', 500, 2600, 1.4, .9, o);
   } else if (kind === 'boom') {
-    const o = bus(vol3(src, .55), .55);
-    nz(t, .05, 'highpass', 3000, 1000, .7, 1, o);
-    nz(t, .9, 'lowpass', 2200, 60, .8, 1.5, o);
-    osc(t, 'sine', 95, 26, .8, 1.8, o);
+    const o = bus(vol3(src, .55), .5);
+    if (smp(Math.random() < .5 ? 'boom' : 'boom2', t, 1.3, o, rnd(.9, 1.08))) { nz(t, .05, 'highpass', 3000, 1000, .7, .6, o); }
+    else { nz(t, .05, 'highpass', 3000, 1000, .7, 1, o); nz(t, .9, 'lowpass', 2200, 60, .8, 1.5, o); osc(t, 'sine', 95, 26, .8, 1.8, o); }
   } else if (kind === 'tesla') {
     const o = bus(v * .9, .3), g = ac.createGain(); g.connect(o);
     for (let i = 0; i < 16; i++) g.gain.setValueAtTime(Math.random() < .55 ? rnd(.4, 1) : 0, t + i * .016);
     g.gain.setValueAtTime(0, t + .27);
     nz(t, .28, 'bandpass', 3800, 2400, 1.5, 1.4, g);           // Knistern
+    smp('static', t, .9, o, 1.2, .3);
     osc(t, 'sawtooth', 110, 95, .26, .3, o, .005, 1200);       // Brummen
     osc(t, 'sine', 5200, 700, .07, .3, o);
   } else if (kind === 'switch') {
     const o = bus(v * .8, .1);
-    nz(t, .02, 'highpass', 3500, 2500, 2, .6, o);
-    nz(t + .07, .03, 'bandpass', 1800, 1400, 4, .7, o);
-    osc(t + .07, 'sine', 900, 1500, .06, .15, o);
+    if (smp('slide', t, .9, o, 1.3, .3)) smp('latch', t + .18, 1, o, 1);
+    else { nz(t, .02, 'highpass', 3500, 2500, 2, .6, o); nz(t + .07, .03, 'bandpass', 1800, 1400, 4, .7, o); osc(t + .07, 'sine', 900, 1500, .06, .15, o); }
   }
 }
 function sound(type, src) {
@@ -2115,7 +2135,7 @@ function sound(type, src) {
   const vol = vol3(src, .3);
   if (vol < .01) return;
   const t = ac.currentTime;
-  if (type === 0) { tone('sine', 660, 1320, .25, vol * .5); return; }          // Heilen, Power-up, Tor
+  if (type === 0) { if (smp('powerup', t, vol * 1.4, bus(1, .15), 1.15, .6)) return; tone('sine', 660, 1320, .25, vol * .5); return; }   // Heilen, Power-up, Tor
   if (type === 6) { tone('square', 220, 880, .3, vol * .45); return; }         // Super
   if (type === 8) { tone('square', 1500, 900, .06, .07); return; }             // eigener Treffer
   if (type === 9) { tone('sawtooth', 220, 90, .15, .12); return; }             // selbst getroffen
@@ -2125,7 +2145,10 @@ function sound(type, src) {
     return;
   }
   if (type === 12) { tone('sawtooth', 90, 420, .6, vol * .6); return; }        // Sturmangriff kündigt sich an
-  if (type === 7) { gunSound('boom', src); return; }                           // Explosion
+  if (type === 7) {                                                            // Zerstörung
+    if (src.kind === 'boss') { const o = bus(vol3(src, .6), .6); smp('slam', t, 1.4, o); smp('thunder', t + .1, .8, o); return; }
+    const o = bus(vol, .35); if (!smp('kill', t, 1.2, o, rnd(.95, 1.1), .8)) gunSound('boom', src); return;
+  }
   const o = bus(vol, .3);
   nz(t, .2, 'lowpass', 1500, 150, 1, 1, o);
 }
@@ -2194,6 +2217,6 @@ window.__grenzposten = {
   get phase() { return phase; }, get sector() { return sector; }, get active() { return sectorActive; }, get wave() { return waveIdx; },
   get units() { return units; }, get boss() { return boss; }, get player() { return player; },
   get music() { return { playing: !!musicSrc, sec: musicBuf ? Math.round(musicBuf.duration) : 0, state: ac && ac.state }; },
-  findPath, startSector, enemyPts, turretPts, set zoom(z) { camZoom = z; }, get modelsReady() { return modelsReady; },
+  findPath, startSector, enemyPts, turretPts, set zoom(z) { camZoom = z; }, get modelsReady() { return modelsReady; }, get sfxLoaded() { return Object.keys(sfxBuf).length; },
 };
 }
