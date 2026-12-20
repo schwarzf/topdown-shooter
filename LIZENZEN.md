@@ -12,7 +12,7 @@ Alle fremden Dateien in diesem Spiel, mit Lizenz und Herkunft. Stand: 20.12.2026
 | Zaps, Gegner-Phaser | `sfx/zp*`, `pd*` | Kenney (kenney.nl), 63 Digital Sound Effects | CC0 1.0 (laut OpenGameArt; Readme: frei für private und kommerzielle Nutzung, Nennung freiwillig) | wie oben, Original: [OpenGameArt](https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc) |
 | Schläge, Booms, Mechanik, Power-up | `sfx/boom*`, `slam`, `kill`, `thump`, `punch`, `tick`, `whoosh`, `slide`, `latch`, `ratchet`, `lock`, `static`, `interf`, `thunder`, `powerup` | Wyzowl, SFX Kit | CC0 1.0 | npm-Paket `@fastmotion/sfx` 0.7.0, Original: [wyzowl.com/sfx-kit](https://wyzowl.com/sfx-kit/) |
 | Musik „Relentless Drive“ | `music.mp3` | erzeugt mit Google Lyria (Gemini API) | keine Lizenz im klassischen Sinn; es gelten die Nutzungsbedingungen der Gemini API, siehe unten | eigene Erzeugung |
-| Schrift | Chakra Petch (wird von Google Fonts geladen) | Cadson Demak | SIL Open Font License 1.1 | Google Fonts |
+| Schrift | `fonts/chakra-petch-latin-*.woff2` | The Chakra Petch Project Authors (Cadson Demak) | SIL Open Font License 1.1 (Text in `fonts/OFL.txt`) | npm-Paket `@fontsource/chakra-petch` 5.3.1 |
 
 Alle Sounds sind auf Mono und MP3 (96 kbit/s) umgewandelt, Modelle unverändert. Die Kenney- und Quaternius-Modelle werden im Spiel per Code eingefärbt.
 
@@ -20,4 +20,4 @@ Alle Sounds sind auf Mono und MP3 (96 kbit/s) umgewandelt, Modelle unverändert.
 
 - **CC0** bedeutet: gemeinfrei. Nutzung, Veränderung und Weitergabe sind erlaubt, auch kommerziell, ohne Namensnennung. Kenney und Quaternius freuen sich trotzdem über eine Nennung.
 - **Musik (Lyria):** Google beansprucht laut den Gemini-API-Bedingungen kein Eigentum an erzeugten Inhalten, die Verantwortung für die Nutzung liegt beim Kontoinhaber. Ob öffentliches Verbreiten oder kommerzielle Nutzung ausdrücklich erlaubt ist, ist in den Bedingungen nicht eindeutig geregelt. Für ein privates Spiel unkritisch; vor einer kommerziellen Veröffentlichung prüfen oder durch CC0-Musik ersetzen.
-- **Google Fonts:** Die Schrift wird beim Öffnen von Googles Servern geladen. Dabei wird die IP-Adresse an Google übertragen. Für eine öffentliche Seite in der EU ist es datenschutzrechtlich sicherer, die Schrift selbst mitzuliefern.
+- **Schrift:** Wird mit dem Spiel ausgeliefert, es gibt keine Verbindung zu Google Fonts. Das Spiel lädt nur Dateien von seiner eigenen Adresse.
