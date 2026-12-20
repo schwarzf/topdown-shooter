@@ -903,11 +903,12 @@ function hud(dt) {
   if (DIFF[saved.diff]) diff = saved.diff;
   $('classes').innerHTML = CLASS_IDS.map(id => {
     const c = CLASSES[id];
-    return `<button data-c="${id}"><b>${c.name}</b><span class="role">${c.role} · ${c.hp} Leben</span><small>${c.desc}</small></button>`;
+    return `<button data-c="${id}"><b>${c.name}</b><span class="role">${c.role} · ${c.hp}</span></button>`;
   }).join('');
   const mark = () => {
     document.querySelectorAll('#classes [data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === myClass));
     document.querySelectorAll('#diffs [data-d]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === diff));
+    $('cdesc').textContent = CLASSES[myClass].desc;
     try { localStorage.setItem('grenzposten', JSON.stringify({ cls: myClass, diff })); } catch {}
   };
   $('classes').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { myClass = b.dataset.c; mark(); } });
