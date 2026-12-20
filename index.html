@@ -42,8 +42,12 @@ h3{margin:14px 0 6px;font-size:15px;opacity:.8;font-weight:600}
 #classes b{font-size:16px;line-height:1.2}
 #classes .role{color:var(--sand);font-size:13px}
 #err{color:#ff9a8a;font-size:13px;margin:8px 0 0}
-#cdesc{font-size:14px;opacity:.8;margin:6px 0 0;min-height:1.4em}
+#cdesc,#mdesc{font-size:14px;opacity:.8;margin:6px 0 0;min-height:1.4em}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 14px}
+.row button{min-width:0}
 .prim{background:var(--sand);color:#1d1914;border-color:var(--sand);width:100%;margin-top:12px;font-size:18px}
+#bStart{position:sticky;bottom:6px;z-index:2;box-shadow:0 6px 18px #000c}
+@media(max-height:520px){#mdesc{display:none}}
 details{margin-top:10px;font-size:14px}
 summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.8}
 .help{font-size:13px;opacity:.75;display:grid;gap:3px;margin-top:4px}
@@ -61,31 +65,35 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
 
 <div class="ov on" id="menu"><div class="card">
   <h1>Grenzposten</h1>
-  <p class="intro">Knockout 3 gegen 3: Wer in einer Runde überlebt, holt den Punkt. Zwei Runden gewinnen das Match. Nach 40 Sekunden zieht Giftgas von den Rändern heran.</p>
+  <p class="intro">3 gegen 3 in der Arena. Sammle Power-ups, versteck dich in Büschen und weich den Kugeln aus.</p>
   <h3>Klasse</h3>
   <div id="classes"></div>
   <p id="cdesc"></p>
-  <h3>Gegner</h3>
-  <div class="row" id="diffs">
-    <button data-d="0">Leicht</button>
-    <button data-d="1">Normal</button>
-    <button data-d="2">Schwer</button>
+  <div class="split">
+    <div><h3>Modus</h3>
+      <div class="row" id="modes"><button data-m="supply">Nachschub</button><button data-m="knockout">Knockout</button></div>
+    </div>
+    <div><h3>Gegner</h3>
+      <div class="row" id="diffs"><button data-d="0">Leicht</button><button data-d="1">Normal</button><button data-d="2">Schwer</button></div>
+    </div>
   </div>
+  <p id="mdesc"></p>
   <button class="prim" id="bStart">Los geht’s</button>
   <p id="err" hidden></p>
   <details><summary>Steuerung und Tipps</summary><div class="help">
     <span><b>Handy und Tablet:</b> Links laufen. Rechts den roten Feuerstick antippen, um automatisch zu zielen, oder ziehen und loslassen, um gezielt zu schießen. Der gelbe Stick löst den Super aus, sobald er geladen ist.</span>
     <span><b>Computer:</b> WASD laufen, Linksklick schießt zum Mauszeiger, Leertaste zielt automatisch. Rechtsklick oder E halten zeigt die Super-Zielhilfe, loslassen löst sie aus.</span>
     <span>Im Busch bist du unsichtbar, solange kein Gegner ganz nah ist und du nicht schießt. Außerhalb des Kampfs heilst du dich nach drei Sekunden selbst.</span>
+    <span>Power-ups auf der Karte: rot mehr Schaden, blau mehr Tempo, gelb ein Schild. Kugeln fliegen sichtbar, du kannst ihnen ausweichen.</span>
   </div></details>
 </div></div>
 
 <div class="ov" id="over"><div class="card">
   <h2 id="overT">Sieg</h2>
   <p id="overP"></p>
-  <div class="row"><button class="prim" id="bAgain">Nochmal</button><button id="bMenu">Klasse ändern</button></div>
+  <div class="row"><button class="prim" id="bAgain">Nochmal</button><button id="bMenu">Zum Menü</button></div>
 </div></div>
 
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>

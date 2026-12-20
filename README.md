@@ -1,6 +1,6 @@
 # topdown-shooter: Grenzposten
 
-Ein taktischer 3-gegen-3-Arena-Shooter für den Browser in schräger Draufsicht, spielbar auf Handy, Tablet und Computer. Du und zwei Bots (Blau) kämpft gegen drei Bots (Rot) im Knockout-Modus.
+Ein taktischer 3-gegen-3-Arena-Shooter für den Browser in schräger Draufsicht, spielbar auf Handy, Tablet und Computer. Du und zwei Bots (Blau) kämpft gegen drei Bots (Rot), im Modus Nachschub oder Knockout.
 
 ## Spielen
 
@@ -23,16 +23,29 @@ python3 -m http.server 8000
 
 Wer einen gezogenen Stick zurück in die Mitte führt und dann loslässt, bricht den Angriff ab.
 
+## Modi
+
+- **Nachschub** (Standard): Wiedereinstieg 3 Sekunden nach dem Ausschalten. In der Kartenmitte erscheinen laufend Nachschubkisten. Wer ausgeschaltet wird, lässt alle seine Kisten fallen. Hält ein Team mindestens 10 Kisten und mehr als der Gegner 15 Sekunden lang, gewinnt es das Match.
+- **Knockout:** ohne Wiedereinstieg. Das Team, das übrig bleibt, holt die Runde, zwei Runden gewinnen. Nach 40 Sekunden zieht Giftgas von den Rändern heran und kostet 900 Leben pro Sekunde.
+
 ## Regeln
 
-- **Modus:** Knockout 3 gegen 3, ohne Respawn. Das Team, das in einer Runde übrig bleibt, holt den Punkt, zwei Punkte gewinnen das Match.
-- **Giftgas:** Nach 40 Sekunden zieht Gas von den Rändern heran und kostet 900 Leben pro Sekunde.
 - **Munition:** drei Ladungen, die sich laufend wieder auffüllen. Es gibt kein Magazin und kein Nachladen per Taste.
+- **Projektile** fliegen sichtbar und so langsam, dass man ihnen ausweichen kann. Auf Distanz muss man vorhalten.
 - **Heilung:** Wer drei Sekunden weder schießt noch getroffen wird, heilt sich selbst.
 - **Super:** lädt sich durch Treffer auf und wird dann über den Super-Stick ausgelöst.
+- **Power-ups** erscheinen alle 12 Sekunden an festen Plätzen: rot Schaden +35 %, blau Tempo +30 % (je 8 Sekunden), gelb ein Schild über 1500 Leben (10 Sekunden).
 - **Büsche:** Im Busch bist du für Gegner unsichtbar, außer einer steht ganz nah oder du hast gerade geschossen.
-- **Kisten:** Granate und Sturmangriff zerstören sie. Zu jeder Runde stehen sie wieder.
-- **Schwierigkeit:** Leicht, Normal und Schwer bestimmen Reaktionszeit, Treffsicherheit und Vorhalt der Gegner-Bots.
+- **Kisten aus Holz:** Granate und Sturmangriff zerstören sie. Zu jeder Runde stehen sie wieder.
+- **Schwierigkeit:** Leicht, Normal und Schwer bestimmen Reaktionszeit, Treffsicherheit, Vorhalt und wie taktisch die Gegner-Bots spielen.
+
+## Bots
+
+Die Bots nehmen geschwächte Gegner und Kistenträger bevorzugt und gemeinsam ins Visier, verfolgen fast besiegte Gegner, suchen ohne Munition oder mit wenig Leben Deckung, lauern in Büschen, holen sich Power-ups und sammeln Kisten. Mit vielen Kisten ziehen sie sich zurück.
+
+## Spielgefühl
+
+Treffer-Blitz und Rückstoß, Treffersounds, Bildschirmwackeln (aus bei „Bewegung reduzieren“), Mündungsfeuer, Patronenhülsen, Splitter und Staub, kurze Zeitlupe beim eigenen Super, roter Bildrand bei wenig Leben und eine Statistik am Ende des Matches.
 
 ## Klassen
 
@@ -47,7 +60,7 @@ Die verbündeten und gegnerischen Bots bekommen zufällige Klassen.
 
 ## Aufbau
 
-- `index.html`: Oberfläche (Punktestand, Menü mit Klassenwahl, Endbildschirm) und Styles
+- `index.html`: Oberfläche (Punktestand, Menü mit Klassen-, Modus- und Gegnerwahl, Endbildschirm) und Styles
 - `game.js`: das ganze Spiel. Karte (obere Hälfte, um 180° gespiegelt), Kollision, Projektile, Klassen und Supers, Wegfindung per Breitensuche, Bot-KI, zeilenweises Rendering auf Canvas für die 3/4-Perspektive, Touch- und Maussteuerung, Sound per WebAudio.
 
-Die Karte ist das Array `TOP` am Anfang von `game.js`: `#` Mauer, `x` Kiste, `b` Busch, `B` Spawn Rot, `.` Boden. Die untere Hälfte und der blaue Spawn entstehen automatisch. Klassenwerte stehen im Objekt `CLASSES`.
+Die Karte ist das Array `TOP` am Anfang von `game.js`: `#` Mauer, `x` Kiste, `b` Busch, `B` Spawn Rot, `.` Boden. Die untere Hälfte und der blaue Spawn entstehen automatisch. Klassenwerte stehen im Objekt `CLASSES`, Power-ups in `POWERS`, Modi in `MODES`. Wird `game.js` geändert, muss die Versionsnummer in `index.html` (`game.js?v=…`) erhöht werden, damit Browser keine alte Fassung aus dem Cache laden.
