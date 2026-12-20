@@ -196,8 +196,8 @@ summary{cursor:pointer;min-height:32px;display:flex;align-items:center;opacity:.
 // Spielskripte in fester Reihenfolge laden. Nach jeder Änderung an js/ die Zahl V erhöhen,
 // sonst laden Browser womöglich eine alte Version aus dem Zwischenspeicher.
 (() => {
-  const V = 26, F = ['daten/level', 'daten/werte', 'daten/arena', 'spiel/zustand', 'spiel/fortschritt', 'spiel/kampf', 'spiel/ki', 'spiel/eingabe', 'spiel/schleife',
-    'grafik/boden', 'grafik/szene', 'grafik/kulisse', 'grafik/figuren', 'grafik/bild', 'spiel/flagge', 'ui/overlay', 'ui/hud', 'audio/klang', 'audio/musik', 'start'];
+  const V = 27, F = ['daten/level', 'daten/werte', 'daten/arena', 'spiel/zustand', 'spiel/fortschritt', 'spiel/kampf', 'spiel/ki', 'spiel/eingabe', 'spiel/schleife',
+    'grafik/boden', 'grafik/szene', 'grafik/kulisse', 'grafik/figuren', 'grafik/bild', 'grafik/wetter', 'spiel/flagge', 'spiel/gefahren', 'ui/overlay', 'ui/hud', 'audio/klang', 'audio/musik', 'start'];
   for (const f of F) { const s = document.createElement('script'); s.src = `js/${f}.js?v=${V}`; s.async = false; document.body.appendChild(s); }
 })();
 </script>

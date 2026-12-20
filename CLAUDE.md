@@ -30,6 +30,8 @@ top-level `const`/`let`/`function` einer Datei sind in allen späteren Dateien s
 | `js/grafik/kulisse.js` | Höhenebenen, Rampen, Kulisse je Stil |
 | `js/grafik/figuren.js` | Modelle laden, Rigs, Animationen, Waffenmodelle, Upgrade-Optik |
 | `js/grafik/bild.js` | Kamera, `draw()`, Partikel, Projektile |
+| `js/grafik/wetter.js` | Wetter/Atmosphäre je Stil (`WEATHER`, `buildWeather`, `drawWeather`) – ein Draw Call |
+| `js/spiel/gefahren.js` | Sprengfässer (`b`, Gitterwert 3), Starkstromfelder (`z`), Reparaturstationen (`h`): Werte `HAZ`, Logik, Bot-Hilfen, 3D. Lädt nach der Grafik |
 | `js/spiel/flagge.js` | Flaggenjagd: `startCTF`, `ctfUpdate`, Bot-Ziele `ctfGoal`, Flaggen-3D (`drawFlags`). Lädt nach der Grafik |
 | `js/ui/overlay.js` | 2D-Canvas über dem Bild (Lebensbalken, Zahlen, Sticks) |
 | `js/ui/hud.js` | HUD, Menü, Ausrüstung, Buff-Anzeige |
@@ -44,6 +46,7 @@ Typische Aufgaben:
 - Neuer Einsatz → Eintrag in `LEVELS` (`level.js`), Stil ggf. in `boden.js`/`kulisse.js`, Bild in `img/`, Track `music_lvN.mp3`.
 - Objekte, die zur Laufzeit entfernt werden, mit `disposeTree()` freigeben (Materialien werden oft geklont).
 - Spiellogik-Verzögerungen mit `later()` statt `setTimeout` (läuft mit Pause und Neustart korrekt).
+- Leistung: Schatten werden in `draw()` nur jedes 2./3. Bild neu berechnet (`shadowMap.autoUpdate = false`); Einheiten außerhalb von `viewR` werden nicht animiert. Viele gleiche Objekte als `InstancedMesh`. Messen: Draw Calls mit `renderer.info` (siehe `tools/test/`-Skripte als Vorlage).
 
 ## Prüfen
 Einmalig im Repo: `npm i --no-save eslint@9 globals` (Playwright + Chromium sind in der Cloud-Umgebung vorinstalliert).

@@ -197,15 +197,19 @@ function buildLevel3D() {
     addLevel(im);
   }
   // Energietore: senkrechte Felder, die flackern
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (baseGrid[y][x] === 4) {
-    const field = new T3.Mesh(geo('gate', () => new T3.PlaneGeometry(TS, WALL3)), gateMat());
-    field.position.set((x + .5) * TS, WALL3 / 2, (y + .5) * TS);
+  // (je Torreihe ein Feld, drei Linien und ein Leuchtstreifen statt je Kachel: spart rund 50 Draw Calls)
+  for (let y = 0; y < H; y++) {
+    const xs = []; for (let x = 0; x < W; x++) if (baseGrid[y][x] === 4) xs.push(x);
+    if (!xs.length) continue;
+    const x0 = xs[0], n = xs[xs.length - 1] - x0 + 1, cx = (x0 + n / 2) * TS, cz = (y + .5) * TS;
+    const field = new T3.Mesh(geo('gate' + n, () => new T3.PlaneGeometry(TS * n, WALL3)), gateMat());
+    field.position.set(cx, WALL3 / 2, cz);
     const lines = [];
-    for (let i = 0; i < 3; i++) { const l = part(box(TS, 2, 2), neon(0xff4d7a), (x + .5) * TS, 12 + i * 18, (y + .5) * TS, scene, false); levelObjs.push(l); lines.push(l); }
-    const openGlow = flat('rect', T.top, .22, true); openGlow.scale.set(TS, 1, TS); openGlow.position.set(x * TS, .6, (y + .5) * TS);
+    for (let i = 0; i < 3; i++) { const l = part(box(TS * n, 2, 2), neon(0xff4d7a), cx, 12 + i * 18, cz, scene, false); levelObjs.push(l); lines.push(l); }
+    const openGlow = flat('rect', T.top, .22, true); openGlow.scale.set(TS * n, 1, TS); openGlow.position.set(x0 * TS, .6, cz);
     addLevel(field); addLevel(openGlow);
-    gateMeshes.push({ x, y, field, lines, openGlow });
+    gateMeshes.push({ x: x0, y, field, lines, openGlow });
   }
-  buildHeights(); buildScenery();
+  buildHeights(); buildScenery(); buildHazards3D(); buildWeather();
   gridSeen = -1;
 }

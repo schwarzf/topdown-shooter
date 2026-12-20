@@ -31,7 +31,7 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 const TILT = .98;
-let camZoom = 1, camLead = null;   // etwa 56° von oben
+let camZoom = 1, camLead = null, shadowTick = 0, viewR = 1e9, frameNo = 0;   // etwa 56° von oben; viewR: Sichtweite, außerhalb wird nicht animiert
 const _v3 = new T3.Vector3();
 function toScreen(x, h, y) { _v3.set(x, h + elevAt(x, y), y).project(camera); return { x: (_v3.x + 1) / 2 * cw, y: (1 - _v3.y) / 2 * ch, ok: _v3.z < 1 }; }
 const _ndc = new T3.Vector2(), ray = new T3.Raycaster(), aimPlane = new T3.Plane(new T3.Vector3(0, 1, 0), -24), _hit = new T3.Vector3();
@@ -86,20 +86,24 @@ function draw(dt) {
   scene.fog.near = D * .9; scene.fog.far = D * 2.3;
   sun.position.set(cam.x - 380, 760, cam.y + 260); sun.target.position.set(cam.x, 0, cam.y);
   const sc = sun.shadow.camera, ext = D * .75; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 10; sc.far = 2200; sc.updateProjectionMatrix();
+  // Schatten nicht in jedem Bild neu berechnen: auf „Hoch“ jedes zweite, sonst jedes dritte (Schattenpass = gut ein Drittel der Draw Calls)
+  if (renderer) { renderer.shadowMap.autoUpdate = false; if (++shadowTick >= (gfx === 2 && !touchMode ? 2 : 3) || phase === 'menu') { shadowTick = 0; renderer.shadowMap.needsUpdate = true; } }
+  viewR = D * 1.05;
   if (v) { playerLight.position.set(v.x, 40, v.y); playerLight.color.set(muzzleT > 0 && v === player ? muzzleCol : v.c.accent); playerLight.intensity = muzzleT > 0 && v === player ? 9 : 2.5; playerLight.visible = true; } else playerLight.visible = false;
 
-  syncGrid();
+  syncGrid(); drawHazards(); drawWeather(dt);
   for (const f of sceneAnim) f(dt);
   for (const g of gateMeshes) {
-    const closed = grid[g.y][g.x] === 4, fl = .55 + .25 * Math.sin(now * 9 + g.x * 1.7);
+    const closed = grid[g.y][g.x] === 4, fl = .55 + .25 * Math.sin(now * 9 + g.y * 1.7);
     g.field.visible = closed; g.field.material.opacity = .22 * fl + .1;
     g.lines.forEach((l, i) => { l.visible = closed; l.position.y = 12 + i * 18 + Math.sin(now * 4 + g.x + i) * 3; });
     g.openGlow.visible = !closed;
   }
   // Figuren
-  const live = new Set(units.filter(u => u.alive || u.downed));
-  for (const u of [...visUnits]) if (!live.has(u)) dropUnit(u);
-  for (const u of live) syncUnit(u, dt);
+  // Figuren abgleichen ohne neue Arrays/Sets pro Bild: jede gezeichnete Einheit bekommt den Bildzähler
+  frameNo++;
+  for (const u of units) if (u.alive || u.downed) { u.seenF = frameNo; syncUnit(u, dt); }
+  for (const u of visUnits) if (u.seenF !== frameNo) dropUnit(u);   // nicht mehr im Spiel (auch nach Levelwechsel); Löschen beim Durchlaufen ist bei Set erlaubt
 
   for (const p of pools) p.begin();
   // Projektile

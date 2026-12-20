@@ -83,7 +83,7 @@ function startSector(s) {
   sector = s; checkpoint = s; sectorActive = false; boss = null; failT = 0;
   units = heroes();
   shots = []; lobs = []; zones = []; fx = []; parts = []; nums = []; decals = []; powerups = []; beams = []; drops = [];
-  grid = baseGrid.map(r => r.slice()); gridVer++;
+  grid = baseGrid.map(r => r.slice()); gridVer++; resetHazards();
   for (let i = 0; i < s; i++) openGate(i, true);
   if (s === 0) { showIntro(); lvStats = { t0: now, downs: 0, score0: score }; }
   setTrack(s === 2 ? 'boss' : 'lv' + level);

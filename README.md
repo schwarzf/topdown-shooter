@@ -31,13 +31,18 @@ Fünf Einsätze, jeder mit eigener Karte, eigener Kulisse rund um das Spielfeld,
 
 | Einsatz | Besonderheit | Endboss |
 |---|---|---|
-| 1. Neon-Hafen | Container, Hafenbecken, viele Drohnen | Schlachter: schwerer Kampfroboter mit Fächersalven |
-| 2. Datenfabrik | Abgründe (man kann darüber schießen, aber nicht hineinlaufen), Kanonen | Belagerungspanzer: Granaten mit Flächenschaden und Spiralen |
-| 3. Der Kern | enge Gänge, alle Gegnertypen, roter Reaktor | KERN-Koloss: drei Phasen, Kugelringe, Sturmangriff |
-| 4. Regenviertel | Regen, Neonschilder, Pfützen, Dachgarten | Schwarmkönigin: fliegt, Fächer- und Kugelringe, ruft Drohnen und Sprenglinge |
-| 5. Himmelsturm | Plattformen über der Stadt, Aufzugschacht, Abgründe | OMEGA: Mech mit Granaten, Sturmangriff und Verstärkung |
+| 1. Neon-Hafen | Container, Hafenbecken, viele Drohnen, viele Sprengfässer, Nieselregen | Schlachter: schwerer Kampfroboter mit Fächersalven |
+| 2. Datenfabrik | Abgründe (man kann darüber schießen, aber nicht hineinlaufen), Kanonen, Starkstromfelder, aufsteigende Datenfunken | Belagerungspanzer: Granaten mit Flächenschaden und Spiralen |
+| 3. Der Kern | enge Gänge, alle Gegnertypen, roter Reaktor, die meisten Starkstromfelder, Glutfunken | KERN-Koloss: drei Phasen, Kugelringe, Sturmangriff |
+| 4. Regenviertel | Starkregen, Neonschilder, Pfützen, Dachgarten, Sprengfässer | Schwarmkönigin: fliegt, Fächer- und Kugelringe, ruft Drohnen und Sprenglinge |
+| 5. Himmelsturm | Plattformen über der Stadt, Aufzugschacht, Abgründe, Starkstromfelder, Höhenwind | OMEGA: Mech mit Granaten, Sturmangriff und Verstärkung |
 
 **Kulissen:** Hafenbecken mit Containern und Kränen, Serverhallen mit Förderbändern, ein Reaktor über einem glühenden Abgrund, regennasse Straßenschluchten und Wolken unter dem Himmelsturm.
+
+**Gefahren und Hilfen im Level:**
+- **Sprengfässer** (rot mit leuchtendem Band): Ein paar Treffer, dann explodieren sie und reißen Gegner und Container in der Nähe mit, oft in einer Kettenreaktion. Dich und dein Team treffen sie nur abgeschwächt.
+- **Starkstromfelder** (Gitter am Boden): Sie takten aus, Warnung (gelbes Flackern) und Strom (hellblau). Unter Strom schaden sie allem am Boden, auch Gegnern; locke sie hinein. Wer springt oder fliegt, bleibt verschont. Die Bots gehen bei der Warnung vom Feld.
+- **Reparaturstationen** (grünes Kreuz): Wer draufsteht, wird repariert, bis der Vorrat leer ist; er lädt langsam nach. Angeschlagene Bots gehen selbst hin.
 
 **Höhenebenen:** Erhöhte Plattformen auf bis zu drei Stufen mit Rampen dazwischen. Wer höher steht als sein Ziel, macht je Stufe Unterschied 10 % mehr Schaden, höchstens 30 % (die Anzeige oben zeigt die Stufe).
 
@@ -157,6 +162,8 @@ Die Schwierigkeit verändert Leben, Schaden und Anzahl der Gegner sowie deren Zi
 
 Im Menü gibt es drei Stufen: **Schnell** (ohne Leuchteffekte und Schatten, für ältere Geräte), **Mittel** (Standard auf Touchgeräten) und **Hoch** (Standard am Computer, mit Bloom-Leuchten). Ruckelt es, auf „Schnell“ stellen. Läuft das Spiel längere Zeit unter etwa 40 Bildern pro Sekunde, senkt es zuerst selbst die Auflösung und dann die Grafikstufe.
 
+Damit es flüssig bleibt: Schatten werden nur jedes zweite (Hoch) bzw. dritte Bild neu berechnet, Figuren außerhalb des Bildes werden nicht animiert, Tore und Wetter sind je ein einziges Objekt.
+
 ## Musik
 
 Jeder Einsatz hat einen eigenen Hardstyle-Track, der in Schleife läuft (`track` in `LEVELS`); im Bosskampf blendet die Musik zu „Doom Protocol“ über.
@@ -202,11 +209,11 @@ Alle fremden Dateien mit Lizenz und Herkunft stehen in [`LIZENZEN.md`](LIZENZEN.
 - `index.html`: Oberfläche, Menü, HUD, Stile
 - `vendor/three.min.js`: [three.js](https://threejs.org) 0.187 (MIT-Lizenz, siehe `vendor/three-LICENSE.txt`) samt GLTFLoader, SkeletonUtils, Bloom-Nachbearbeitung und MeshoptDecoder (meshoptimizer, MIT), für die 3D-Darstellung
 - `js/`: das Spiel, aufgeteilt in klassische Skripte ohne Build-Schritt. Sie teilen sich einen gemeinsamen Gültigkeitsbereich und werden vom kleinen Lader am Ende von `index.html` in fester Reihenfolge geladen:
-  - `daten/level.js`: Karten, Wellen, Farben und Bosse der Einsätze (`LEVELS`; `#` Mauer, `x` Container, `~` Abgrund, `=` Tor, `t`/`c` Geschütz/Kanone, `e` Gegner-Startpunkt, `P` Spielerstart, `X` Boss)
+  - `daten/level.js`: Karten, Wellen, Farben und Bosse der Einsätze (`LEVELS`; `#` Mauer, `x` Container, `~` Abgrund, `=` Tor, `t`/`c` Geschütz/Kanone, `e` Gegner-Startpunkt, `P` Spielerstart, `X` Boss, `b` Sprengfass, `z` Starkstromfeld, `h` Reparaturstation)
   - `daten/arena.js`: Karte der Flaggenjagd (`ARENA`) und Regeln für Flaggenjagd, Bauen und Springen (`CTF`, `BUILD`, `JUMP`)
   - `daten/werte.js`: alle Spielwerte (`CLASSES`, `WEAPONS`, `UPGRADES`, `ENEMIES`, `POWERS`, `DIFF`, `SCORE`), dort auch die Modelldatei jeder Figur
-  - `spiel/`: Zustand und Ablauf, Fortschritt (Rang, Werkstatt, Erfolge), Kampf, KI, Eingabe, Spielschleife, Flaggenjagd (`flagge.js`, wird nach der Grafik geladen)
-  - `grafik/`: Boden, Szene, Kulisse, Figuren, Kamera und Zeichnen
+  - `spiel/`: Zustand und Ablauf, Fortschritt (Rang, Werkstatt, Erfolge), Kampf, KI, Eingabe, Spielschleife, Flaggenjagd (`flagge.js`) und Gefahren im Level (`gefahren.js`); die beiden letzten werden nach der Grafik geladen
+  - `grafik/`: Boden, Szene, Kulisse, Figuren, Kamera und Zeichnen, Wetter (`wetter.js`)
   - `ui/`: 2D-Ebene über dem Bild, HUD und Menüs
   - `audio/`: Soundeffekte und Musik (die Musik wird gestreamt statt komplett dekodiert, das spart Speicher)
   - `start.js`: Hauptschleife und Test-Schnittstelle `window.__grenzposten`

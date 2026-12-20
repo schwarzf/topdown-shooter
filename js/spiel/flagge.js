@@ -19,7 +19,7 @@ function startCTF() {
   units = [player, a1, a2, ...rivals];
   loadLevel(0, ARENA);
   shots = []; lobs = []; zones = []; fx = []; parts = []; nums = []; decals = []; powerups = []; beams = []; drops = [];
-  grid = baseGrid.map(r => r.slice()); gridVer++;
+  grid = baseGrid.map(r => r.slice()); gridVer++; resetHazards();
   for (const u of units) respawnAt(u, true);
   const flag = t => ({ team: t, hx: flagPts[t].x, hy: flagPts[t].y, x: flagPts[t].x, y: flagPts[t].y, carrier: null, home: true, dropT: 0 });
   ctf = { flags: { A: flag('A'), B: flag('B') }, score: { A: 0, B: 0 }, end: 0, sudden: false, powerT: 6 };

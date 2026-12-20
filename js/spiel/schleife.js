@@ -109,7 +109,7 @@ function update(dt) {
     } else d.reviveP = Math.max(0, d.reviveP - dt * .4);
   }
   if (phase === 'start' || phase === 'live' || phase === 'won') {
-    playerUpdate(dt);
+    playerUpdate(dt); hazardsUpdate(dt);
     if (phase !== 'start') for (const u of units) if (u.alive && !u.dash && !u.roll) { if (u.bot) allyUpdate(u, dt); else if (u.ai) enemyUpdate(u, dt); else if (u.kind === 'sentry') sentryUpdate(u, dt); }
     for (let i = 0; i < units.length; i++) for (let j = i + 1; j < units.length; j++) {
       const a = units[i], b = units[j];
@@ -133,6 +133,7 @@ function update(dt) {
       if (s.d > s.range) { s.dead = true; if (s.splash) splashAt(s.x, s.y, s); break; }
       if (!s.pierce && solidAt(s.x, s.y)) {
         s.dead = true;
+        hitBarrel(Math.floor(s.x / TS), Math.floor(s.y / TS), s.dmg, s.owner);
         if (s.splash) { splashAt(s.x - s.dx * 6, s.y - s.dy * 6, s); break; }
         const hc = s.k ? hexCss(s.k.col) : s.team === 'A' ? '#7defff' : '#ff6bd6';
         fx.push({ x: s.x, y: s.y, r: s.k && s.k.fx === 'plasma' ? 14 : 9, t: .18, T: .18, col: s.k ? rgbStr(s.k.col) : s.team === 'A' ? '120,240,255' : '255,80,200' });

@@ -29,14 +29,14 @@ function allyUpdate(u, dt) {
   const down = mode === 'ctf' ? null : nearest(mates(u).filter(h => h.downed), u, 1200);
   botDodge(u, dt);
   const danger = target && best < 240;
-  let moved = false;
+  let moved = hazardDodge(u, speed, dt);   // Starkstrom: erst runter vom Feld
   // Flaggenjagd: Ziel aus der Rolle (Flagge holen, zurückbringen, verteidigen, begleiten)
   const obj = mode === 'ctf' ? ctfGoal(u) : null;
-  if (obj && !(down && !danger) && (obj.force || !target || best > 420)) {
+  if (!moved && obj && !(down && !danger) && (obj.force || !target || best > 420)) {
     if (dist(u, obj) > (obj.near || 30)) { pathTo(b, u, obj.x, obj.y, .45); if (!followPath(u, speed, dt, b.path)) moveUnit(u, 0, 0, dt); } else moveUnit(u, 0, 0, dt);
     moved = true;
   }
-  if (down && !danger) {
+  if (!moved && down && !danger) {
     // Wiederbeleben hat Vorrang
     if (dist(u, down) > 34) { pathTo(b, u, down.x, down.y, .5); followPath(u, speed, dt, b.path); }
     else moveUnit(u, 0, 0, dt);
@@ -77,7 +77,7 @@ function allyUpdate(u, dt) {
     b.see = null; b.cover = null;
     const leader = player && player.alive ? player : heroes().find(h => h.alive && h !== u) || player;
     if (!moved && leader) {
-      const pw = nearest(powerups, u, 420) || (!u.ws[1] && nearest(drops.filter(d => !d.taken), u, 380));
+      const pw = padFor(u) || nearest(powerups, u, 420) || (!u.ws[1] && nearest(drops.filter(d => !d.taken), u, 380));   // angeschlagen: zur Reparaturstation
       const gx = leader.x + b.slot * 60, gy = leader.y + 50;
       if (pw) { pathTo(b, u, pw.x, pw.y, .5); followPath(u, speed, dt, b.path); }
       else if (Math.hypot(u.x - gx, u.y - gy) > 110 && !solidAt(gx, gy)) { pathTo(b, u, gx, gy, .6); followPath(u, speed, dt, b.path); }

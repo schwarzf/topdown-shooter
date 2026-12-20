@@ -374,6 +374,9 @@ function syncUnit(u, dt) {
   let v = u.vis;
   if (v && !v.model && models[fileOf(u)]) { dropUnit(u); v = null; }   // echtes Modell ist inzwischen geladen
   if (!v) { v = u.vis = buildModel(u) || (u.kind === 'hero' ? buildHero(u) : buildEnemy(u)); scene.add(v.root); visUnits.add(u); }
+  // Außerhalb des Bildes: ausblenden und nicht animieren (spart Rechenzeit für Skelette und Schattenpass)
+  const off = u.kind !== 'boss' && (Math.abs(u.x - cam.x) > viewR || Math.abs(u.y - cam.y) > viewR * .8);
+  if (off) { v.root.visible = false; return; }
   v.root.position.set(u.x, elevAt(u.x, u.y) + (u.z || 0), u.y);
   v.body.rotation.y = -u.a;
   const cloaked = u.cloak > 0;

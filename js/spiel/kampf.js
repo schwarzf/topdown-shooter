@@ -320,8 +320,9 @@ function levelStars() {
 function destroyCrates(x, y, r) {
   const x0 = Math.floor((x - r) / TS), x1 = Math.floor((x + r) / TS), y0 = Math.floor((y - r) / TS), y1 = Math.floor((y + r) / TS);
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-    if (tx < 1 || ty < 1 || tx >= W - 1 || ty >= H - 1 || grid[ty][tx] !== 2) continue;
+    if (tx < 1 || ty < 1 || tx >= W - 1 || ty >= H - 1 || (grid[ty][tx] !== 2 && grid[ty][tx] !== 3)) continue;
     if (Math.hypot((tx + .5) * TS - x, (ty + .5) * TS - y) > r + TS * .5) continue;
+    if (grid[ty][tx] === 3) { const bx = tx, by = ty; later(.12, () => explodeBarrel(bx, by, null)); continue; }   // Kettenreaktion
     grid[ty][tx] = 0; gridVer++;
     if (Math.random() < .22) powerups.push({ x: (tx + .5) * TS, y: (ty + .5) * TS, type: pick(['heal', 'heal', 'rapid', 'speed', 'dmg']) });
     burst((tx + .5) * TS, (ty + .5) * TS, 12, '#ffe14d', 220, 4, .7);
