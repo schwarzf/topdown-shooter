@@ -2015,7 +2015,11 @@ function initAudio() {
   } catch { ac = null; }
 }
 // Aufgenommene Klänge (CC0, SFX Kit by Wyzowl), liegen in sfx/
-const SFX = ['boom', 'boom2', 'slam', 'kill', 'thump', 'punch', 'tick', 'whoosh', 'slide', 'latch', 'ratchet', 'lock', 'static', 'interf', 'thunder', 'powerup'];
+// Dazu Kenneys Sci-Fi-Sounds (CC0): Laserschüsse, Explosionen, Metalltreffer, Kraftfelder, Zaps
+const SFX = ['boom', 'boom2', 'slam', 'kill', 'thump', 'punch', 'tick', 'whoosh', 'slide', 'latch', 'ratchet', 'lock', 'static', 'interf', 'thunder', 'powerup',
+  'lf0', 'lf1', 'ff0', 'ff1', 'ff2', 'thr', 'zp0', 'zp1', 'zp2', 'pd0', 'pd1', 'pd2'];
+for (const k of ['ls', 'll', 'lr', 'ex', 'im']) for (let i = 0; i < 5; i++) SFX.push(k + i);
+const any = (k, n) => k + Math.floor(Math.random() * n);
 const sfxBuf = {};
 let sfxLoading = false;
 function loadSfx() {
@@ -2058,8 +2062,48 @@ function vol3(src, base) {
   const v = viewUnit(), d = v ? Math.hypot(src.x - v.x, src.y - v.y) : 0;
   return Math.max(0, 1 - d / 1300) * base;
 }
-// Waffenklänge: Schusswaffen mit Knall, Körper und Bass; Laser mit Frequenz-Sweep
+// Waffenklänge aus Aufnahmen; fehlt eine (noch nicht geladen), springt der Synthesizer ein
 function gunSound(kind, src) {
+  if (!ac || ac.state !== 'running') return;
+  const own = src && src.isPlayer, v = vol3(src, own ? .5 : .32);
+  if (v < .01) return;
+  const t = ac.currentTime + .005, r = rnd(.95, 1.05);
+  let ok = true;
+  if (kind === 'rifle') {          // Pulsgewehr: kurzer Laser mit Schlag darunter
+    const o = bus(v, .25);
+    ok = smp(any('ls', 5), t, 1, o, .9 * r); smp('thump', t, .8, o, 1.3 * r, .2);
+  } else if (kind === 'gatling') { // schnell, hell, trocken
+    const o = bus(v * .6, .15);
+    ok = smp(any('ls', 5), t, .9, o, 1.25 * r, .14); smp('punch', t, .6, o, 1.4 * r, .1);
+  } else if (kind === 'shotgun') { // Plasma-Schrot: Explosion kurz und hoch, dazu Schlag und Nachladen
+    const o = bus(v * 1.1, .35);
+    ok = smp(any('ex', 5), t, 1, o, 1.5 * r, .35); smp('thump', t, 1.2, o, .85 * r, .3); smp(any('ll', 5), t, .35, o, .7, .3);
+    smp('ratchet', t + .3, .6, o, 1.1);
+  } else if (kind === 'rail') {    // Railgun: großer Laser, Metallknall, Bass
+    const o = bus(v, .45);
+    ok = smp(any('ll', 5), t, 1.1, o, .85 * r); smp(any('im', 5), t, .5, o, 1.2); smp('punch', t, 1, o, .8);
+  } else if (kind === 'laser') {   // Zwillingsblaster: Retro-Laser
+    const o = bus(v * .9, .2);
+    ok = smp(any('lr', 5), t, 1, o, r);
+  } else if (kind === 'beam') {    // Laserlanze: Kraftfeld und großer Laser zusammen
+    const o = bus(v, .35);
+    ok = smp(any('ff', 3), t, .9, o, 1.4 * r, .4); smp(any('ll', 5), t, .8, o, .65 * r, .45);
+  } else if (kind === 'rocket') {  // Abschuss mit Triebwerk
+    const o = bus(v, .3);
+    ok = smp('thr', t, 1.1, o, 1.2 * r); smp('thump', t, .9, o, .8);
+  } else if (kind === 'boom') {    // Explosion: Knirschen plus tiefer Donner
+    const o = bus(vol3(src, .55), .5);
+    ok = smp(any('ex', 5), t, 1.1, o, rnd(.85, 1)); smp(any('lf', 2), t, 1, o, rnd(.9, 1.05), 1.2);
+  } else if (kind === 'tesla') {   // Zap mit elektrischem Rauschen
+    const o = bus(v * .9, .3);
+    ok = smp(any('zp', 3), t, .9, o, 1.3 * r, .4); smp('static', t, .6, o, 1.2, .3);
+  } else if (kind === 'switch') {
+    const o = bus(v * .8, .1);
+    ok = smp('slide', t, .9, o, 1.3, .3); smp('latch', t + .18, 1, o, 1);
+  } else ok = false;
+  if (!ok) synthGun(kind, src);
+}
+function synthGun(kind, src) {
   if (!ac || ac.state !== 'running') return;
   const own = src && src.isPlayer, v = vol3(src, own ? .5 : .32);
   if (v < .01) return;
@@ -2137,9 +2181,10 @@ function sound(type, src) {
   const t = ac.currentTime;
   if (type === 0) { if (smp('powerup', t, vol * 1.4, bus(1, .15), 1.15, .6)) return; tone('sine', 660, 1320, .25, vol * .5); return; }   // Heilen, Power-up, Tor
   if (type === 6) { tone('square', 220, 880, .3, vol * .45); return; }         // Super
-  if (type === 8) { tone('square', 1500, 900, .06, .07); return; }             // eigener Treffer
+  if (type === 8) { if (smp(any('im', 5), t, .16, bus(1, 0), rnd(1.6, 1.9), .12)) return; tone('square', 1500, 900, .06, .07); return; }   // eigener Treffer: Metallklang
   if (type === 9) { tone('sawtooth', 220, 90, .15, .12); return; }             // selbst getroffen
   if (type === 11) {                                                           // Gegnerschuss: tiefer Laser
+    if (smp(any('pd', 3), t, vol * 1.6, bus(1, .2), rnd(1.1, 1.3), .3)) return;
     const o = bus(vol * .8, .2);
     osc(t, 'square', 760, 170, .12, .3, o, .001, 2600); osc(t, 'sawtooth', 380, 90, .12, .2, o, .001, 1500);
     return;
@@ -2147,7 +2192,7 @@ function sound(type, src) {
   if (type === 12) { tone('sawtooth', 90, 420, .6, vol * .6); return; }        // Sturmangriff kündigt sich an
   if (type === 7) {                                                            // Zerstörung
     if (src.kind === 'boss') { const o = bus(vol3(src, .6), .6); smp('slam', t, 1.4, o); smp('thunder', t + .1, .8, o); return; }
-    const o = bus(vol, .35); if (!smp('kill', t, 1.2, o, rnd(.95, 1.1), .8)) gunSound('boom', src); return;
+    const o = bus(vol, .35); if (smp(any('ex', 5), t, 1.1, o, rnd(.9, 1.1))) { smp('kill', t, .8, o, 1, .6); return; } if (!smp('kill', t, 1.2, o, rnd(.95, 1.1), .8)) gunSound('boom', src); return;
   }
   const o = bus(vol, .3);
   nz(t, .2, 'lowpass', 1500, 150, 1, 1, o);

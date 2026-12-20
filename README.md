@@ -66,9 +66,9 @@ Jeder Cyborg trägt bis zu zwei Waffen: die seiner Klasse und eine aufgehobene. 
 
 ## Klänge
 
-Die Waffenklänge werden im Browser erzeugt (WebAudio): Schusswaffen mit Knall, Körper und Bass, Laser mit Frequenz-Sweep, dazu ein kurzer Hall. Darunter liegen aufgenommene Samples aus `sfx/` für Wucht, Explosionen, Zerstörung, Waffenwechsel, Nachladen und Power-ups.
+Die Waffen klingen nach echten Aufnahmen: Laserschüsse, Explosionen, Metalltreffer, Kraftfelder und Zaps aus Kenneys **Sci-Fi Sounds** und **63 Digital Sound Effects** (CC0, [kenney.nl](https://www.kenney.nl)), bezogen über die CC0-Sammlung [zuujis-cc0/opengameart-kenney-sound-effect](https://github.com/zuujis-cc0/opengameart-kenney-sound-effect). Jede Waffe mischt zwei bis drei Aufnahmen und spielt sie leicht variiert ab, damit Salven nicht monoton klingen. Ist eine Aufnahme noch nicht geladen, springt ein Synthesizer (WebAudio) ein.
 
-Die Samples stammen aus dem [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit) (**CC0**), bezogen über das npm-Paket `@fastmotion/sfx`, umgewandelt in MP3 (mono, 96 kbit/s).
+Dazu kommen Schläge, Explosionen, Waffenwechsel, Nachladen und Power-ups aus dem [SFX Kit by Wyzowl](https://github.com/wyzowl/sfx-kit). Diese stehen ebenfalls unter **CC0**, bezogen über das npm-Paket `@fastmotion/sfx`. Alle Aufnahmen in `sfx/` sind in MP3 umgewandelt (mono, 96 kbit/s).
 
 ## Gegner
 
