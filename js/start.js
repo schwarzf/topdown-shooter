@@ -13,6 +13,8 @@ function start(data) {
   } else { loadLevel(startLevel); }
   let last = performance.now();
   function frame(t) {
+    // Touchgeräte mit 120 Hz (iPad Pro): höchstens 60 Bilder pro Sekunde, halbiert dort die Last und schont den Akku
+    if (touchMode && t - last < 1000 / 66) { requestAnimationFrame(frame); return; }
     const raw = (t - last) / 1000, dt = Math.min(.05, raw); last = t;
     if (!paused) perfWatch(raw);
     if (!document.hidden) update(dt);

@@ -46,7 +46,7 @@ Typische Aufgaben:
 - Neuer Einsatz → Eintrag in `LEVELS` (`level.js`), Stil ggf. in `boden.js`/`kulisse.js`, Bild in `img/`, Track `music_lvN.mp3`.
 - Objekte, die zur Laufzeit entfernt werden, mit `disposeTree()` freigeben (Materialien werden oft geklont).
 - Spiellogik-Verzögerungen mit `later()` statt `setTimeout` (läuft mit Pause und Neustart korrekt).
-- Leistung: Schatten werden in `draw()` nur jedes 2./3. Bild neu berechnet (`shadowMap.autoUpdate = false`); Einheiten außerhalb von `viewR` werden nicht animiert. Viele gleiche Objekte als `InstancedMesh`. Messen: Draw Calls mit `renderer.info` (siehe `tools/test/`-Skripte als Vorlage).
+- Leistung: Schatten werden in `draw()` nur jedes 2./3. Bild neu berechnet (`shadowMap.autoUpdate = false`); Einheiten außerhalb von `viewR` werden nicht animiert. Bloom nur auf `gfx === 2`; Touch: 60-fps-Deckel (`start.js`), geringere Pixeldichte (`resize()` in `bild.js`). Pro Bild keine neuen Arrays: `prune()` statt `filter`, `heroes()`/`allHeroes()` sind zwischengespeichert (nur lesen). Viele gleiche Objekte als `InstancedMesh`. Messen: Draw Calls mit `renderer.info` (siehe `tools/test/`-Skripte als Vorlage).
 
 ## Prüfen
 Einmalig im Repo: `npm i --no-save eslint@9 globals` (Playwright + Chromium sind in der Cloud-Umgebung vorinstalliert).

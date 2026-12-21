@@ -17,12 +17,13 @@ function perfWatch(raw) {
   else if (gfx > 0) { gfx--; applyGfx(); prScale = 1; resize(); showMsg(gfx ? 'Grafik automatisch auf „Mittel“ gesenkt' : 'Grafik automatisch auf „Schnell“ gesenkt', 2.2, 'A'); }
 }
 function resize() {
-  dpr = Math.min(2, devicePixelRatio || 1);
+  dpr = Math.min(touchMode ? 1.5 : 2, devicePixelRatio || 1);   // 2D-Ebene (Balken, Zahlen, Sticks): 1,5 reicht auf Touch für scharfe Schrift
   cw = innerWidth; ch = innerHeight;
   cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
   scale = Math.max(.45, Math.min(Math.max(cw, ch) / 1100, Math.min(cw, ch) / 500));
   if (renderer) {
-    const pr = gfx === 2 ? Math.min(dpr, 2) : gfx === 1 ? Math.min(dpr, 1.6) : Math.min(dpr, 1.1);
+    // Touchgeräte haben sehr dichte Bildschirme: dort reicht eine etwas geringere Auflösung, die Kantenglättung gleicht das aus
+    const pr = gfx === 2 ? Math.min(dpr, touchMode ? 1.6 : 2) : gfx === 1 ? Math.min(dpr, touchMode ? 1.3 : 1.6) : Math.min(dpr, touchMode ? 1 : 1.1);
     const prS = Math.max(.75, pr * prScale);
     renderer.setPixelRatio(prS); renderer.setSize(cw, ch, false);
     if (composer) { composer.setPixelRatio(prS); composer.setSize(cw, ch); }
@@ -237,6 +238,7 @@ function draw(dt) {
   partGeo.setDrawRange(0, n);
   partGeo.attributes.position.needsUpdate = true; partGeo.attributes.color.needsUpdate = true;
 
-  if (renderer) { if (composer && gfx > 0) composer.render(dt); else renderer.render(scene, camera); }
+  // Leuchten (Bloom) nur auf „Hoch“: es braucht mehrere Zusatzdurchgänge in voller Auflösung, auf Tablets der größte Einzelposten
+  if (renderer) { if (composer && gfx === 2) composer.render(dt); else renderer.render(scene, camera); }
   drawOverlay();
 }

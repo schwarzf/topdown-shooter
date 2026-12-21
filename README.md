@@ -160,7 +160,9 @@ Die Schwierigkeit verändert Leben, Schaden und Anzahl der Gegner sowie deren Zi
 
 ## Grafik
 
-Im Menü gibt es drei Stufen: **Schnell** (ohne Leuchteffekte und Schatten, für ältere Geräte), **Mittel** (Standard auf Touchgeräten) und **Hoch** (Standard am Computer, mit Bloom-Leuchten). Ruckelt es, auf „Schnell“ stellen. Läuft das Spiel längere Zeit unter etwa 40 Bildern pro Sekunde, senkt es zuerst selbst die Auflösung und dann die Grafikstufe.
+Im Menü gibt es drei Stufen: **Schnell** (ohne Leuchteffekte und Schatten, für ältere Geräte), **Mittel** (Standard auf Touchgeräten: Schatten, aber ohne Bloom-Leuchten) und **Hoch** (Standard am Computer, mit Bloom-Leuchten und weichen Schatten).
+
+Auf Touchgeräten läuft das Spiel mit höchstens 60 Bildern pro Sekunde (auch auf 120-Hz-iPads) und in etwas geringerer Auflösung als die Bildschirmdichte; die Kantenglättung gleicht das aus. Ruckelt es, auf „Schnell“ stellen. Läuft das Spiel längere Zeit unter etwa 40 Bildern pro Sekunde, senkt es zuerst selbst die Auflösung und dann die Grafikstufe.
 
 Damit es flüssig bleibt: Schatten werden nur jedes zweite (Hoch) bzw. dritte Bild neu berechnet, Figuren außerhalb des Bildes werden nicht animiert, Tore und Wetter sind je ein einziges Objekt.
 

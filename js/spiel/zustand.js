@@ -41,8 +41,17 @@ function makeEnemy(kind, x, y, elite) {
       charge: null, windup: 0, chargeCd: rnd(2, 4), stun: 0, ringT: 2, aimT: 1, spinT: 6, spin: 0, spinA: 0, summonT: 9, shellT: 3, phase: 1 } };
 }
 // heroes(): das eigene Team (Blau). In der Flaggenjagd gibt es zusätzlich Rivalen (kind 'hero', team 'B').
-const heroes = () => units.filter(u => u.kind === 'hero' && u.team === 'A');
-const allHeroes = () => units.filter(u => u.kind === 'hero');
+// Helden-Listen werden oft pro Bild abgefragt: zwischengespeichert, bis sich units ändert (neues Array oder andere Länge).
+// Die Ergebnisse nur lesen, nicht verändern (für eigene Listen .slice()).
+let heroMemo = { arr: null, len: -1, A: null, all: null };
+function heroLists() {
+  if (heroMemo.arr !== units || heroMemo.len !== units.length) heroMemo = { arr: units, len: units.length, A: units.filter(u => u.kind === 'hero' && u.team === 'A'), all: units.filter(u => u.kind === 'hero') };
+  return heroMemo;
+}
+const heroes = () => heroLists().A;
+const allHeroes = () => heroLists().all;
+// Liste an Ort und Stelle ausdünnen (statt filter: kein neues Array pro Bild, weniger Ruckler durch Speicherbereinigung)
+function prune(a, keep) { let j = 0; for (let i = 0; i < a.length; i++) if (keep(a[i])) a[j++] = a[i]; a.length = j; return a; }
 const foes = () => units.filter(u => u.team === 'B' && u.alive);
 const friends = () => units.filter(u => u.team === 'A' && u.alive);
 const opps = u => units.filter(o => o.alive && o.team !== u.team);
@@ -81,7 +90,7 @@ function loadLevel(i, L) {
 }
 function startSector(s) {
   sector = s; checkpoint = s; sectorActive = false; boss = null; failT = 0;
-  units = heroes();
+  units = heroes().slice();
   shots = []; lobs = []; zones = []; fx = []; parts = []; nums = []; decals = []; powerups = []; beams = []; drops = [];
   grid = baseGrid.map(r => r.slice()); gridVer++; resetHazards();
   for (let i = 0; i < s; i++) openGate(i, true);

@@ -86,7 +86,7 @@ function update(dt) {
       if (u.isPlayer) cue('pickup', pu.type); else sound(0, u);
     }
   }
-  powerups = powerups.filter(p => !p.taken);
+  prune(powerups, p => !p.taken);
   // Waffen aufheben: freier Platz sofort, sonst kurz draufstehen (tauscht die gehaltene Waffe)
   for (const u of heroes()) {
     if (!u.alive) continue;
@@ -95,9 +95,9 @@ function update(dt) {
     if (!u.ws[1]) takeDrop(u, d);
     else if (u.isPlayer) { u.pickP += dt / .7; if (u.pickP >= 1) takeDrop(u, d); }
   }
-  drops = drops.filter(d => !d.taken);
+  prune(drops, d => !d.taken);
   for (const b of beams) b.t -= dt;
-  beams = beams.filter(b => b.t > 0);
+  prune(beams, b => b.t > 0);
   muzzleT -= dt;
   // Wiederbeleben: ein Teammitglied steht 2,5 s daneben
   if (mode !== 'ctf') for (const d of heroes()) {
@@ -151,25 +151,25 @@ function update(dt) {
     }
   }
   for (const s of shots) if (s.splash && !s.dead && Math.random() < .9) parts.push({ x: s.x - s.dx * 12, y: s.y - s.dy * 12, z: 12, vx: rnd(-20, 20), vy: rnd(-20, 20), vz: rnd(20, 50), t: .55, T: .55, col: Math.random() < .3 ? '#ff9a3a' : '#5b6178', size: rnd(4, 7) });
-  shots = shots.filter(s => !s.dead);
+  prune(shots, s => !s.dead);
   for (const l of lobs) { l.t += dt; if (l.t >= l.T) { l.dead = true; explode(l); } }
-  lobs = lobs.filter(l => !l.dead);
+  prune(lobs, l => !l.dead);
   for (const z of zones) {
     z.t -= dt;
     for (const o of mates({ team: z.team })) if (Math.hypot(o.x - z.x, o.y - z.y) < z.r) { if (o.downed && mode !== 'ctf') revive(o, .5); else heal(o, z.heal * dt); }
   }
-  zones = zones.filter(z => z.t > 0);
+  prune(zones, z => z.t > 0);
   for (const f of fx) f.t -= dt;
-  fx = fx.filter(f => f.t > 0);
+  prune(fx, f => f.t > 0);
   for (const q of parts) {
     q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vz -= 600 * dt;
     if (q.z < 0) { q.z = 0; q.vz *= -.35; q.vx *= .6; q.vy *= .6; }
   }
-  parts = parts.filter(q => q.t > 0);
+  prune(parts, q => q.t > 0);
   if (parts.length > 500) parts.splice(0, parts.length - 500);
   for (const n of nums) { n.t -= dt; n.h += 40 * dt; }
-  nums = nums.filter(n => n.t > 0);
-  units = units.filter(u => u.kind === 'hero' || u.alive);
+  prune(nums, n => n.t > 0);
+  prune(units, u => u.kind === 'hero' || u.alive);
   if (decals.length > 40) decals.shift();
   feed = feed.filter(f => now - f.t < 6);
 

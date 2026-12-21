@@ -13,7 +13,7 @@ try { const g = localStorage.getItem('grenzposten-grafik'); if (g != null && +g 
 let renderer = null, composer = null, bloom = null;
 try {
   renderer = new T3.WebGLRenderer({ canvas: glc, antialias: true, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = gfx === 2 ? T3.PCFSoftShadowMap : T3.PCFShadowMap;
   renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   renderer.outputColorSpace = T3.SRGBColorSpace;
 } catch (e) {
@@ -46,6 +46,7 @@ if (renderer && T3.EffectComposer) {
 function applyGfx() {
   if (!renderer) return;
   renderer.shadowMap.enabled = gfx > 0;
+  renderer.shadowMap.type = gfx === 2 ? T3.PCFSoftShadowMap : T3.PCFShadowMap;   // weiche Schatten nur auf „Hoch“
   sun.castShadow = gfx > 0;
   const sz = gfx === 2 ? 2048 : 1024;
   if (sun.shadow.mapSize.x !== sz) { sun.shadow.mapSize.set(sz, sz); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
