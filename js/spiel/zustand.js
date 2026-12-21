@@ -174,7 +174,7 @@ function queueUpgrade(then) {
   later(1.3, () => { if (phase === 'live' || phase === 'won') openUpgradeMenu(); });
 }
 function openUpgradeMenu() {
-  const opts = randomUpgrades(player, 3);
+  clearSticks(); const opts = randomUpgrades(player, 3);
   if (!opts.length) { closeUpgrade(); return; }
   phase === 'won' ? (phase = 'upgradeW') : (phase = 'upgrade');
   const box = $('upList'); box.textContent = '';

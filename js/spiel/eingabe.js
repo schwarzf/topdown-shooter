@@ -45,7 +45,12 @@ addEventListener('keyup', e => {
   const k = e.key.toLowerCase(); keys[k] = false;
   if (k === 'e' && player && !touchMode) playerSuperAtCursor();
 });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.down = mouse.right = false; sticks.move = sticks.atk = sticks.sup = null; });
+function clearSticks() { sticks.move = sticks.atk = sticks.sup = null; }
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.down = mouse.right = false; clearSticks(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearSticks(); });
+// iOS verschluckt manchmal das Loslassen (Menü geht auf, Systemgeste, Finger rutscht auf einen Knopf).
+// Liegt kein Finger mehr auf dem Bildschirm, sind alle Sticks frei – egal, ob ein pointerup kam.
+for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, e => { if (!e.touches || e.touches.length === 0) clearSticks(); }, { passive: true });
 
 cv.addEventListener('pointerdown', e => {
   initAudio();
@@ -59,9 +64,10 @@ cv.addEventListener('pointerdown', e => {
     const jp = jpPos(), bd = bdPos();
     if (player && Math.hypot(x - jp.x, y - jp.y) < 32) { jump(player); return; }
     if (player && Math.hypot(x - bd.x, y - bd.y) < 30) { build(player); return; }
-    if (!sticks.sup && Math.hypot(x - sp.x, y - sp.y) < 52) sticks.sup = st;
-    else if (!sticks.atk && x > cw * .5) sticks.atk = st;
-    else if (!sticks.move && x <= cw * .5) sticks.move = st;
+    // Ein neuer Finger auf einer Seite ersetzt einen alten Stick dort: hängengebliebene Sticks lösen sich so von selbst
+    if (Math.hypot(x - sp.x, y - sp.y) < 52 && (!sticks.sup || !sticks.atk)) sticks.sup = st;
+    else if (x > cw * .5) sticks.atk = st;
+    else sticks.move = st;
   } else {
     touchMode = false;
     mouse.x = e.clientX; mouse.y = e.clientY; mouse.seen = true;
@@ -97,6 +103,7 @@ const release = e => {
 };
 cv.addEventListener('pointerup', release);
 cv.addEventListener('pointercancel', release);
+cv.addEventListener('lostpointercapture', e => { if (e.pointerType === 'touch') release({ type: 'pointercancel', pointerId: e.pointerId, pointerType: e.pointerType }); });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
 function stickVec(s) {

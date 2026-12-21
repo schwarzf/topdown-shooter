@@ -45,7 +45,7 @@ function gearList() {
 }
 function toggleGear(on = !paused) {
   if (!player || phase === 'menu' || phase === 'over' || (on && phase.startsWith('upgrade'))) return;
-  paused = on; $('gear').classList.toggle('on', on);
+  paused = on; clearSticks(); $('gear').classList.toggle('on', on);
   if (on) { gearList(); for (const k in keys) keys[k] = false; sticks.move = sticks.atk = sticks.sup = null; }
 }
 const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
